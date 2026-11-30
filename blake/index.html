@@ -1891,7 +1891,7 @@
       var n = function (x) { return isNum(x) ? x : ''; };
 
       h += '<div class="cz-hero"><div class="cz-hero-num">' + cur.total + '</div>' +
-          '<div class="cz-hero-cap"><strong>in the Health Center</strong><span>as of ' + esc(longDate(cur.date)) + '</span>' + (days.length > 1 ? deltaHtml(cur.total, first.total, since, true) : '') + '</div></div>' +
+          '<div class="cz-hero-cap"><strong>on the billed census</strong><span>as of ' + esc(longDate(cur.date)) + '</span>' + (days.length > 1 ? deltaHtml(cur.total, first.total, since, true) : '') + '</div></div>' +
         '<figure class="cz-chart" id="cz-chart" tabindex="0" aria-label="' + esc(summary) + '">' +
           '<figcaption>Total census by day</figcaption>' +
           '<div class="cz-plot" id="cz-plot"></div>' +

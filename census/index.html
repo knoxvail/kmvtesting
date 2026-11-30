@@ -279,7 +279,7 @@
       <div class="work">
         <aside class="readout" aria-label="The selected day">
           <div class="r-head">
-            <span class="lbl">In house</span>
+            <span class="lbl">Billed census</span>
             <button type="button" class="r-latest" id="r-latest">Back to latest</button>
           </div>
           <p class="r-num" id="r-num"></p>
@@ -306,7 +306,7 @@
       <section class="block months">
         <div class="block-head">
           <h2>By month</h2>
-          <p>Averages are residents per day. Pick a month to open it above.</p>
+          <p>Averages are residents billed per day. Pick a month to open it above.</p>
         </div>
         <div class="scroll">
           <table>
@@ -338,7 +338,7 @@
             <thead>
               <tr>
                 <th scope="col">Day</th>
-                <th scope="col">In house</th>
+                <th scope="col">Billed</th>
                 <th scope="col">Change</th>
                 <th scope="col">Private pay</th>
                 <th scope="col">Medicaid</th>
@@ -358,7 +358,7 @@
     </div>
 
     <footer class="foot">
-      <p>Counts come from the billing office's daily Health Center census report. Weekend days arrive with Monday's report. This page shows counts only.</p>
+      <p>This is the billed census from the billing office's daily Health Center report: residents billed for the day. Some may be out of the building, so it is not a head count. Weekend days arrive with Monday's report. This page shows counts only.</p>
     </footer>
   </div>
 
@@ -410,7 +410,7 @@
     };
 
     var ROWS = [
-      { key: 'total', label: 'Total in house' },
+      { key: 'total', label: 'Total billed' },
       { key: 'private', label: 'Private pay' },
       { key: 'medicaid', label: 'Medicaid' },
       { key: 'snf', label: 'Skilled' }
@@ -927,7 +927,7 @@
       var when = function (v) { var c = countOf(v); return c > 1 ? c + ' days, last on ' + shortDate(lastOf(v).date) : dayName(lastOf(v).date); };
       var box = function (label, v, n, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><span class="lbl">' + label + '</span><p class="v">' + v + '</p><p class="n">' + n + '</p></div>'; };
       host.innerHTML =
-        box('Average', (sum / ds.length).toFixed(1), 'residents a day over ' + ds.length + (ds.length === 1 ? ' day' : ' days')) +
+        box('Average', (sum / ds.length).toFixed(1), 'billed a day over ' + ds.length + (ds.length === 1 ? ' day' : ' days')) +
         box('High', hi, esc(when(hi))) +
         box('Low', lo, esc(when(lo))) +
         box('Change', diff === 0 ? 'none' : (diff > 0 ? 'up ' : 'down ') + Math.abs(diff), first.total + ' on ' + esc(shortDate(first.date)) + ', ' + end.total + ' on ' + esc(shortDate(end.date))) +
@@ -1089,7 +1089,7 @@
       S.pin = S.cols[next].date === restDate() ? null : S.cols[next].date;
       showReading();
       var d = S.cols[next].d;
-      $('flow-say').textContent = fullDate(d.date) + ': ' + d.total + ' in house. ' + d.private + ' private pay, ' + d.medicaid + ' Medicaid, ' + d.snf + ' skilled.';
+      $('flow-say').textContent = fullDate(d.date) + ': ' + d.total + ' billed. ' + d.private + ' private pay, ' + d.medicaid + ' Medicaid, ' + d.snf + ' skilled.';
     });
 
     var resizeTimer = null, lastW = 0;
