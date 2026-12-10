@@ -375,6 +375,7 @@ ul.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .ticks .finish { left: auto; right: -14px; transform: none; }
 .ticks .finish::before { display: none; }
 .clock-msg { margin: 0; font-size: 15px; font-weight: 800; }
+.clock-msg:empty { display: none; }
 /* slices of the lifts stretch, one per exercise, marked on the track */
 .route .cut { position: absolute; bottom: 0; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); opacity: .5; }
 .ticks .bare { font-size: 0; } /* checkpoint too close to its neighbour to label */
@@ -914,9 +915,8 @@ function tick() {
 
   document.getElementById("clockMsg").textContent =
     live ? fmt(now) + " now. " + what + " until " + fmt(until) + "."
-    : today && now >= END_MIN ? "Past " + fmt(END_MIN) + ". That was the finish line."
-    : today ? "Starts at " + fmt(START_MIN) + ". The bar fills as the morning goes."
-    : "In at " + fmt(START_MIN) + ", out by " + fmt(END_MIN) + ".";
+    : today && now < START_MIN ? "Starts at " + fmt(START_MIN) + ". The bar fills as the morning goes."
+    : "";
 }
 // keep the pinned clock just under the header, whatever height the header is
 function pinClock() {
