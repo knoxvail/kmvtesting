@@ -298,6 +298,204 @@ ul.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .set input:checked + span { background: var(--sage-deep); border-color: var(--sage-deep); color: #fff; }
 .set input:focus-visible + span { outline: 3px solid var(--sage-deep); outline-offset: 2px; }
 
+/* Clock bar: the four steps laid over the morning (5:45 to 7:15).
+   It fills as the clock moves, with a checkpoint at each hand-off
+   and a finish line at the end. */
+.clock { margin: 0 0 4px; }
+.bar {
+  position: relative;
+  padding-right: 12px; /* the finish line */
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  border-left: 2px solid var(--ink);
+  background: conic-gradient(var(--ink) 25%, #fff 0 50%, var(--ink) 0 75%, #fff 0) 0 0 / 12px 12px;
+}
+.bar::before { /* the track the marker runs along */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 12px;
+  bottom: 0;
+  height: 12px;
+  border-top: 2px solid var(--ink);
+}
+.bar-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--sage-pale); }
+.bar-fill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  border-top: 2px solid var(--ink);
+  background: var(--sage);
+}
+.bar-fill.live::after { border-right: 4px solid var(--ink); }
+.route {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid; /* columns are set per day, one per step, sized by its minutes */
+}
+.route li { position: relative; min-width: 0; padding: 8px 0 21px; text-align: center; line-height: 1.2; }
+.route li + li { border-left: 2px dashed var(--ink); }
+.route span { display: block; }
+.route .n { font-family: var(--font-head); font-size: 13px; font-weight: 700; }
+.route .what { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
+.route .much { margin-top: 2px; font-size: 13px; font-weight: 800; }
+.route li.off { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--sage-pale) 6px 9px); }
+
+/* clock times under the bar: a diamond at each checkpoint, a flag at the finish */
+.ticks { position: relative; height: 36px; margin: 0 14px 0 2px; font-size: 12px; font-weight: 800; }
+.ticks span { position: absolute; top: 0; padding-top: 14px; white-space: nowrap; transform: translateX(-50%); }
+.ticks span::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--pink-deep);
+  transform: rotate(45deg);
+}
+.ticks .start { left: 0; transform: none; }
+.ticks .start::before { display: none; }
+.ticks .finish { left: auto; right: -14px; transform: none; }
+.ticks .finish::before { display: none; }
+.clock-msg { margin: 0; font-size: 15px; font-weight: 800; }
+/* slices of the lifts stretch, one per exercise, marked on the track */
+.route .cut { position: absolute; bottom: 0; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); opacity: .5; }
+.ticks .bare { font-size: 0; } /* checkpoint too close to its neighbour to label */
+/* the exercise the clock says you should be on */
+.card.now { border-color: var(--ink); }
+.card.now::before {
+  content: "now";
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 13px;
+}
+/* the clock stays pinned under the day tabs while you scroll the workout */
+.clock {
+  position: sticky;
+  top: var(--header-h, 119px);
+  z-index: 5;
+  margin: 0 -16px 4px;
+  padding: 8px 16px 6px;
+  background: var(--cream);
+  border-bottom: 3px solid var(--pink);
+}
+
+
+/* Numbered section headings */
+.sec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 24px 0 10px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.sec .num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+}
+.sec .sec-note {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sage-deep);
+}
+.sec-sub { margin: -4px 0 10px; font-size: 14px; font-weight: 800; color: var(--sage-deep); }
+.none {
+  margin: 0;
+  padding: 10px 14px;
+  border: 2px dashed var(--sage);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Cardio cards get the bold outline so they can't be missed */
+.card.cardio { border-color: var(--sage-deep); box-shadow: 4px 4px 0 var(--sage-deep); }
+.card.cardio .ex-sets { background: var(--sage-deep); color: #fff; }
+.moves { list-style: disc; margin: 8px 0 0; padding-left: 20px; font-size: 15px; font-weight: 700; }
+.moves li + li { margin-top: 2px; }
+/* the section you should be on right now */
+.sec.now .sec-note { padding: 2px 10px; border-radius: 999px; background: var(--pink-deep); color: #fff; }
+
+/* time marks: a little track with checkpoints, then a finish line */
+.sets.marks { gap: 0; }
+.sets.marks .set + .set { margin-left: 26px; }
+.sets.marks .set + .set::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 26px;
+  height: 5px;
+  margin-top: -3px;
+  background: var(--pink);
+}
+.sets.marks .set:has(input:checked) + .set::before { background: var(--sage-deep); }
+.sets.marks .set span {
+  width: auto;
+  min-width: 96px;
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  overflow: hidden;
+}
+.sets.marks .set span::before { /* checkpoint */
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--pink-deep);
+  transform: rotate(45deg);
+}
+.sets.marks .set input:checked + span::before { background: #fff; }
+.sets.marks .set:last-child span { padding-right: 0; }
+.sets.marks .set:last-child span::before { display: none; }
+.sets.marks .set:last-child span::after { /* finish line */
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: 14px;
+  margin-left: 4px;
+  background: conic-gradient(var(--ink) 25%, #fff 0 50%, var(--ink) 0 75%, #fff 0) 0 0 / 14px 14px;
+}
+
 /* "How to do it" — tap to open form steps */
 .how { margin-top: 10px; }
 .how summary {
@@ -401,9 +599,9 @@ const HOW = {
   absShort: ["Cable crunch: kneel facing a high cable, rope behind your head, crunch your ribs toward your hips.",
         "Plank: forearms under shoulders, straight line head to heels, squeeze glutes and abs.",
         "Do a crunch set, then a plank. Check one box per round."],
-  cardio: ["Pick the stairmaster or the treadmill on an incline.",
-        "Keep a pace where you could still hold a conversation.",
-        "Don't lean on the rails. Check a box at each third of the time."],
+  cardio: ["Pick the stairmaster or the treadmill on an incline. Do at least 15 minutes at a pace where you could still talk.",
+        "After 15 you can stop any time, or keep going up to the full 30. Don't lean on the rails.",
+        "Stretch for whatever is left of the 30 minutes: hamstrings, hip flexors, glutes, quads. Hold each about 30 sec."],
   pulldown: ["Sit with thighs under the pads, grab the bar wider than your shoulders.",
         "Chest up, pull the bar to your upper chest by driving your elbows down to your back pockets.",
         "Let it rise slowly until your arms are straight."],
@@ -449,65 +647,89 @@ const HOW = {
 };
 
 // ---------------------------------------------------------------------
-// Workout content. sets = number of checkboxes; amount = "sets x reps" label.
+// Workout content. Every day runs in the same order, and T Town's page
+// follows the same order so the two line up:
+//   1 Warm-up  ->  2 Abs  ->  3 Lifts  ->  4 Cardio
+// sets = numbered checkboxes; amount = the pill label; marks = named
+// checkboxes (cardio minutes) instead of numbered sets.
+// A day with no abs or no cardio sets that field to null.
 // ---------------------------------------------------------------------
-const ABS_FULL = "Cable crunch 3 x 15, hanging knee raise 3 x 12, plank 3 x 45 sec.";
+const ABS = { id: "abs", how: "abs", name: "Abs", amount: "3 rounds", sets: 3, mins: 10,
+  moves: ["Cable crunch x 15", "Hanging knee raise x 12", "Plank, 45 sec"] };
+// Cardio is Tuesday and Thursday: at least 15 min, up to 30, then stretch out whatever is left.
+const CARDIO = { id: "cardio", how: "cardio", name: "Cardio, then stretch", amount: "30 min", mins: 30,
+  marks: ["15 min", "30 min"],
+  cue: "Stairmaster or incline walk for at least 15 min, up to all 30. Stretch for whatever is left." };
 
 const DAYS = [
   { key: "mon", short: "Mon", name: "Monday", vibe: "Booty day, part one", title: "Glutes and Hip Flexors (Hinge Focus)",
-    warmup: "5 min incline walk, 2 light sets of RDL.",
-    items: [
-      { how: "rdl", name: "Romanian deadlift", amount: "3 x 10", sets: 3, cue: "Lead with this one." },
-      { how: "hipThrust", name: "Hip thrust", amount: "4 x 10", sets: 4, cue: "Pause one second at the top." },
-      { how: "abduction", name: "Hip abduction machine (outer)", amount: "3 x 15-20", sets: 3, cue: "Lean forward slightly." },
-      { how: "adduction", name: "Hip adduction machine (inner)", amount: "3 x 15", sets: 3, cue: "Controlled." },
-      { how: "kickbackMachine", name: "Glute kickback machine", amount: "3 x 12 per side", sets: 3, cue: "Slow on the way back." },
-      { how: "abs", name: "Abs", sets: 3, cue: ABS_FULL }
-    ] },
+    warmup: { mins: 10, text: "5 min incline walk, 2 light sets of RDL." },
+    abs: ABS,
+    lifts: [
+      { id: "rdl", how: "rdl", name: "Romanian deadlift", amount: "3 x 10", sets: 3, cue: "Lead with this one." },
+      { id: "hipThrust", how: "hipThrust", name: "Hip thrust", amount: "4 x 10", sets: 4, cue: "Pause one second at the top." },
+      { id: "abduction", how: "abduction", name: "Hip abduction machine (outer)", amount: "3 x 15-20", sets: 3, cue: "Lean forward slightly." },
+      { id: "adduction", how: "adduction", name: "Hip adduction machine (inner)", amount: "3 x 15", sets: 3, cue: "Controlled." },
+      { id: "kickback", how: "kickbackMachine", name: "Glute kickback machine", amount: "3 x 12 per side", sets: 3, cue: "Slow on the way back." }
+    ],
+    cardio: null },
   { key: "tue", short: "Tue", name: "Tuesday", vibe: "Sleeves are optional", title: "Arms and Back",
-    warmup: "5 min bike or walk, 1 light set of pulldowns.",
-    items: [
-      { how: "pulldown", name: "Lat pulldown", amount: "3 x 12", sets: 3, cue: "Wide grip, elbows to back pockets." },
-      { how: "dbCurl", name: "Dumbbell curl", amount: "3 x 12", sets: 3, cue: "No swinging." },
-      { how: "hammer", name: "Hammer curl", amount: "3 x 12", sets: 3, cue: "Thumbs up the whole way." },
-      { how: "cableCurl", name: "Cable curl", amount: "2 x 15", sets: 2, cue: "Constant tension." },
-      { how: "cardio", name: "Cardio", sets: 3, cue: "Stairmaster or incline walk, 20 min. Easy pace." },
-      { how: "absShort", name: "Abs finisher", sets: 3, cue: "Cable crunch 2 x 15, plank 2 x 45 sec." }
-    ] },
+    warmup: { mins: 10, text: "5 min bike or walk, 1 light set of pulldowns." },
+    abs: { id: "abs", how: "absShort", name: "Abs", amount: "2 rounds", sets: 2, mins: 7,
+      moves: ["Cable crunch x 15", "Plank, 45 sec"] },
+    lifts: [
+      { id: "pulldown", how: "pulldown", name: "Lat pulldown", amount: "3 x 12", sets: 3, cue: "Wide grip, elbows to back pockets." },
+      { id: "dbCurl", how: "dbCurl", name: "Dumbbell curl", amount: "3 x 12", sets: 3, cue: "No swinging." },
+      { id: "hammer", how: "hammer", name: "Hammer curl", amount: "3 x 12", sets: 3, cue: "Thumbs up the whole way." },
+      { id: "cableCurl", how: "cableCurl", name: "Cable curl", amount: "2 x 15", sets: 2, cue: "Constant tension." }
+    ],
+    cardio: CARDIO },
   { key: "wed", short: "Wed", name: "Wednesday", vibe: "Do not skip. We will know.", title: "Leg Day",
-    warmup: "Bodyweight squats, light bar.",
-    items: [
-      { how: "squat", name: "Squats", amount: "4 x 8-10", sets: 4 },
-      { how: "deadlift", name: "Deadlift", amount: "3 x 8", sets: 3 },
-      { how: "legPress", name: "Leg press", amount: "3 x 12", sets: 3 },
-      { how: "lunge", name: "Walking lunges", amount: "2 x 20 steps", sets: 2 }
-    ] },
+    warmup: { mins: 10, text: "Bodyweight squats, light bar." },
+    abs: null,
+    lifts: [
+      { id: "squat", how: "squat", name: "Squats", amount: "4 x 8-10", sets: 4 },
+      { id: "deadlift", how: "deadlift", name: "Deadlift", amount: "3 x 8", sets: 3 },
+      { id: "legPress", how: "legPress", name: "Leg press", amount: "3 x 12", sets: 3 },
+      { id: "lunge", how: "lunge", name: "Walking lunges", amount: "2 x 20 steps", sets: 2 }
+    ],
+    cardio: null },
   { key: "thu", short: "Thu", name: "Thursday", vibe: "Delts, abs, and a little sweat", title: "Cardio, Abs, Shoulders and Triceps",
-    items: [
-      { how: "ohp", name: "Overhead press", amount: "3 x 10", sets: 3, cue: "Barbell or dumbbell, brace your core." },
-      { how: "lateral", name: "Lateral raises", amount: "3 x 15", sets: 3, cue: "Light, lead with the elbows." },
-      { how: "pushdown", name: "Rope pushdown", amount: "3 x 12", sets: 3 },
-      { how: "overheadExt", name: "Overhead cable extension", amount: "3 x 12", sets: 3 },
-      { how: "abs", name: "Abs", sets: 3, cue: ABS_FULL },
-      { how: "cardio", name: "Cardio", sets: 3, cue: "Stairmaster or treadmill walk, 25-30 min." }
-    ] },
+    warmup: { mins: 10, text: "1 light set of overhead press." },
+    abs: ABS,
+    lifts: [
+      { id: "ohp", how: "ohp", name: "Overhead press", amount: "3 x 10", sets: 3, cue: "Barbell or dumbbell, brace your core." },
+      { id: "lateral", how: "lateral", name: "Lateral raises", amount: "3 x 15", sets: 3, cue: "Light, lead with the elbows." },
+      { id: "pushdown", how: "pushdown", name: "Rope pushdown", amount: "3 x 12", sets: 3 },
+      { id: "overheadExt", how: "overheadExt", name: "Overhead cable extension", amount: "3 x 12", sets: 3 }
+    ],
+    cardio: CARDIO },
   { key: "fri", short: "Fri", name: "Friday", vibe: "Booty day: the sequel", title: "Glutes and Hamstrings",
-    warmup: "5 min incline walk, 2 light sets of hip thrust.",
-    items: [
-      { how: "hipThrust", name: "Hip thrust", amount: "4 x 8-10", sets: 4, cue: "Heavier than Monday." },
-      { how: "bridge", name: "Glute bridges", amount: "3 x 15", sets: 3, cue: "Big squeeze at the top." },
-      { how: "legCurl", name: "Lying leg curl", amount: "3 x 12", sets: 3 },
-      { how: "kickback", name: "Glute kickbacks", amount: "3 x 12 per side", sets: 3 },
-      { how: "abs", name: "Abs", sets: 3, cue: ABS_FULL }
-    ] }
+    warmup: { mins: 10, text: "5 min incline walk, 2 light sets of hip thrust." },
+    abs: ABS,
+    lifts: [
+      { id: "hipThrust", how: "hipThrust", name: "Hip thrust", amount: "4 x 8-10", sets: 4, cue: "Heavier than Monday." },
+      { id: "bridge", how: "bridge", name: "Glute bridges", amount: "3 x 15", sets: 3, cue: "Big squeeze at the top." },
+      { id: "legCurl", how: "legCurl", name: "Lying leg curl", amount: "3 x 12", sets: 3 },
+      { id: "kickback", how: "kickback", name: "Glute kickbacks", amount: "3 x 12 per side", sets: 3 }
+    ],
+    cardio: null }
 ];
+
+// Page settings
+const STORE = "angelSplit.checks";
+const WEEK = "angelSplit.week";
+const OLD_KEYS = ["theSplit.checks", "theSplit.week"]; // layout changed, old boxes no longer match
+const LIFT_NOTE = "";
+const SEC4 = "Cardio and stretch";
+// The morning: in at 5:45, out at 7:15. Warm-up, abs and cardio carry their own minutes;
+// lifts get what is left, split between the lifts by their sets.
+const START_MIN = 5 * 60 + 45, END_MIN = 7 * 60 + 15;
+const MSG = { done: "Done! Absolute angel 😇", half: "Over halfway, keep going", some: "Ooh, she's moving", none: "Let's gooo" };
 
 // ---------------------------------------------------------------------
 // Storage: one object of checked boxes, wiped when a new Monday-week starts.
 // ---------------------------------------------------------------------
-const STORE = "theSplit.checks";
-const WEEK = "theSplit.week";
-
 function mondayOf(d) {
   const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
@@ -515,6 +737,7 @@ function mondayOf(d) {
 }
 function load() {
   try {
+    OLD_KEYS.forEach(k => localStorage.removeItem(k));
     const week = mondayOf(new Date());
     if (localStorage.getItem(WEEK) !== week) {
       localStorage.setItem(WEEK, week);
@@ -546,10 +769,76 @@ function renderTabs() {
   ).join("");
 }
 
+// One exercise card. kind adds a class ("cardio" gets the bold outline).
+function cardHtml(d, it, kind) {
+  const labels = it.marks || Array.from({ length: it.sets }, (_, s) => String(s + 1));
+  const unit = it.marks ? "" : it.moves ? "round " : "set ";
+  const done = labels.every((_, s) => checks[`${d.key}-${it.id}-${s}`]);
+  return `<li class="card${kind ? " " + kind : ""}${done ? " done" : ""}">
+    <div class="card-top">
+      <h4 class="ex-name">${esc(it.name)}</h4>
+      ${it.amount ? `<span class="ex-sets">${esc(it.amount)}</span>` : ""}
+    </div>
+    ${it.cue ? `<p class="cue">${esc(it.cue)}</p>` : ""}
+    ${it.moves ? `<ul class="moves">${it.moves.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    ${it.how ? `<details class="how"><summary>How to do it</summary><ol>${HOW[it.how].map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>` : ""}
+    <div class="sets${it.marks ? " marks" : ""}">${labels.map((label, s) => {
+      const id = `${d.key}-${it.id}-${s}`;
+      return `<label class="set"><input type="checkbox" data-id="${id}"
+        aria-label="${esc(it.name + " " + unit + label)}"${checks[id] ? " checked" : ""}><span>${esc(label)}</span></label>`;
+    }).join("")}</div>
+  </li>`;
+}
+
+// ---------------------------------------------------------------------
+// The morning's clock. START_MIN to END_MIN is the whole gym session.
+// Each day's bar is built from that day's plan, on a true time scale.
+// ---------------------------------------------------------------------
+const FAKE_NOW = new URLSearchParams(location.search).get("at"); // preview a time: ?at=6:12
+
+function fmt(min) {
+  const m = Math.floor(min);
+  return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+}
+function nowMin() {
+  if (FAKE_NOW) { const p = FAKE_NOW.split(":"); return +p[0] * 60 + +p[1]; }
+  const n = new Date();
+  return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
+}
+
+// The day's steps in order, each with its clock window. A day with no abs has no abs step.
+// Lifts get the minutes the other steps leave over, split between the lifts by their sets.
+function daySteps(d) {
+  const steps = [{ key: "warm", name: "Warm-up", bar: "Warm", mins: d.warmup.mins }];
+  if (d.abs) steps.push({ key: "abs", name: "Abs", bar: "Abs", mins: d.abs.mins });
+  const lifts = { key: "lifts", name: "Lifts", bar: "Lifts", mins: 0 };
+  steps.push(lifts);
+  if (d.cardio) steps.push({ key: "cardio", name: SEC4, bar: "Cardio", mins: d.cardio.mins });
+  lifts.mins = END_MIN - START_MIN - steps.reduce((a, s) => a + s.mins, 0);
+  let at = START_MIN;
+  steps.forEach(s => { s.from = at; at += s.mins; s.to = at; });
+  const sets = d.lifts.reduce((a, it) => a + it.sets, 0);
+  at = lifts.from;
+  lifts.parts = d.lifts.map(it => {
+    const from = at;
+    at += lifts.mins * it.sets / sets;
+    return { name: it.name, from, to: at };
+  });
+  return steps;
+}
+
+function sectionHead(n, name, note) {
+  return `<h3 class="sec"><span class="num">${n}</span>${name}${note ? `<span class="sec-note">${esc(note)}</span>` : ""}</h3>`;
+}
+
 function renderDay() {
   const d = DAYS[current];
   dayEl.setAttribute("aria-labelledby", "tab-" + d.key);
   const pics = PHOTOS[d.key] || [];
+  const steps = daySteps(d);
+  const total = END_MIN - START_MIN;
+  const pct = min => ((min - START_MIN) / total * 100).toFixed(2);
+
   let html = `<p class="starring">starring <b>${esc(STAR)}</b></p>
     <section class="photos" aria-label="Photos of ${esc(STAR)}">${[0, 1, 2].map(n => {
     const p = pics[n];
@@ -559,48 +848,94 @@ function renderDay() {
   }).join("")}</section>
     <p class="day-name">${d.name}${current === todayIdx ? `<span class="today-badge">today!</span>` : ""}</p>
     <h2 class="day-title">${esc(d.title)}</h2>
-    <p class="vibe">${esc(d.vibe)}</p>`;
-  if (d.items.some(it => it.sets > 0)) html += `<div class="progress" id="progress"></div>`;
-  if (d.warmup) html += `<p class="warmup"><b>Warm-up:</b> ${esc(d.warmup)}</p>`;
-  html += `<ul class="cards">`;
-  d.items.forEach((it, j) => {
-    const done = it.sets > 0 && Array.from({ length: it.sets }, (_, s) => checks[`${d.key}-${j}-${s}`]).every(Boolean);
-    html += `<li class="card${done ? " done" : ""}">
-      <div class="card-top">
-        <h3 class="ex-name">${esc(it.name)}</h3>
-        ${it.amount ? `<span class="ex-sets">${esc(it.amount)}</span>` : ""}
+    <p class="vibe">${esc(d.vibe)}</p>
+    <div class="progress" id="progress"></div>
+    <div class="clock">
+      <div class="bar">
+        <div class="bar-fill" id="fill"></div>
+        <ol class="route" aria-label="Order for ${d.name}" style="grid-template-columns:${steps.map(s => "minmax(0," + s.mins + "fr)").join(" ")}">${steps.map((s, i) =>
+          `<li title="${esc(s.name)}, ${s.mins} min"><span class="n">${i + 1}</span><span class="what">${s.mins >= 6 ? s.bar : ""}</span>${
+            (s.parts || []).slice(1).map(p => `<i class="cut" style="left:${((p.from - s.from) / s.mins * 100).toFixed(2)}%"></i>`).join("")}</li>`
+        ).join("")}</ol>
       </div>
-      ${it.cue ? `<p class="cue">${esc(it.cue)}</p>` : ""}
-      ${it.how ? `<details class="how"><summary>How to do it</summary><ol>${HOW[it.how].map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>` : ""}`;
-    if (it.sets > 0) {
-      html += `<div class="sets">`;
-      for (let s = 0; s < it.sets; s++) {
-        const id = `${d.key}-${j}-${s}`;
-        html += `<label class="set"><input type="checkbox" data-id="${id}"
-          aria-label="${esc(it.name)} set ${s + 1}"${checks[id] ? " checked" : ""}><span>${s + 1}</span></label>`;
-      }
-      html += `</div>`;
+      <div class="ticks" aria-hidden="true">
+        <span class="start${steps[0].mins < 12 ? " bare" : ""}">${fmt(START_MIN)}</span>
+        ${steps.slice(1).map((s, i) => `<span class="${s.from - steps[i].from < 9 ? "bare" : ""}" style="left:${pct(s.from)}%">${fmt(s.from)}</span>`).join("")}
+        <span class="finish">${fmt(END_MIN)}</span>
+      </div>
+      <p class="clock-msg" id="clockMsg"></p>
+    </div>`;
+
+  steps.forEach((s, i) => {
+    html += sectionHead(i + 1, s.name, fmt(s.from) + " to " + fmt(s.to));
+    if (s.key === "warm") {
+      html += d.warmup.card
+        ? `<ul class="cards">${cardHtml(d, d.warmup.card, "cardio")}</ul>`
+        : `<p class="warmup">${esc(d.warmup.text)}</p>`;
+    } else if (s.key === "abs") {
+      html += `<ul class="cards">${cardHtml(d, d.abs)}</ul>`;
+    } else if (s.key === "lifts") {
+      if (LIFT_NOTE) html += `<p class="sec-sub">${esc(LIFT_NOTE)}</p>`;
+      html += `<ul class="cards" id="lifts">${d.lifts.map(it => cardHtml(d, it)).join("")}</ul>`;
+    } else {
+      html += `<ul class="cards">${cardHtml(d, d.cardio, "cardio")}</ul>`;
     }
-    html += `</li>`;
   });
-  html += `</ul>`;
-  if (d.items.some(it => it.sets > 0)) html += `<button class="clear" type="button">Clear</button>`;
+
+  html += `<button class="clear" type="button">Clear</button>`;
   dayEl.innerHTML = html;
   renderProgress();
+  tick();
 }
+
+// Move the clock bar. Only today's tab follows the clock.
+function tick() {
+  const fill = document.getElementById("fill");
+  if (!fill) return;
+  const steps = daySteps(DAYS[current]), now = nowMin();
+  const today = current === todayIdx;
+  const live = today && now >= START_MIN && now < END_MIN;
+  const step = live ? steps.findIndex(s => now >= s.from && now < s.to) : -1;
+  // one steady speed from the first minute to the finish line
+  const frac = live ? (now - START_MIN) / (END_MIN - START_MIN) : today && now >= END_MIN ? 1 : 0;
+  // 12px = the finish line at the end of the bar
+  fill.style.width = "calc((100% - 12px) * " + frac.toFixed(4) + ")";
+  fill.classList.toggle("live", live);
+  dayEl.querySelectorAll(".sec").forEach((s, i) => s.classList.toggle("now", i === step));
+
+  // inside the lifts stretch, point at the exercise this minute belongs to
+  let what = live ? steps[step].name : "", until = live ? steps[step].to : 0, lift = -1;
+  if (live && steps[step].parts) {
+    lift = steps[step].parts.findIndex(p => now < p.to);
+    what = steps[step].parts[lift].name;
+    until = steps[step].parts[lift].to;
+  }
+  dayEl.querySelectorAll("#lifts > .card").forEach((c, i) => c.classList.toggle("now", i === lift));
+
+  document.getElementById("clockMsg").textContent =
+    live ? fmt(now) + " now. " + what + " until " + fmt(until) + "."
+    : today && now >= END_MIN ? "Past " + fmt(END_MIN) + ". That was the finish line."
+    : today ? "Starts at " + fmt(START_MIN) + ". The bar fills as the morning goes."
+    : "In at " + fmt(START_MIN) + ", out by " + fmt(END_MIN) + ".";
+}
+// keep the pinned clock just under the header, whatever height the header is
+function pinClock() {
+  document.documentElement.style.setProperty("--header-h", document.querySelector("header").offsetHeight + "px");
+}
+pinClock();
+window.addEventListener("resize", pinClock);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(pinClock);
+setInterval(tick, 5000);
+document.addEventListener("visibilitychange", tick);
 
 function renderProgress() {
   const el = document.getElementById("progress");
-  if (!el) return;
   const boxes = dayEl.querySelectorAll(".set input");
   const done = [...boxes].filter(b => b.checked).length;
   const pct = Math.round(done / boxes.length * 100);
-  const msg = pct === 100 ? "Done! Absolute angel 😇"
-    : pct >= 50 ? "Over halfway, keep going"
-    : done > 0 ? "Ooh, she's moving"
-    : "Let's gooo";
-  el.innerHTML = `<div class="progress-top"><span>${msg}</span><span>${done} / ${boxes.length} ${boxes.length === 1 ? "set" : "sets"}</span></div>
-    <div class="progress-bar" role="progressbar" aria-label="Sets done" aria-valuemin="0"
+  const msg = pct === 100 ? MSG.done : pct >= 50 ? MSG.half : done > 0 ? MSG.some : MSG.none;
+  el.innerHTML = `<div class="progress-top"><span>${msg}</span><span>${done} / ${boxes.length} checked</span></div>
+    <div class="progress-bar" role="progressbar" aria-label="Boxes checked" aria-valuemin="0"
       aria-valuemax="${boxes.length}" aria-valuenow="${done}"><div class="progress-fill" style="width:${pct}%"></div></div>`;
 }
 
