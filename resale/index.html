@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resale desk</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: a home page of four large bubbles; each grows into its own page with a back button; brand bubbles unfold in place */
+  color-scheme:light;--bg:#FFFFFF;--surface:#FFFFFF;--ink:#3B2416;--muted:#7A6457;--line:#DDD5CE;--chip:#F3EEE9;--blush:#FBEAF0;
+  --accent:#B0235A;--accent-ink:#FFFFFF;--good:#1B7A4B;--warn:#8F5B00;--bad:#B3322C;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.top h1{font-size:34px;font-weight:800;font-stretch:125%;letter-spacing:-.01em;line-height:1.05}
+.top h1 a{color:inherit;text-decoration:none}
+.top p{margin:4px 0 0;color:var(--muted)}
+.sync{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sync[data-tone="good"]::before{background:var(--good)}
+.sync[data-tone="warn"]::before{background:var(--warn)}
+.sync[data-tone="bad"]::before{background:var(--bad)}
+</style>
+<header class="top">
+  <div>
+    <h1><a href="#home">Resale desk</a></h1>
+    <p>Resale desk for limited activewear drops.</p>
+  </div>
+  <div class="sync" id="sync" role="status">Loading saved data</div>
+</header>
+
+<style>
+.view{display:flex;flex-direction:column;gap:18px}
+.view.grow{animation:grow .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+.bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:640px){.bubbles{grid-template-columns:1fr}}
+.bubble{display:flex;flex-direction:column;gap:6px;padding:28px 30px;min-height:210px;border-radius:36px;background:var(--chip);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .18s,box-shadow .18s;min-width:0}
+.bubble:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 14px 34px rgba(59,36,22,.14)}
+.bubble.first{background:var(--blush)}
+.bubble h2{font-size:21px;font-weight:700;font-stretch:112%}
+.bubble .big{font:600 40px/1.1 var(--mono);font-variant-numeric:tabular-nums;margin-top:6px;overflow-wrap:anywhere}
+.bubble p{margin:0;color:var(--muted);font-size:14px}
+.bubble .go{margin-top:auto;padding-top:14px;font-weight:600;color:var(--accent);font-size:14px}
+</style>
+<style>
+.dw{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 32px;padding:34px 36px;min-height:290px;border-radius:44px;text-decoration:none;color:var(--bg);
+  background:radial-gradient(circle at 8% 125%,rgba(242,112,159,.55),transparent 52%),radial-gradient(circle at 96% -30%,rgba(242,112,159,.28),transparent 45%),var(--ink);
+  transition:transform .18s,box-shadow .18s}
+.dw:hover{transform:translateY(-3px) scale(1.008);box-shadow:0 18px 40px rgba(59,36,22,.28)}
+.dw-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dw .eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#F9CADA}
+.dw .eyebrow i{width:9px;height:9px;border-radius:50%;background:#F2709F;box-shadow:0 0 0 0 rgba(242,112,159,.7);animation:ping 1.8s infinite}
+@keyframes ping{to{box-shadow:0 0 0 12px rgba(242,112,159,0)}}
+.dw h2{font-size:44px;font-weight:800;font-stretch:125%;line-height:1;letter-spacing:-.01em;margin-top:4px}
+.dw p{margin:0;color:rgba(255,255,255,.76);font-size:15px;max-width:34ch}
+.dw .go{margin-top:auto;padding-top:16px;font-weight:600;font-size:15px}
+.dw-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;align-self:center;min-width:0}
+.dw-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:13px 18px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16)}
+.dw-list b{font:700 16px var(--display);font-stretch:112%}
+.dw-list span{font-size:13px;color:rgba(255,255,255,.78);margin-left:auto;text-align:right}
+.dw-list li.none{color:rgba(255,255,255,.78);font-size:14px}
+@media (max-width:760px){.dw{grid-template-columns:1fr;padding:28px 24px;border-radius:36px}.dw h2{font-size:36px}.dw-list span{margin-left:0;text-align:left}}
+</style>
+<section class="view" id="view-home">
+  <a class="dw" href="#drops">
+    <div class="dw-main">
+      <span class="eyebrow"><i></i><span id="dw-eyebrow">Watching</span></span>
+      <h2>Drop watch</h2>
+      <p>What is dropping and when, across the brands on the hot list.</p>
+      <span class="go">Open →</span>
+    </div>
+    <ul class="dw-list" id="dw-list"></ul>
+  </a>
+  <div class="bubbles">
+    <a class="bubble first" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p><span class="go">Open →</span></a>
+    <a class="bubble" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p><span class="go">Open →</span></a>
+    <a class="bubble" href="#inventory"><h2>Inventory</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p><span class="go">Open →</span></a>
+    <a class="bubble" href="#performance"><h2>Performance</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p><span class="go">Open →</span></a>
+  </div>
+</section>
+
+<style>
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.back:hover{border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.bar h2{font-size:24px;font-weight:700;font-stretch:112%}
+.bar p{margin:2px 0 0;color:var(--muted);max-width:62ch;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.small{padding:4px 11px;font-size:13px}
+.btn.danger[data-armed]{border-color:var(--bad);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.t-good{color:var(--good)}.t-warn{color:var(--warn)}.t-bad{color:var(--bad)}.t-muted{color:var(--muted)}
+.empty{border:1px dashed var(--line);border-radius:24px;padding:22px;color:var(--muted);background:var(--surface);margin:0}
+.empty.small{padding:14px 16px;border-radius:16px;font-size:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.bb{background:var(--surface);border:1px solid var(--line);border-radius:28px;min-width:0;transition:box-shadow .18s}
+.bb:hover,.bb.open{box-shadow:0 8px 26px rgba(59,36,22,.10)}
+.bb-head{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:18px 22px;background:none;border:0;border-radius:28px;cursor:pointer;text-align:left}
+.bb-title{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.bb-name{font:700 19px var(--display);font-stretch:112%;overflow-wrap:anywhere}
+.bb-sub{font-size:13px;color:var(--muted)}
+.mult{font:600 13px var(--mono);background:var(--chip);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.chev{font-size:14px;color:var(--muted);transition:transform .25s}
+.bb.open .chev{transform:rotate(180deg)}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.bb.open .fold{grid-template-rows:1fr}
+.fold-in{overflow:hidden;min-height:0}
+.bb-body{padding:2px 22px 20px;display:flex;flex-direction:column;gap:16px;border-top:1px dashed var(--line);margin-top:0;padding-top:16px}
+.facts{margin:0;display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px 12px;font-size:14px}
+.facts dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.acts .meta{margin-right:auto;font-size:12px;color:var(--muted)}
+.acts a{color:var(--accent)}
+</style>
+<section class="view" id="view-drops" hidden>
+  <a class="back" href="#home">← Back</a>
+  <div class="bar">
+    <div>
+      <h2>Drop watch</h2>
+      <p>When each hot list brand drops. Daily drop tracking and the text alert are not set up yet.</p>
+    </div>
+  </div>
+  <div class="stack" id="list-drops"></div>
+</section>
+
+<section class="view" id="view-hot" hidden>
+  <a class="back" href="#home">← Back</a>
+  <div class="bar">
+    <div>
+      <h2>Hot list</h2>
+      <p>Brands with sold listings above retail. Open a brand to see how each product is selling.</p>
+    </div>
+    <button class="btn primary" type="button" id="add-hot">Add brand</button>
+  </div>
+  <div class="stack" id="list-hot"></div>
+</section>
+
+<style>
+.box{background:var(--chip);border:1px solid var(--line);border-radius:24px;padding:14px 20px}
+.box summary{cursor:pointer;font:700 15px var(--display);font-stretch:112%}
+.box ol{margin:12px 0 2px;padding-left:20px;columns:2;column-gap:32px;font-size:14px}
+.box li{break-inside:avoid;margin-bottom:6px}
+.box li b{font-weight:600}
+@media (max-width:760px){.box ol{columns:1}}
+</style>
+<section class="view" id="view-watch" hidden>
+  <a class="back" href="#home">← Back</a>
+  <div class="bar">
+    <div>
+      <h2>Up and coming</h2>
+      <p>Brands to review. Log sold listings on a brand, and promote it when it passes rule 4 of the buy box.</p>
+    </div>
+    <button class="btn primary" type="button" id="add-watch">Add brand</button>
+  </div>
+  <details class="box">
+    <summary>The buy box</summary>
+    <ol>
+      <li><b>Category.</b> Fleece, sherpa, sweatshirts, graphic or logo tops. Skip leggings, bras, shorts and plain sets.</li>
+      <li><b>One-off.</b> A print or colorway the brand is known for, released once.</li>
+      <li><b>Retail.</b> Between $65 and $150.</li>
+      <li><b>Comps.</b> At least 10 sold new-with-tags listings in 30 days at 1.5x retail or better.</li>
+      <li><b>Sold out.</b> Gone from the brand's site within 48 hours, no restock announced.</li>
+      <li><b>Size.</b> XS/S and S/M first.</li>
+      <li><b>Returnable.</b> Full price only, never final sale.</li>
+      <li><b>Not mass.</b> Brand is not yet in big-box retail.</li>
+      <li><b>Speed.</b> Listed within 24 hours of the drop, sold within 30 days.</li>
+    </ol>
+  </details>
+  <div class="stack" id="list-watch"></div>
+</section>
+
+<style>
+.sell{display:flex;flex-direction:column;gap:12px}
+.sell-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sell h4{font-size:15px;font-weight:700;font-stretch:112%}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;max-width:100%;text-align:left}
+.pchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fig{margin:0;border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px;min-width:0}
+.fig figcaption{font-size:13px;color:var(--muted);margin-bottom:6px}
+.fig figcaption b{color:var(--ink);font-weight:600}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig text{font:11px var(--mono);fill:var(--muted)}
+.fig text.lab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.fig .hit{fill:transparent;cursor:pointer}
+.lst summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.lst ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.lst li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lst li span{font-family:var(--mono)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.r,th.r{text-align:right}
+td.num{white-space:nowrap}
+td .sub{display:block;font-size:12px;color:var(--muted)}
+td .name{font-weight:600}
+td.acts-c{white-space:nowrap}
+td.acts-c .btn{margin-left:4px}
+tr.example td{background:var(--chip)}
+tr.picked td{background:var(--chip)}
+.note{font-size:13px;color:var(--muted);max-width:80ch;margin:0}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font:12px var(--mono);padding:6px 9px;border-radius:8px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--chip);border:1px solid var(--line);border-radius:22px;padding:14px 18px;min-width:0}
+.tile span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile b{display:block;font:600 22px/1.25 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
+<section class="view" id="view-inventory" hidden>
+  <a class="back" href="#home">← Back</a>
+  <div class="bar">
+    <div>
+      <h2>Inventory</h2>
+      <p>What we hold and what to list it for. Add the comp (what the same piece sold for) and the page does the fee math.</p>
+    </div>
+    <button class="btn primary" type="button" id="add-item">Add piece</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span>Cash in stock</span><b id="i-cash"></b></div>
+    <div class="tile"><span>Open pieces</span><b id="i-open"></b></div>
+    <div class="tile"><span>Listed</span><b id="i-listed"></b></div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th>Piece</th><th>Status</th><th class="r">Cost in</th><th class="r">Break-even</th><th class="r">List at</th><th class="r">Net at comp</th><th>Return by</th><th></th>
+      </tr></thead>
+      <tbody id="rows-inventory"></tbody>
+    </table>
+  </div>
+  <p class="note">Cost in is price plus tax plus inbound shipping. List at is the comp plus 10% of room for offers, rounded up to $5. With no comp it is the price that nets 25% on cost. Fees used: Depop 3.3% + $0.45, Poshmark 20%, Mercari 12.9% + $0.50. Check each platform before trusting them.</p>
+</section>
+
+<style>
+.meter{display:block;height:8px;border-radius:4px;background:var(--chip);min-width:90px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);border-radius:4px}
+.meter i.neg{background:var(--bad)}
+h3.sec{font-size:15px;font-weight:700;font-stretch:112%;margin-top:6px}
+</style>
+<section class="view" id="view-performance" hidden>
+  <a class="back" href="#home">← Back</a>
+  <div class="bar">
+    <div>
+      <h2>Performance</h2>
+      <p>Every closed piece, sold or returned, with what it made after fees.</p>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span>Revenue</span><b id="p-rev"></b></div>
+    <div class="tile"><span>Profit after fees</span><b id="p-profit"></b></div>
+    <div class="tile"><span>Return on cost</span><b id="p-roi"></b></div>
+    <div class="tile"><span>Sell-through</span><b id="p-st"></b></div>
+    <div class="tile"><span>Avg days to sell</span><b id="p-days"></b></div>
+    <div class="tile"><span>Returned to brand</span><b id="p-returns"></b></div>
+  </div>
+  <h3 class="sec">By brand</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Brand</th><th class="r">Sold</th><th class="r">Revenue</th><th class="r">Profit</th><th class="r">Return on cost</th><th class="r">Avg days</th><th>Profit share</th></tr></thead>
+      <tbody id="rows-brand"></tbody>
+    </table>
+  </div>
+  <h3 class="sec">Closed pieces</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Date</th><th>Piece</th><th>Where</th><th class="r">Sold for</th><th class="r">Fees</th><th class="r">Cost in</th><th class="r">Profit</th><th class="r">Days</th><th></th></tr></thead>
+      <tbody id="rows-log"></tbody>
+    </table>
+  </div>
+</section>
+
+</div>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);padding:0;width:min(580px,calc(100vw - 32px));max-height:calc(100% - 32px)}
+dialog::backdrop{background:rgba(59,36,22,.45)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:14px}
+dialog h2{font-size:19px;font-weight:700;font-stretch:112%}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .wide{grid-column:1/-1}
+@media (max-width:480px){.fields{grid-template-columns:1fr}}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.fields input,.fields select,.fields textarea{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink);width:100%;font-size:15px}
+.fields textarea{min-height:64px;resize:vertical}
+.rowend{display:flex;justify-content:flex-end;gap:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;max-width:calc(100vw - 32px);z-index:30}
+</style>
+
+<dialog id="dlg-brand" aria-labelledby="dlg-brand-title">
+  <form id="form-brand">
+    <h2 id="dlg-brand-title">Add brand</h2>
+    <div class="fields">
+      <label>Brand<input id="b-name" required maxlength="80" autocomplete="off"></label>
+      <label>List<select id="b-list"><option value="hot">Hot list</option><option value="watch">Up and coming</option></select></label>
+      <label>Hot list call<select id="b-verdict"><option value="buy">Buy</option><option value="selective">Selective</option></select></label>
+      <label>Watch status<select id="b-status"><option value="unchecked">Unchecked</option><option value="lead">Strong lead</option><option value="checking">Checking</option><option value="failed">Failed the box</option></select></label>
+      <label class="wide">What to buy, or what to check<textarea id="b-buy" maxlength="500"></textarea></label>
+      <label class="wide">What to skip<textarea id="b-skip" maxlength="500"></textarea></label>
+      <label class="wide">Evidence: retail against sold<textarea id="b-evidence" maxlength="700"></textarea></label>
+      <label>Last checked<input id="b-checked" type="date"></label>
+      <label>Drop cadence<input id="b-cadence" maxlength="120" autocomplete="off"></label>
+      <label class="wide">Site (https)<input id="b-url" type="url" maxlength="200" placeholder="https://" autocomplete="off"></label>
+    </div>
+    <div class="rowend">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save brand</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-listing" aria-labelledby="dlg-listing-title">
+  <form id="form-listing">
+    <h2 id="dlg-listing-title">Add sold listing</h2>
+    <div class="fields">
+      <label class="wide">Product<input id="l-product" required maxlength="120" list="product-names" autocomplete="off" placeholder="Pick one or type a new product"></label>
+      <label>Sold for ($)<input id="l-price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Retail ($)<input id="l-retail" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Listed on<input id="l-date" type="date"></label>
+      <label>Size<input id="l-size" maxlength="20" autocomplete="off"></label>
+      <label class="wide">Where<select id="l-where"><option>Poshmark</option><option>Depop</option><option>eBay</option><option>Mercari</option><option>Other</option></select></label>
+    </div>
+    <div class="rowend">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save listing</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-item" aria-labelledby="dlg-item-title">
+  <form id="form-item">
+    <h2 id="dlg-item-title">Add piece</h2>
+    <div class="fields">
+      <label>Brand<input id="i-brand" required maxlength="80" list="brand-names" autocomplete="off"></label>
+      <label>Piece<input id="i-name" required maxlength="120" autocomplete="off"></label>
+      <label>Size<input id="i-size" maxlength="20" autocomplete="off"></label>
+      <label>Status<select id="i-status"><option value="ordered">Ordered</option><option value="in hand">In hand</option><option value="listed">Listed</option></select></label>
+      <label>Price paid ($)<input id="i-cost" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Tax ($)<input id="i-tax" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Inbound shipping ($)<input id="i-shipin" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Comp: what it sold for ($)<input id="i-comp" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Bought on<input id="i-bought" type="date"></label>
+      <label>Return by<input id="i-returnby" type="date"></label>
+      <label>Sell on<select id="i-platform"><option value="depop">Depop</option><option value="poshmark">Poshmark</option><option value="mercari">Mercari</option><option value="direct">Direct, no fee</option></select></label>
+      <label>Listed at ($)<input id="i-listprice" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Listed on<input id="i-listedon" type="date"></label>
+      <label class="wide">Notes<textarea id="i-notes" maxlength="500"></textarea></label>
+    </div>
+    <div class="rowend">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save piece</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-close" aria-labelledby="dlg-close-title">
+  <form id="form-close">
+    <h2 id="dlg-close-title">Close out</h2>
+    <div class="fields">
+      <label class="wide">Outcome<select id="c-outcome"><option value="sold">Sold</option><option value="returned">Returned to the brand</option></select></label>
+      <label><span id="c-amount-label">Sold for ($)</span><input id="c-amount" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Date<input id="c-date" type="date"></label>
+      <label>Sold on<select id="c-platform"><option value="depop">Depop</option><option value="poshmark">Poshmark</option><option value="mercari">Mercari</option><option value="direct">Direct, no fee</option></select></label>
+      <label>Shipping we paid ($)<input id="c-shipout" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <div class="rowend">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Close it out</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-key" aria-labelledby="dlg-key-title">
+  <form id="form-key">
+    <h2 id="dlg-key-title">Passphrase</h2>
+    <p class="note" style="margin:0">The desk's data is saved behind a passphrase. This device remembers it after the first time.</p>
+    <div class="fields">
+      <label class="wide" for="k-pass">Passphrase<input id="k-pass" type="password" required autocomplete="current-password" style="font-size:16px;min-height:44px"></label>
+    </div>
+    <p id="k-wrong" class="t-bad" style="margin:0;font-size:14px" role="alert" hidden>That passphrase didn't work. Try again.</p>
+    <div class="rowend">
+      <button class="btn primary" type="submit" style="min-height:44px;padding:0 20px">Open the desk</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="brand-names"></datalist>
+<datalist id="product-names"></datalist>
+<div id="tip" hidden></div>
+<div id="toast" role="alert" hidden></div>
+
+<script src="store.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){const v=props[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k==="text")e.textContent=v;
+    else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?"":v)}
+  for(const c of kids.flat(3)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return e;
+}
+const NS="http://www.w3.org/2000/svg";
+function s(tag,attrs,...kids){
+  const e=document.createElementNS(NS,tag);
+  for(const k in (attrs||{}))if(attrs[k]!=null)e.setAttribute(k,attrs[k]);
+  for(const c of kids.flat()){if(c!=null)e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return e;
+}
+const PLATFORMS={depop:{label:"Depop",pct:.033,fixed:.45},poshmark:{label:"Poshmark",pct:.20,fixed:0},mercari:{label:"Mercari",pct:.129,fixed:.50},direct:{label:"Direct",pct:0,fixed:0}};
+const plat=p=>PLATFORMS[p]?p:"depop";
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const fee=(p,price)=>{const f=PLATFORMS[plat(p)];return price*f.pct+f.fixed};
+const totalCost=it=>n(it.cost)+n(it.tax)+n(it.shipIn);
+const round5=x=>Math.ceil(x/5)*5;
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const days=(a,b)=>{const x=Date.parse(a),y=Date.parse(b);return isFinite(x)&&isFinite(y)?Math.round((y-x)/864e5):null};
+const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+const usd0=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const money=x=>usd.format(x);
+const signed=x=>(x>0?"+":"")+usd.format(x);
+function shortDate(v,year){const t=typeof v==="number"?v:Date.parse(v+"T12:00:00");if(!isFinite(t))return "";
+  const o={month:"short",day:"numeric"};if(year)o.year="2-digit";return new Date(t).toLocaleDateString("en-US",o)}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+function pricing(it){
+  const total=totalCost(it),p=plat(it.platform),f=PLATFORMS[p],comp=n(it.comp);
+  const be=(total+f.fixed)/(1-f.pct),target=(total*1.25+f.fixed)/(1-f.pct);
+  const left=it.returnBy?days(today(),it.returnBy):null;
+  const out={total,platform:p,breakEven:be,comp,daysLeft:left,
+    listAt:comp?Math.max(round5(comp*1.1),Math.ceil(be)):round5(target),
+    netComp:comp?comp-fee(p,comp)-total:null};
+  if(!comp){out.call="Add a comp";out.tone="muted"}
+  else if(out.netComp<0){out.call=(left!=null&&left>=0)?"Return it":"Under water";out.tone="bad"}
+  else if(out.netComp<total*.25){out.call="Thin";out.tone="warn"}
+  else{out.call="Good";out.tone="good"}
+  return out;
+}
+function closedProfit(it){
+  const total=totalCost(it);
+  if(it.status==="returned")return n(it.refund)-total;
+  const price=n(it.soldPrice);
+  return price-fee(it.soldPlatform,price)-n(it.shipOut)-total;
+}
+function stats(p){
+  const ls=(Array.isArray(p.listings)?p.listings:[]).filter(l=>l&&n(l.p)>0);
+  const prices=ls.map(l=>n(l.p)),retail=n(p.retail)||null;
+  const avg=prices.length?sum(prices)/prices.length:0;
+  return {n:prices.length,avg,lo:prices.length?Math.min(...prices):0,hi:prices.length?Math.max(...prices):0,retail,
+    mult:retail&&prices.length?avg/retail:null,dated:ls.filter(l=>isFinite(Date.parse(l.d))).length,
+    net:retail&&prices.length?avg-fee("depop",avg)-retail:null};
+}
+function niceStep(span){const raw=span/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/mag;return (r<=1?1:r<=2?2:r<=5?5:10)*mag}
+
+let db=null,timer=null;
+const state={brands:[],items:[],products:[],seen:{},ready:{},err:null,slow:false,noDb:false};
+const editing={brand:null,item:null,close:null,listing:null};
+const open=new Set(),chartPick={};
+const EXAMPLE={brand:"Dairy Boy",name:"Funky Fleece, Decoy Camo in Pink",size:"XS/S",cost:95,tax:7.36,shipIn:0,comp:185,platform:"depop",status:"in hand"};
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},4200)}
+function setSync(){
+  const el=$("sync");let tone="muted",text="Loading saved data";
+  if(state.noDb){tone="warn";text="Saving is off. The storage script didn't load."}
+  else if(state.err){tone="bad";text=state.err.code==="not_set_up"||state.err.code==="no_database"?"Saving isn't set up on the server yet.":"Saved data can't be reached right now. Reload to try again."}
+  else if(state.ready.brands&&state.ready.items&&state.ready.products){tone="good";text="Saved. Changes show on every device."}
+  else if(state.slow){tone="warn";text="Can't reach saved data yet. What shows may be out of date."}
+  el.dataset.tone=tone;el.textContent=text;
+}
+function arm(btn,fn){
+  if(btn.dataset.armed){fn();return}
+  const old=btn.textContent;btn.dataset.armed="1";btn.textContent="Confirm";
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old}},3500);
+}
+function write(promise,done){
+  promise.then(x=>{if(done)done(x)},e=>{
+    toast(e&&e.code==="invalid_argument"?"That didn't save. This view may be read-only.":"That didn't save. Try again in a moment.")});
+}
+function needDb(){if(db)return true;toast("Saving is off in this view.");return false}
+
+function tipOn(ev,text){const t=$("tip");t.textContent=text;t.hidden=false;
+  const x=Math.min(ev.clientX+12,innerWidth-t.offsetWidth-8),y=Math.max(8,ev.clientY-34);t.style.left=x+"px";t.style.top=y+"px"}
+function tipOff(){$("tip").hidden=true}
+
+function chart(prod,st){
+  const pts=(prod.listings||[]).filter(l=>l&&n(l.p)>0&&isFinite(Date.parse(l.d)));
+  if(!pts.length)return h("p",{class:"empty small",text:"None of these listings has a date yet, so there is nothing to plot. The averages still count them."});
+  const W=680,H=230,m={l:50,r:14,t:18,b:28};
+  const ys=pts.map(l=>n(l.p));ys.push(st.avg);if(st.retail)ys.push(st.retail);
+  let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<10){hi+=10;lo-=10}
+  const step=niceStep(hi-lo);
+  lo=Math.max(0,Math.floor((lo-step*.2)/step)*step);hi=Math.ceil((hi+step*.2)/step)*step;
+  const xs=pts.map(l=>Date.parse(l.d+"T12:00:00"));
+  let x0=Math.min(...xs),x1=Math.max(...xs);
+  if(x1-x0<6*864e5){const mid=(x0+x1)/2;x0=mid-3*864e5;x1=mid+3*864e5}
+  const pad=(x1-x0)*.05;x0-=pad;x1+=pad;
+  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);
+  const years=new Date(x0).getFullYear()!==new Date(x1).getFullYear();
+  const svg=s("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":prod.name+": "+pts.length+" sold listings by listing date, average "+usd0.format(st.avg)+(st.retail?", retail "+usd0.format(st.retail):"")});
+  for(let v=lo;v<=hi+1e-9;v+=step){
+    svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:"var(--line)","stroke-width":1}),
+      s("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},usd0.format(v)));
+  }
+  for(let i=0;i<4;i++){const t=x0+pad+(x1-x0-2*pad)*i/3;
+    svg.append(s("text",{x:X(t),y:H-8,"text-anchor":i===0?"start":i===3?"end":"middle"},shortDate(t,years)))}
+  if(st.retail){
+    svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(st.retail),y2:Y(st.retail),stroke:"var(--muted)","stroke-width":1.5,"stroke-dasharray":"5 4"}),
+      s("text",{class:"lab",x:m.l+6,y:Y(st.retail)-6},"Retail "+usd0.format(st.retail)));
+  }
+  svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(st.avg),y2:Y(st.avg),stroke:"var(--ink)","stroke-width":2}),
+    s("text",{class:"lab",x:W-m.r-6,y:Y(st.avg)-6,"text-anchor":"end"},"Avg "+usd0.format(st.avg)));
+  pts.forEach((l,i)=>{
+    const cx=X(xs[i]),cy=Y(n(l.p)),label=usd0.format(n(l.p))+" · listed "+shortDate(l.d,years)+(l.s?" · "+l.s:"")+(l.w?" · "+l.w:"");
+    const hit=s("circle",{class:"hit",cx,cy,r:13,tabindex:0,"aria-label":label});
+    hit.addEventListener("pointermove",ev=>tipOn(ev,label));hit.addEventListener("pointerleave",tipOff);
+    hit.addEventListener("focus",()=>{const r=hit.getBoundingClientRect();tipOn({clientX:r.left+r.width/2,clientY:r.top},label)});hit.addEventListener("blur",tipOff);
+    svg.append(s("circle",{cx,cy,r:5.5,fill:"var(--accent)","fill-opacity":.85,stroke:"var(--surface)","stroke-width":2}),hit);
+  });
+  return svg;
+}
+function defaultPick(prods){
+  return prods.slice().sort((a,b)=>{const x=stats(a),y=stats(b);return (y.dated>1)-(x.dated>1)||(y.mult||0)-(x.mult||0)||y.n-x.n})[0];
+}
+function sellingBlock(b,prods){
+  const wrap=h("div",{class:"sell"},
+    h("div",{class:"sell-head"},h("h4",{text:"How it's selling"}),
+      h("button",{class:"btn small primary",type:"button",text:"Add sold listing",onclick:()=>openListing(b)})));
+  if(!prods.length){
+    wrap.append(h("p",{class:"empty small",text:"No sold listings logged yet. Add one each time you find a sold comp and the chart and averages build here."}));
+    return wrap;
+  }
+  const pick=prods.find(p=>p.id===chartPick[b.id])||defaultPick(prods),st=stats(pick);
+  if(prods.length>1)wrap.append(h("div",{class:"pchips",role:"group","aria-label":"Product to chart"},
+    prods.map(p=>h("button",{class:"pchip",type:"button","aria-pressed":String(p.id===pick.id),text:p.name,onclick:()=>{chartPick[b.id]=p.id;render()}}))));
+  const cap=h("figcaption",{},h("b",{text:pick.name}),": "+st.n+(st.n===1?" sold listing":" sold listings")+", average "+usd0.format(st.avg)+
+    (st.mult?", "+st.mult.toFixed(1)+"x retail":", retail not confirmed")+". Each dot is one listing, placed on the day it was listed."+
+    (st.n-st.dated>0?" "+(st.n-st.dated)+" without a date are in the average but not plotted.":""));
+  wrap.append(h("figure",{class:"fig"},cap,chart(pick,st)));
+  const ls=(pick.listings||[]).map((l,i)=>({l,i})).filter(x=>x.l&&n(x.l.p)>0).sort((a,b)=>String(b.l.d||"").localeCompare(String(a.l.d||"")));
+  wrap.append(h("details",{class:"lst"},h("summary",{text:"The "+ls.length+" listings behind this"}),
+    h("ul",{},ls.map(x=>{
+      const rm=h("button",{class:"btn small danger",type:"button",text:"Remove"});
+      rm.addEventListener("click",()=>{if(needDb())arm(rm,()=>{
+        const next=(pick.listings||[]).filter((_,j)=>j!==x.i);write(db.doc("products/"+pick.id).update({listings:next}))})});
+      return h("li",{},h("span",{text:usd0.format(n(x.l.p))}),[x.l.d?"listed "+shortDate(x.l.d,true):"no date",x.l.s,x.l.w].filter(Boolean).join(" · "),rm)}))));
+  const rows=prods.map(p=>({p,st:stats(p)})).sort((a,b)=>(b.st.mult||0)-(a.st.mult||0)||b.st.n-a.st.n);
+  wrap.append(h("div",{class:"tablewrap"},h("table",{},
+    h("thead",{},h("tr",{},h("th",{text:"Product"}),h("th",{class:"r",text:"Listings"}),h("th",{class:"r",text:"Avg sold"}),h("th",{class:"r",text:"Low to high"}),
+      h("th",{class:"r",text:"Retail"}),h("th",{class:"r",text:"Avg vs retail"}),h("th",{class:"r",text:"Net at avg"}),h("th",{}))),
+    h("tbody",{},rows.map(r=>{
+      const tone=r.st.net==null?"muted":r.st.net<=0?"bad":r.st.net<r.st.retail*.25?"warn":"good";
+      const del=h("button",{class:"btn small danger",type:"button",text:"Delete"});
+      del.addEventListener("click",()=>{if(needDb())arm(del,()=>write(db.doc("products/"+r.p.id).delete()))});
+      return h("tr",{class:r.p.id===pick.id?"picked":null},
+        h("td",{},h("span",{class:"name",text:r.p.name||"Unnamed"})),
+        h("td",{class:"r num",text:r.st.n}),
+        h("td",{class:"r num",text:r.st.n?usd0.format(r.st.avg):""}),
+        h("td",{class:"r num",text:!r.st.n?"":r.st.lo===r.st.hi?usd0.format(r.st.lo):usd0.format(r.st.lo)+" to "+usd0.format(r.st.hi)}),
+        h("td",{class:"r num",text:r.st.retail?usd0.format(r.st.retail):"not confirmed"}),
+        h("td",{class:"r num",text:r.st.mult?r.st.mult.toFixed(1)+"x":""}),
+        h("td",{class:"r num"},r.st.net==null?"":h("span",{class:"t-"+tone,text:signed(r.st.net)})),
+        h("td",{class:"acts-c"},del))})))),
+    h("p",{class:"note",text:"Net at avg is the average sold price minus Depop fees and retail, before sales tax and shipping. Poshmark shows the list price at sale, so accepted offers can be lower."}));
+  return wrap;
+}
+function brandStats(b){
+  const prods=state.products.filter(p=>p.brandId===b.id),sts=prods.map(stats);
+  return {prods,count:sum(sts.map(x=>x.n)),best:Math.max(0,...sts.map(x=>x.mult||0))};
+}
+function brandBubble(b){
+  const hot=b.list==="hot";let tone,label;
+  if(hot){tone=b.verdict==="buy"?"good":"warn";label=b.verdict==="buy"?"Buy":"Selective"}
+  else{tone={lead:"good",checking:"warn",failed:"bad"}[b.status]||"muted";label={lead:"Strong lead",checking:"Checking",failed:"Failed the box"}[b.status]||"Unchecked"}
+  const bs=brandStats(b),mult=bs.best||n(b.multiple);
+  const sub=bs.count?bs.count+(bs.count===1?" sold listing":" sold listings")+" across "+bs.prods.length+(bs.prods.length===1?" product":" products"):"No sold listings logged";
+  const facts=[];
+  if(b.buy)facts.push(h("dt",{text:hot?"Buy":"Check"}),h("dd",{text:b.buy}));
+  if(b.skip)facts.push(h("dt",{text:"Skip"}),h("dd",{text:b.skip}));
+  if(b.evidence)facts.push(h("dt",{text:"Evidence"}),h("dd",{text:b.evidence}));
+  if(b.cadence)facts.push(h("dt",{text:"Drops"}),h("dd",{text:b.cadence}));
+  const site=(typeof b.url==="string"&&b.url.indexOf("https://")===0)?h("a",{href:b.url,rel:"noopener",text:"Site"}):null;
+  const del=h("button",{class:"btn small danger",type:"button",text:"Delete"});
+  del.addEventListener("click",()=>{if(needDb())arm(del,()=>{
+    bs.prods.forEach(p=>write(db.doc("products/"+p.id).delete()));write(db.doc("brands/"+b.id).delete())})});
+  const isOpen=open.has(b.id);
+  const head=h("button",{class:"bb-head",type:"button","aria-expanded":String(isOpen)},
+    h("span",{class:"bb-title"},h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{class:"bb-sub",text:sub})),
+    mult?h("span",{class:"mult",title:"Best product's average sold price as a multiple of retail",text:mult.toFixed(1)+"x retail"}):null,
+    h("span",{class:"chip t-"+tone,text:label}),h("span",{class:"chev","aria-hidden":"true",text:"▾"}));
+  const art=h("article",{class:"bb"+(isOpen?" open":"")},head,
+    h("div",{class:"fold"},h("div",{class:"fold-in"},h("div",{class:"bb-body"},
+      facts.length?h("dl",{class:"facts"},facts):null,
+      sellingBlock(b,bs.prods),
+      h("div",{class:"acts"},
+        h("span",{class:"meta"},b.checked?"Checked "+shortDate(b.checked):"",b.checked&&site?" · ":"",site),
+        h("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openBrand(b)}),
+        h("button",{class:"btn small",type:"button",text:hot?"Move to watch":"Promote to hot",onclick:()=>{
+          if(needDb())write(db.doc("brands/"+b.id).update(hot?{list:"watch",status:"checking"}:{list:"hot",verdict:b.verdict||"selective",checked:today()}))}}),
+        del)))));
+  head.addEventListener("click",()=>{const o=art.classList.toggle("open");head.setAttribute("aria-expanded",String(o));if(o)open.add(b.id);else open.delete(b.id)});
+  return art;
+}
+function renderBrands(){
+  const order={lead:0,checking:1,unchecked:2,failed:3};
+  const best=b=>brandStats(b).best||n(b.multiple);
+  const hot=state.brands.filter(b=>b.list==="hot").sort((a,b)=>best(b)-best(a)||String(a.name).localeCompare(String(b.name)));
+  const watch=state.brands.filter(b=>b.list!=="hot").sort((a,b)=>{
+    const x=order[a.status]??2,y=order[b.status]??2;return x-y||String(a.name).localeCompare(String(b.name))});
+  const known=state.seen.brands||state.noDb;
+  [["list-hot",hot,"No brands on the hot list yet. Add one, or promote one from Up and coming."],
+   ["list-watch",watch,"Nothing on the watch list yet. Add a brand to review."]].forEach(x=>{
+    const box=$(x[0]);
+    if(x[1].length)box.replaceChildren(...x[1].map(brandBubble));
+    else box.replaceChildren(h("p",{class:"empty",text:known?x[2]:"Loading saved brands"}));
+  });
+  $("brand-names").replaceChildren(...state.brands.map(b=>h("option",{value:b.name||""})));
+  const short=t=>{t=String(t||"").trim();const i=t.indexOf(". ");return (i>0?t.slice(0,i):t).replace(/\.$/,"")};
+  const drops=hot.filter(b=>b.cadence);
+  $("dw-eyebrow").textContent=!known?"Loading":"Watching "+hot.length+(hot.length===1?" brand":" brands");
+  $("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>h("li",{},h("b",{text:b.name||"Unnamed"}),h("span",{text:short(b.cadence)})))
+    :[h("li",{class:"none",text:known?"Add a drop cadence to a hot list brand and it shows here.":"Loading saved brands"})]));
+  $("list-drops").replaceChildren(...(drops.length?drops.map(b=>{
+    const site=(typeof b.url==="string"&&b.url.indexOf("https://")===0)?h("a",{href:b.url,rel:"noopener",text:"Site"}):null;
+    return h("article",{class:"bb"},h("div",{class:"bb-body",style:"border-top:0"},
+      h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{text:b.cadence}),site?h("div",{class:"acts"},site):null))})
+    :[h("p",{class:"empty",text:known?"No drop cadence saved on any hot list brand yet.":"Loading saved brands"})]));
+  const tracked=sum(hot.map(b=>brandStats(b).count)),top=hot[0];
+  $("h-hot").textContent=known?hot.length:"";
+  $("h-hot-sub").textContent=!known?"Loading":hot.length?(hot.length===1?"brand":"brands")+" · "+tracked+" sold listings tracked"+(top&&best(top)?" · top: "+top.name+" at "+best(top).toFixed(1)+"x":""):"No brands yet";
+  const leads=watch.filter(b=>b.status==="lead").length;
+  $("h-watch").textContent=known?watch.length:"";
+  $("h-watch-sub").textContent=!known?"Loading":watch.length?"to review · "+leads+(leads===1?" strong lead":" strong leads"):"Nothing to review yet";
+}
+function itemRow(it,example){
+  const p=pricing(it),statusTone={ordered:"muted","in hand":"warn",listed:"good"}[it.status]||"muted";
+  let ret=null;
+  if(it.returnBy){const tone=p.daysLeft>=0&&p.daysLeft<=3?"bad":"muted";
+    ret=[shortDate(it.returnBy),h("span",{class:"sub t-"+tone,text:p.daysLeft<0?"window closed":p.daysLeft===0?"today":p.daysLeft+" days left"})]}
+  const acts=[];
+  if(example)acts.push(h("span",{class:"chip t-muted",text:"Example, not saved"}));
+  else{
+    const del=h("button",{class:"btn small danger",type:"button",text:"Delete"});
+    del.addEventListener("click",()=>{if(needDb())arm(del,()=>write(db.doc("items/"+it.id).delete()))});
+    acts.push(h("button",{class:"btn small",type:"button",text:"Close out",onclick:()=>openClose(it)}),
+      h("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openItem(it)}),del);
+  }
+  return h("tr",{class:example?"example":null},
+    h("td",{},h("span",{class:"name",text:it.name||"Unnamed"}),h("span",{class:"sub",text:[it.brand,it.size].filter(Boolean).join(" · ")}),it.notes?h("span",{class:"sub",text:it.notes}):null),
+    h("td",{},h("span",{class:"chip t-"+statusTone,text:it.status||"ordered"}),
+      n(it.listPrice)?h("span",{class:"sub num",text:"at "+money(n(it.listPrice))}):null),
+    h("td",{class:"r num",text:money(p.total)}),
+    h("td",{class:"r num"},money(p.breakEven),h("span",{class:"sub",text:PLATFORMS[p.platform].label})),
+    h("td",{class:"r num"},h("b",{text:usd0.format(p.listAt)}),h("span",{class:"sub",text:p.comp?"comp "+usd0.format(p.comp):"nets 25%"})),
+    h("td",{class:"r num"},p.netComp==null?"":h("span",{class:"t-"+p.tone,text:signed(p.netComp)}),h("span",{class:"sub t-"+p.tone,text:p.call})),
+    h("td",{},ret||h("span",{class:"sub",text:"not set"})),
+    h("td",{class:"acts-c"},acts));
+}
+function renderItems(){
+  const isClosed=i=>i.status==="sold"||i.status==="returned";
+  const openItems=state.items.filter(i=>!isClosed(i)).sort((a,b)=>String(a.returnBy||"9999").localeCompare(String(b.returnBy||"9999"))||n(b.createdAt)-n(a.createdAt));
+  const closed=state.items.filter(isClosed).sort((a,b)=>String(b.soldOn||"").localeCompare(String(a.soldOn||"")));
+  const sold=closed.filter(i=>i.status==="sold"),returned=closed.length-sold.length;
+  const known=state.seen.items||state.noDb,body=$("rows-inventory");
+  if(openItems.length)body.replaceChildren(...openItems.map(i=>itemRow(i)));
+  else if(known)body.replaceChildren(itemRow(EXAMPLE,true));
+  else body.replaceChildren(h("tr",{},h("td",{colspan:"8",class:"t-muted",text:"Loading saved pieces"})));
+
+  const cash=sum(openItems.map(totalCost)),profit=sum(closed.map(closedProfit)),costClosed=sum(closed.map(totalCost));
+  const revenue=sum(sold.map(i=>n(i.soldPrice))),bought=state.items.length,listed=openItems.filter(i=>i.status==="listed").length;
+  const roi=costClosed?Math.round(profit/costClosed*100)+"%":"n/a",st=bought?Math.round(sold.length/bought*100)+"%":"n/a";
+  $("i-cash").textContent=usd0.format(cash);$("i-open").textContent=openItems.length;$("i-listed").textContent=listed;
+  $("h-inv").textContent=known?usd0.format(cash):"";
+  $("h-inv-sub").textContent=!known?"Loading":openItems.length?"in stock · "+openItems.length+(openItems.length===1?" open piece":" open pieces")+" · "+listed+" listed":"in stock · nothing bought yet";
+  $("h-perf").textContent=known?(closed.length?signed(profit):"$0"):"";
+  $("h-perf").className="big"+(profit<0?" t-bad":profit>0?" t-good":"");
+  $("h-perf-sub").textContent=!known?"Loading":closed.length?"banked · "+roi+" return on cost · "+st+" sell-through":"banked · no sales yet";
+
+  const dts=sold.map(i=>days(i.listedOn||i.bought,i.soldOn)).filter(d=>d!=null&&d>=0);
+  $("p-rev").textContent=usd0.format(revenue);
+  $("p-profit").textContent=closed.length?signed(profit):"$0";
+  $("p-profit").className=profit<0?"t-bad":profit>0?"t-good":"";
+  $("p-roi").textContent=roi;$("p-st").textContent=st;
+  $("p-days").textContent=dts.length?(sum(dts)/dts.length).toFixed(1):"n/a";
+  $("p-returns").textContent=returned;
+
+  const by={};
+  closed.forEach(i=>{const k=i.brand||"Unknown",g=by[k]||(by[k]={brand:k,sold:0,rev:0,profit:0,cost:0,days:[]});
+    g.profit+=closedProfit(i);g.cost+=totalCost(i);
+    if(i.status==="sold"){g.sold++;g.rev+=n(i.soldPrice);const d=days(i.listedOn||i.bought,i.soldOn);if(d!=null&&d>=0)g.days.push(d)}});
+  const groups=Object.values(by).sort((a,b)=>b.profit-a.profit),max=Math.max(1,...groups.map(g=>Math.abs(g.profit)));
+  const bb=$("rows-brand");
+  if(groups.length)bb.replaceChildren(...groups.map(g=>h("tr",{},h("td",{},h("span",{class:"name",text:g.brand})),
+      h("td",{class:"r num",text:g.sold}),h("td",{class:"r num",text:money(g.rev)}),
+      h("td",{class:"r num"},h("span",{class:g.profit<0?"t-bad":"t-good",text:signed(g.profit)})),
+      h("td",{class:"r num",text:g.cost?Math.round(g.profit/g.cost*100)+"%":"n/a"}),
+      h("td",{class:"r num",text:g.days.length?(sum(g.days)/g.days.length).toFixed(1):"n/a"}),
+      h("td",{},h("span",{class:"meter"},h("i",{class:g.profit<0?"neg":null,style:"width:"+Math.max(4,Math.round(Math.abs(g.profit)/max*100))+"%"}))))));
+  else bb.replaceChildren(h("tr",{},h("td",{colspan:"7",class:"t-muted",text:known?"No closed pieces yet. Brand results build here as pieces sell.":"Loading"})));
+
+  const lb=$("rows-log");
+  if(closed.length)lb.replaceChildren(...closed.map(i=>{
+    const ret=i.status==="returned",price=ret?n(i.refund):n(i.soldPrice),pr=closedProfit(i),d=ret?null:days(i.listedOn||i.bought,i.soldOn);
+    return h("tr",{},h("td",{class:"num",text:shortDate(i.soldOn||"")}),
+      h("td",{},h("span",{class:"name",text:i.name||"Unnamed"}),h("span",{class:"sub",text:[i.brand,i.size].filter(Boolean).join(" · ")})),
+      h("td",{},ret?h("span",{class:"chip t-muted",text:"Returned"}):PLATFORMS[plat(i.soldPlatform)].label),
+      h("td",{class:"r num",text:money(price)}),
+      h("td",{class:"r num",text:ret?"":money(fee(i.soldPlatform,price)+n(i.shipOut))}),
+      h("td",{class:"r num",text:money(totalCost(i))}),
+      h("td",{class:"r num"},h("span",{class:pr<0?"t-bad":"t-good",text:signed(pr)})),
+      h("td",{class:"r num",text:d==null?"":d}),
+      h("td",{class:"acts-c"},h("button",{class:"btn small",type:"button",text:"Reopen",onclick:()=>{
+        if(needDb())write(db.doc("items/"+i.id).update({status:i.listedOn?"listed":"in hand"}))}})))}));
+  else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on an inventory row when a piece sells or goes back.":"Loading"})));
+}
+function render(){tipOff();renderBrands();renderItems();setSync()}
+
+const setVal=(id,v)=>{$(id).value=v==null?"":v};
+function openBrand(b,list){
+  editing.brand=b?b.id:null;
+  $("dlg-brand-title").textContent=b?"Edit brand":"Add brand";
+  b=b||{list:list||"hot",verdict:"selective",status:"unchecked",checked:today()};
+  setVal("b-name",b.name);setVal("b-list",b.list==="hot"?"hot":"watch");setVal("b-verdict",b.verdict==="buy"?"buy":"selective");
+  setVal("b-status",b.status||"unchecked");setVal("b-buy",b.buy);setVal("b-skip",b.skip);setVal("b-evidence",b.evidence);
+  setVal("b-checked",b.checked);setVal("b-cadence",b.cadence);setVal("b-url",b.url);
+  show("dlg-brand");
+}
+function fillProductNames(brandId){
+  $("product-names").replaceChildren(...state.products.filter(p=>p.brandId===brandId).map(p=>h("option",{value:p.name||""})));
+}
+function openListing(b){
+  if(!needDb())return;
+  editing.listing=b.id;
+  $("dlg-listing-title").textContent="Add sold listing: "+(b.name||"brand");
+  fillProductNames(b.id);
+  const pick=state.products.find(p=>p.id===chartPick[b.id]&&p.brandId===b.id);
+  setVal("l-product",pick?pick.name:"");setVal("l-retail",pick&&n(pick.retail)?pick.retail:"");
+  setVal("l-price","");setVal("l-date",today());setVal("l-size","");setVal("l-where","Poshmark");
+  show("dlg-listing");
+}
+function openItem(it){
+  editing.item=it?it.id:null;
+  $("dlg-item-title").textContent=it?"Edit piece":"Add piece";
+  it=it||{status:"ordered",platform:"depop",bought:today()};
+  setVal("i-brand",it.brand);setVal("i-name",it.name);setVal("i-size",it.size);
+  setVal("i-status",["ordered","in hand","listed"].includes(it.status)?it.status:"in hand");
+  setVal("i-cost",it.cost);setVal("i-tax",it.tax);setVal("i-shipin",it.shipIn);setVal("i-comp",it.comp);
+  setVal("i-bought",it.bought);setVal("i-returnby",it.returnBy);setVal("i-platform",plat(it.platform));
+  setVal("i-listprice",it.listPrice);setVal("i-listedon",it.listedOn);setVal("i-notes",it.notes);
+  show("dlg-item");
+}
+function openClose(it){
+  editing.close=it.id;
+  $("dlg-close-title").textContent="Close out: "+(it.name||"piece");
+  setVal("c-outcome","sold");setVal("c-amount",it.listPrice||"");setVal("c-date",today());
+  setVal("c-platform",plat(it.platform));setVal("c-shipout","");syncOutcome();
+  show("dlg-close");
+}
+function syncOutcome(){
+  const ret=$("c-outcome").value==="returned";
+  $("c-amount-label").textContent=ret?"Refund received ($)":"Sold for ($)";
+  $("c-platform").disabled=ret;$("c-shipout").disabled=ret;
+}
+function show(id){const d=$(id);if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");snap()}
+function hide(id){const d=$(id);if(d.close)d.close();else d.removeAttribute("open");snap()}
+
+const hot=window.claude&&window.claude.hot;
+function draft(){
+  const d=document.querySelector("dialog[open]");if(!d)return {open:[...open]};
+  const vals={};d.querySelectorAll("input,select,textarea").forEach(e=>{vals[e.id]=e.value});
+  return {dlg:d.id,edit:editing[d.id.slice(4)]||null,title:d.querySelector("h2").textContent,vals,open:[...open]};
+}
+function snap(){try{if(hot&&hot.snapshot)hot.snapshot(draft)}catch(e){}}
+
+const VIEWS=["home","drops","hot","watch","inventory","performance"];
+let origin=null;
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
+  VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v});
+  const el=$("view-"+v);
+  if(origin&&v!=="home"){const r=el.getBoundingClientRect();el.style.transformOrigin=(origin.x-r.left)+"px "+(origin.y-r.top)+"px"}
+  else el.style.transformOrigin="50% 0";
+  origin=null;el.classList.remove("grow");void el.offsetWidth;el.classList.add("grow");
+  window.scrollTo(0,0);
+}
+function listen(name){
+  db.collection(name).onSnapshot(sn=>{
+    state[name]=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+    state.seen[name]=true;
+    if(!sn.metadata.fromCache)state.err=null;
+    if(!sn.metadata.fromCache){state.ready[name]=true;if(state.ready.brands&&state.ready.items&&state.ready.products){clearTimeout(timer);state.slow=false}}
+    render();
+  },e=>{state.err=e;state.seen[name]=true;clearTimeout(timer);render()});
+}
+// Asks for the passphrase. wrong is true when the last one was turned down.
+function askKey(wrong){
+  return new Promise(done=>{
+    const d=$("dlg-key"),f=$("form-key"),inp=$("k-pass");
+    $("k-wrong").hidden=!wrong;inp.value="";
+    const onSubmit=ev=>{ev.preventDefault();const v=inp.value.trim();if(!v)return;
+      f.removeEventListener("submit",onSubmit);d.removeEventListener("cancel",block);hide("dlg-key");done(v)};
+    const block=ev=>ev.preventDefault();
+    f.addEventListener("submit",onSubmit);d.addEventListener("cancel",block);
+    show("dlg-key");setTimeout(()=>inp.focus(),0);
+  });
+}
+function start(saved){
+  saved=saved||{};
+  (saved.open||[]).forEach(id=>open.add(id));
+  document.querySelectorAll(".bubble,.dw").forEach(a=>a.addEventListener("click",()=>{const r=a.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2}}));
+  route();addEventListener("hashchange",route);
+  render();
+  $("add-hot").addEventListener("click",()=>{if(needDb())openBrand(null,"hot")});
+  $("add-watch").addEventListener("click",()=>{if(needDb())openBrand(null,"watch")});
+  $("add-item").addEventListener("click",()=>{if(needDb())openItem(null)});
+  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>hide(b.closest("dialog").id)));
+  document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("close",snap);d.addEventListener("input",snap)});
+  $("c-outcome").addEventListener("change",syncOutcome);
+  $("l-product").addEventListener("change",()=>{
+    const name=$("l-product").value.trim().toLowerCase();
+    const p=state.products.find(x=>x.brandId===editing.listing&&String(x.name||"").toLowerCase()===name);
+    if(p&&n(p.retail)&&!$("l-retail").value)setVal("l-retail",p.retail);
+  });
+
+  $("form-brand").addEventListener("submit",ev=>{
+    ev.preventDefault();if(!needDb())return;
+    const data={name:$("b-name").value.trim(),list:$("b-list").value,verdict:$("b-verdict").value,status:$("b-status").value,
+      buy:$("b-buy").value.trim(),skip:$("b-skip").value.trim(),evidence:$("b-evidence").value.trim(),
+      checked:$("b-checked").value,cadence:$("b-cadence").value.trim(),url:$("b-url").value.trim()};
+    if(!data.name)return;
+    const id=editing.brand;
+    if(!id)data.createdAt=Date.now();
+    write(id?db.doc("brands/"+id).update(data):db.collection("brands").add(data));
+    hide("dlg-brand");
+  });
+  $("form-listing").addEventListener("submit",ev=>{
+    ev.preventDefault();if(!needDb()||!editing.listing)return;
+    const brandId=editing.listing,name=$("l-product").value.trim(),price=n($("l-price").value),retail=n($("l-retail").value)||null;
+    if(!name||!price)return;
+    const entry={p:price,d:$("l-date").value,s:$("l-size").value.trim(),w:$("l-where").value};
+    const p=state.products.find(x=>x.brandId===brandId&&String(x.name||"").toLowerCase()===name.toLowerCase());
+    if(p){
+      const data={listings:(Array.isArray(p.listings)?p.listings:[]).concat([entry])};
+      if(retail)data.retail=retail;
+      chartPick[brandId]=p.id;
+      write(db.doc("products/"+p.id).update(data));
+    }else{
+      write(db.collection("products").add({brandId,name,retail,listings:[entry],createdAt:Date.now()}),ref=>{if(ref&&ref.id){chartPick[brandId]=ref.id;render()}});
+    }
+    open.add(brandId);
+    hide("dlg-listing");
+  });
+  $("form-item").addEventListener("submit",ev=>{
+    ev.preventDefault();if(!needDb())return;
+    const data={brand:$("i-brand").value.trim(),name:$("i-name").value.trim(),size:$("i-size").value.trim(),status:$("i-status").value,
+      cost:n($("i-cost").value),tax:n($("i-tax").value),shipIn:n($("i-shipin").value),comp:n($("i-comp").value)||null,
+      bought:$("i-bought").value,returnBy:$("i-returnby").value,platform:$("i-platform").value,
+      listPrice:n($("i-listprice").value)||null,listedOn:$("i-listedon").value,notes:$("i-notes").value.trim()};
+    if(!data.name||!data.brand)return;
+    if(data.status==="listed"&&!data.listedOn)data.listedOn=today();
+    const id=editing.item;
+    if(!id)data.createdAt=Date.now();
+    write(id?db.doc("items/"+id).update(data):db.collection("items").add(data));
+    hide("dlg-item");
+  });
+  $("form-close").addEventListener("submit",ev=>{
+    ev.preventDefault();if(!needDb()||!editing.close)return;
+    const ret=$("c-outcome").value==="returned",amt=n($("c-amount").value),when=$("c-date").value||today();
+    const data=ret?{status:"returned",refund:amt,soldOn:when}
+      :{status:"sold",soldPrice:amt,soldPlatform:$("c-platform").value,shipOut:n($("c-shipout").value),soldOn:when};
+    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It's in Performance now."));
+    hide("dlg-close");
+  });
+
+  if(saved.dlg&&$(saved.dlg)){
+    editing[saved.dlg.slice(4)]=saved.edit||null;
+    const d=$(saved.dlg);if(saved.title)d.querySelector("h2").textContent=saved.title;
+    Object.keys(saved.vals||{}).forEach(id=>{if($(id))$(id).value=saved.vals[id]});
+    syncOutcome();show(saved.dlg);
+  }
+  snap();
+
+  const use=window.ResaleStore?window.ResaleStore.open(askKey):null;
+  timer=setTimeout(()=>{state.slow=true;setSync()},10000);
+  Promise.resolve(use).then(x=>{
+    db=x;
+    if(!db){state.noDb=true;clearTimeout(timer);render();return}
+    listen("brands");listen("items");listen("products");
+  },()=>{state.noDb=true;clearTimeout(timer);render()});
+}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
