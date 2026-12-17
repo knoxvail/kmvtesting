@@ -1,0 +1,123 @@
+/* live loads Playfair Display 400 for the floor-plan buttons; the shared layout only loads 500/700 (see report: shared change wanted) */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400&display=swap");
+/* Shared by /independent-senior-living/ and /assisted-living-tulsa/
+   check lists (UABB list-icon), floor-plan buttons + popups (UABB modal popup with a PowerPack image carousel),
+   photo gallery + lightbox (Beaver Builder gallery + Magnific Popup), testimonials, FAQ accordion, pull quote. */
+
+.gl-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.gl-hero--bottom { background-position: center bottom; }
+
+/* info-box copy with several paragraphs: UABB gives each p 10px padding + 1rem margin, the last one no margin */
+.gl-text p { margin: 0 0 16px; padding-bottom: 10px; }
+.gl-text p:last-of-type { margin-bottom: 0; }
+
+/* headings on crimson rows */
+.gl-on-crimson h2 { color: #fff; }
+.gl-on-crimson .sep { border-top-color: #fff; }
+.gl-on-crimson--cream h2 { color: var(--cream); }
+
+/* ---------- check lists ---------- */
+.gl-list { list-style: none; padding: 0; }
+.gl-list li { display: flex; align-items: center; }
+.gl-list li:not(:last-child) { margin-bottom: 10px; }
+.gl-list__icon { flex: 0 0 20px; width: 20px; height: 20px; margin-right: 10px; color: #a30046; }
+.gl-list p { width: calc(100% - 30px); margin: 0; }
+.gl-list--cream p { color: var(--cream); }
+
+
+/* ---------- popups (UABB modal: white 1200px box, 10px padding, 75% black overlay, scale-in .3s) ---------- */
+.gl-popups .modal { position: fixed; inset: 0; z-index: 99999; display: flex; padding: 35px 0; overflow-y: auto; visibility: hidden; pointer-events: none; }
+.gl-popups .modal::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.75); opacity: 0; transition: all .3s; }
+.gl-popups .modal.is-open { visibility: visible; pointer-events: auto; }
+.gl-popups .modal.is-open::before { opacity: 1; }
+.gl-modal__dialog { position: relative; z-index: 1; width: 1200px; max-width: 100%; margin: auto; padding: 10px; background: #fff; border-radius: 3px; opacity: 0; transform: scale(.7); transition: all .3s; }
+.gl-modal.is-open .gl-modal__dialog { opacity: 1; transform: scale(1); }
+@media (max-width: 1250px) { .gl-modal__dialog { width: 80%; } }
+/* close X sits just outside the top-right corner (25px white icon); the button is 44px so it is easy to hit */
+.gl-modal__close { position: absolute; bottom: 100%; left: 100%; width: 44px; height: 44px; margin: 0 0 0 -19px; padding: 0 0 0 19px; display: flex; align-items: flex-end; color: #fff; background: none; border: 0; cursor: pointer; }
+.gl-modal__close svg { display: block; width: 25px; height: 25px; }
+.gl-modal__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* PowerPack image carousel: 1 slide per view, arrows inside the edges, bullets under the slide */
+.gl-carousel { position: relative; padding-bottom: 30px; }
+.gl-carousel__viewport { overflow: hidden; }
+.gl-carousel .carousel__track { display: flex; align-items: center; transition: transform 1s ease; }
+.gl-carousel .carousel__slide { min-width: 0; text-align: center; }
+.gl-carousel .carousel__slide .photo { width: 100%; }
+.gl-carousel__arrow { position: absolute; top: calc(50% - 15px); z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; padding: 5px 13px; color: #007aff; background: none; border: 0; border-radius: 50px; cursor: pointer; transform: translateY(-50%); }
+.gl-carousel__arrow svg { display: block; width: auto; height: 40px; }
+.gl-carousel .carousel__prev { left: 10px; }
+.gl-carousel .carousel__next { right: 10px; }
+.gl-carousel__arrow:focus-visible { outline: 2px solid #1a73e8; outline-offset: 0; }
+.gl-carousel__dots { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; font-size: 0; line-height: 0; text-align: center; }
+.gl-carousel__dots button { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 4px; padding: 0; background: #999; border: 0; border-radius: 100px; cursor: pointer; }
+.gl-carousel__dots button::before { content: ""; position: absolute; inset: -17px -4px; }
+.gl-carousel__dots button:hover, .gl-carousel__dots button:focus, .gl-carousel__dots button.is-active { background: #000; }
+.gl-carousel__dots button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+/* ---------- photo gallery (150px tiles, 20px apart, centred) ---------- */
+.gl-gallery { display: grid; grid-template-columns: repeat(auto-fill, 150px); justify-content: center; column-gap: 20px; margin: 0; padding: 0; list-style: none; }
+.gl-gallery li { width: 150px; height: 186px; }
+.gl-gallery__thumb { display: block; width: 150px; height: 150px; padding: 0; background: none; border: 0; cursor: pointer; }
+.gl-gallery__thumb .photo { width: 150px; height: 150px; }
+.gl-gallery__thumb:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+/* gallery lightbox (Magnific Popup look: dark overlay, image up to the viewport, X top right, triangles, "1 of 6") */
+.gl-popups .gl-lightbox { align-items: center; justify-content: center; padding: 0 8px; }
+.gl-popups .gl-lightbox::before { background: #0b0b0b; transition: opacity .3s; }
+.gl-popups .gl-lightbox.is-open::before { opacity: .8; }
+.gl-lightbox__figure { position: relative; z-index: 1; padding: 40px 0; line-height: 0; }
+.gl-lightbox__item { width: min(var(--nw, 1200px), calc(100vw - 16px), calc((100vh - 80px) * var(--ar, 1.5))); cursor: pointer; }
+.gl-lightbox__item .photo { width: 100%; }
+.gl-lightbox__close { position: absolute; top: 0; right: -6px; width: 44px; height: 44px; padding: 0 6px 0 0; font: 28px/44px Arial, Baskerville, monospace; color: #fff; text-align: right; background: none; border: 0; opacity: .65; cursor: pointer; }
+.gl-lightbox__counter { position: absolute; right: 0; bottom: 22px; font-size: 12px; line-height: 18px; color: #ccc; white-space: nowrap; }
+.gl-lightbox__arrow { position: absolute; top: 50%; z-index: 2; width: 90px; height: 110px; margin: -55px 0 0; padding: 0; background: none; border: 0; opacity: .65; cursor: pointer; }
+.gl-lightbox__arrow--prev { left: 0; }
+.gl-lightbox__arrow--next { right: 0; }
+.gl-lightbox__arrow::before, .gl-lightbox__arrow::after { content: ""; position: absolute; left: 0; top: 0; display: block; width: 0; height: 0; margin-top: 35px; margin-left: 35px; border: medium inset transparent; }
+.gl-lightbox__arrow::after { top: 8px; border-top-width: 13px; border-bottom-width: 13px; }
+.gl-lightbox__arrow::before { border-top-width: 21px; border-bottom-width: 21px; opacity: .7; }
+.gl-lightbox__arrow--prev::after { margin-left: 31px; border-right: 17px solid #fff; }
+.gl-lightbox__arrow--prev::before { margin-left: 25px; border-right: 27px solid #3f3f3f; }
+.gl-lightbox__arrow--next::after { margin-left: 39px; border-left: 17px solid #fff; }
+.gl-lightbox__arrow--next::before { border-left: 27px solid #3f3f3f; }
+.gl-lightbox__close:hover, .gl-lightbox__close:focus, .gl-lightbox__arrow:hover, .gl-lightbox__arrow:focus { opacity: 1; }
+.gl-lightbox__close:focus-visible, .gl-lightbox__arrow:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* ---------- testimonials (one quote, h3 24px, single pager dot) ---------- */
+.gl-testimonial { margin: 0; text-align: center; }
+@media (min-width: 993px) { .gl-testimonial { padding: 0 45px; } }
+.gl-testimonial h3:first-child { margin-bottom: 7px; }
+.gl-testimonial h3 { margin: 0; font-size: 24px; }
+.gl-testimonials__pager { padding: 25px 0 13px; font-size: 0; line-height: 0; text-align: center; }
+.gl-testimonials__pager span { display: inline-block; width: 10px; height: 10px; margin: 0 5px; border-radius: 5px; background: #999; }
+
+/* module copy keeps 16px on tablets and phones */
+.gl-list { font-size: 16px; }
+
+/* ---------- floor plans: each plan readable on the page; click opens the 3D view and the full plan ---------- */
+.fp-plans__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 10px 0 0; padding: 0; list-style: none; }
+.fp-plan__open { display: flex; flex-direction: column; width: 100%; height: 100%; margin: 0; padding: 28px 28px 24px; font: inherit; color: #3a3a3a; text-align: left; background: #fff; border: 1px solid #e2dbd6; border-radius: 0; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.fp-plan__open:hover { border-color: #a30045; }
+.fp-plan__open:focus-visible { outline: 3px solid #a30045; outline-offset: 3px; }
+.fp-plan__img { position: relative; display: block; aspect-ratio: 16 / 9; margin-bottom: 22px; }
+.fp-plan__img .photo { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: contain; }
+.fp-plan__name { font: 400 28px/1.2 var(--font-head); color: #a30045; }
+.fp-plan__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 6px; font-size: 16px; }
+.fp-plan__more { font-weight: 600; color: #a30045; text-decoration: underline; text-underline-offset: 3px; }
+.fp-plans__note { margin: 20px 0 0; font-size: 14px; text-align: center; }
+.fp-plans__head { margin-top: 30px; }
+/* on the crimson band: white plans, a cream ring on hover and focus, cream note */
+.band--crimson .fp-plan__open { border-color: #fff; }
+.band--crimson .fp-plan__open:hover { box-shadow: 0 0 0 3px #f2eeeb; }
+.band--crimson .fp-plan__open:focus-visible { outline-color: #fff; }
+.band--crimson .fp-plans__note { color: #f2eeeb; }
+/* popups: show the whole plan inside the window */
+.fp-modal .carousel__slide .photo { width: auto; max-width: 100%; max-height: calc(100vh - 140px); margin: 0 auto; object-fit: contain; }
+@media (max-width: 768px) {
+  .fp-plans .wrap { padding: 0 20px; }
+  .fp-plans__grid { grid-template-columns: 1fr; gap: 16px; }
+  .fp-plan__open { padding: 20px 18px 18px; }
+  .fp-plan__name { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .fp-plan__open { transition: none; } }

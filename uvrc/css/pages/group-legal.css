@@ -1,0 +1,11 @@
+/* Shared long-text pattern: terms-of-use, privacy-policy, accessibility-statement.
+   Live: Bootstrap 4 is loaded on these pages (p margin-bottom 1rem) and the UABB info-box adds 10px padding under each p. */
+.legal-text .infobox__text p { margin: 0 0 16px; padding: 0 0 10px; }
+.legal-text .infobox__text p:last-of-type { margin-bottom: 0; }
+/* headings inside the info-box copy inherit the body face and colour on live (Montserrat 30/42 700 #333) */
+.legal-text .infobox__text h2 { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 30px; line-height: 42px; font-weight: 700; }
+/* rich-text modules on these pages: Bootstrap 4 spacing wins on live (h 0 0 .5rem, p 0 0 1rem, hr 1rem 0) */
+.legal-rich h2 { margin: 0 0 8px; }
+.legal-rich p, .legal-rich p:last-child { margin: 0 0 16px; }
+.legal-rich ul { margin: 0 0 16px; }
+.legal-rich hr { margin: 16px 0; border-top: 1px solid rgba(0,0,0,.1); }

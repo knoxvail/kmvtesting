@@ -1,0 +1,3 @@
+/* Safety Plan: breadcrumb row drops its bottom padding at <=1200 and the crumbs sit flush left on phones (live node settings) */
+@media (max-width: 1200px) { .page-safety-plan .crumbs-band { padding-bottom: 0; } }
+@media (max-width: 768px) { .page-safety-plan .crumbs { margin-left: 0; } }

@@ -1,0 +1,300 @@
+/* ==========================================================================
+   University Village - shared styles
+   Rebuilt to match the live Beaver Builder site. Layout model mirrors it:
+     .band  = a full-width row (20px padding)
+     .wrap  = centered content, max 1100px
+     .cols  = a row of columns        .col = one column (width from --w)
+     .mod   = a module (20px margin on every side)
+   Breakpoints (same as live): 1200 / 992 / 768
+   ========================================================================== */
+:root {
+  --crimson: #a30046;
+  --crimson-dark: #66002c;
+  --cream: #f2eeeb;
+  --ink: #333;
+  --white: #fff;
+  --overlay-warm: rgba(87, 37, 0, .6);
+  --ph: #b9aea4;               /* photo placeholder tone */
+  --font-head: "Playfair Display", serif;
+  --font-body: "Montserrat", sans-serif;
+  --wrap: 1100px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.7; word-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6 { margin: 20px 0 10px; color: var(--crimson); font-family: var(--font-head); font-weight: 700; line-height: 1.4; }
+h1 { font-size: 36px; } h2 { font-size: 30px; } h3 { font-size: 24px; } h4 { font-size: 18px; } h5 { font-size: 14px; } h6 { font-size: 12px; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 10px; padding-left: 40px; }
+a { color: var(--crimson); text-decoration: none; }
+a:hover { color: var(--crimson); text-decoration: underline; }
+img { max-width: 100%; height: auto; vertical-align: middle; border: 0; }
+strong, b { font-weight: 700; }
+hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+/* two-tone focus ring so it shows on white, cream, crimson and photo backgrounds alike */
+:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 5px #1d1d20; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -10000px; top: 0; padding: 10px 15px; background: #fff; z-index: 2000; }
+.skip-link:focus { left: 0; }
+
+/* ---------- layout primitives ---------- */
+.band { position: relative; padding: 20px; }
+.band--flush { padding: 0; }
+.band--cream { background-color: var(--cream); }
+.band--crimson { background-color: #a30045; }
+.band--photo { background-color: var(--ph); background-repeat: no-repeat; background-position: center top; background-size: cover; }
+.band--photo::after { content: ""; position: absolute; inset: 0; background-color: var(--overlay, var(--overlay-warm)); z-index: 0; }
+.band--photo > .wrap { position: relative; z-index: 2; }
+.band--parallax { background-position: center center; background-attachment: fixed; }
+.wrap { display: flex; flex-direction: column; max-width: var(--wrap); margin: 0 auto; }
+.wrap--full { max-width: none; }
+.cols { display: flex; flex-wrap: wrap; }
+.cols--middle { align-items: center; }
+.cols--stretch { align-items: stretch; }
+.col { width: var(--w, 100%); min-width: 0; display: flex; flex-direction: column; }
+.col--center { justify-content: center; }
+.mod { display: flow-root; margin: 20px; }
+.text-center { text-align: center; }
+
+/* Third-party embeds (maps, job listings, social plugins) use the same quiet box: class="ph embed-ph" with a
+   <span class="ph__label">Embed: what goes here (not connected)</span>. Size it in the page CSS. */
+.embed-ph { min-height: 120px; }
+
+/* ---------- photo placeholders (replaced automatically when the real file is added) ---------- */
+.photo { display: block; max-width: 100%; }
+img.photo { height: auto; }
+.ph { position: relative; background: var(--ph); display: flex; align-items: center; justify-content: center; width: 100%; overflow: hidden; }
+.ph__label { position: absolute; left: 8px; top: 8px; font: 500 12px/1.4 var(--font-body); color: rgba(51,51,51,.75); background: rgba(255,255,255,.7); padding: 4px 8px; text-align: center; max-width: 90%; overflow-wrap: anywhere; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-block; padding: 12px 24px; font: 400 16px/18px var(--font-body); text-align: center; border: 2px solid transparent; border-radius: 0; transition: all .2s linear; cursor: pointer; }
+.btn, .btn:hover { text-decoration: none; }
+.btn--outline { color: #fff; border-color: #fff; background: transparent; }
+.btn--outline:hover { color: #fff; background: var(--crimson); border-color: var(--crimson); }
+.btn--outline-crimson { color: var(--crimson); border-color: var(--crimson); background: transparent; }
+.btn--outline-crimson:hover { color: #fff; background: var(--crimson); }
+.btn--phone { color: #fff; border-color: #fff; background: transparent; border-radius: 4px; }
+.btn--phone:hover { color: #fff; background: #a30045; }
+.btn--solid { padding: 12px; color: #fff; background: var(--crimson); border-color: #a30045; text-transform: uppercase; }
+.btn--solid:hover { color: #a30045; background: transparent; }
+.btn--tile { display: block; width: 100%; padding: 12px 24px; color: #fff; border: 1px solid #fff; font: 500 30px/30px var(--font-head); }
+.btn--tile:hover { color: #a30045; background: #fff; }
+
+/* ---------- header ---------- */
+.site-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; background: transparent; transition: background-color .15s ease-out; }
+.site-header__row, .site-header__logo, .site-nav { transition: padding .15s ease-out, margin .15s ease-out, width .15s ease-out; }
+.site-header__row { display: flex; align-items: center; padding: 20px; }
+.site-header__col { min-width: 0; }
+.site-header__col--left, .site-header__col--right { width: 40%; }
+.site-header__col--logo { width: 20%; text-align: center; }
+.site-header__logo { display: block; width: 150px; margin: 20px auto; }
+.site-header__logo img { display: block; width: 150px; height: 148px; max-width: none; }
+.site-nav { margin: 20px; }
+.site-nav--left { text-align: right; }
+.site-nav--right { text-align: left; }
+.menu, .menu__sub { list-style: none; margin: 0; padding: 0; }
+.menu { font-size: 0; }
+.menu__item { position: relative; display: inline-block; vertical-align: top; margin-left: 1px; font-size: 16px; }
+.menu__item:first-child { margin-left: 0; }
+.menu__item > a { position: relative; display: block; padding: 14px; color: #fff; font-size: 16px; line-height: 1; text-decoration: none; }
+.menu__item--parent > a { padding-right: 28px; }
+.menu__item--parent > a::after { content: ""; position: absolute; right: 9.5px; top: 16px; width: 9px; height: 9px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); }
+.menu__sub { position: absolute; top: 100%; left: 0; z-index: 10; width: 220px; text-align: left; background: #a30045; box-shadow: 0 1px 20px rgba(0,0,0,.1); visibility: hidden; opacity: 0; }
+.menu__item--parent:hover > .menu__sub, .menu__item--parent:focus-within > .menu__sub, .menu__item--parent.is-open > .menu__sub { visibility: visible; opacity: 1; }
+.menu__sub li { margin-bottom: 1px; }
+.menu__sub li:last-child { margin-bottom: 0; }
+.menu__sub a { display: block; padding: 14px; color: #fff; font-size: 16px; line-height: 1; text-decoration: none; }
+.menu__sub a:hover, .menu__sub a:focus { color: #a30045; background: #fff; }
+
+/* scrolled at all on desktop (site.js): compact crimson bar, quick fade */
+.site-header.is-shrunk { background: #a30045; }
+.site-header.is-shrunk .site-header__row { padding-top: 5px; padding-bottom: 5px; }
+.site-header.is-shrunk .site-header__logo, .site-header.is-shrunk .site-nav { margin-top: 5px; margin-bottom: 5px; }
+.site-header.is-shrunk .site-header__logo { width: 111px; }
+.site-header.is-shrunk .site-header__logo img { width: 111px; height: 110px; }
+.site-header__logo img { transition: width .15s ease-out, height .15s ease-out; }
+
+/* inner pages that do not start with a photo hero get a solid header strip */
+.nav-toggle, .mobile-panel { display: none; }
+
+/* ---------- scroll to top ---------- */
+.to-top { position: fixed; right: 15px; bottom: 15px; z-index: 1003; width: 44px; height: 42px; padding: 0; border: 0; border-radius: 0; background: rgba(0,0,0,.2); color: #fff; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.to-top.is-visible { opacity: 1; visibility: visible; }
+.to-top:hover { background: rgba(0,0,0,.3); }
+.to-top svg { display: block; margin: 0 auto; }
+
+/* ---------- "need more info" form band ---------- */
+.cta-form__intro { text-align: center; }
+.cta-form__intro h2 { margin: 0 0 10px; color: #fff; font-size: 26px; }
+.cta-form__text, .cta-form__text p { color: #fff; }
+.cta-form__text p { margin-bottom: 10px; }
+.lead-form { font-family: var(--font-body); }
+.lead-form__grid { display: grid; grid-template-columns: 1fr 1fr; }
+.lead-form__field { margin-bottom: 18px; }
+.lead-form__field label { display: block; margin: 0 0 4px; color: #fff; font-size: 16px; font-weight: 500; line-height: 20px; }
+.lead-form--dark .lead-form__field label { color: var(--ink); }
+.lead-form__req { color: #f00; }
+.lead-form__field input, .lead-form__field select, .lead-form__field textarea { display: block; width: calc(100% - 8px); height: 40px; padding: 0 15px; font: 400 16px/22px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #33475b; background: #f5f8fa; border: 1px solid #cbd6e2; border-radius: 3px; }
+.lead-form__field textarea { height: auto; padding: 10px 15px; }
+.lead-form__grid > .lead-form__field:nth-child(odd) input { width: calc((100% - 8px) * .9); }
+.lead-form__field input:focus, .lead-form__field select:focus, .lead-form__field textarea:focus { outline: none; border-color: rgba(82,168,236,.8); }
+.lead-form__captcha { height: 77px; }
+.lead-form__actions { margin: 18px 0 17px; text-align: center; }
+.lead-form input[type="submit"] { display: inline-block; height: 42px; padding: 12px 24px; font: 700 16px/16px var(--font-body); color: #fff; background: #a30045; border: 1px solid #a30045; border-radius: 3px; cursor: pointer; white-space: normal; -webkit-appearance: none; appearance: none; transition: all .15s linear; }
+.lead-form input[type="submit"]:hover { background: #c2356b; border-color: #c2356b; }
+.lead-form__note { margin: 0 0 17px; padding: 10px 14px; text-align: center; color: #33475b; background: #fff; border-radius: 3px; }
+
+/* ---------- footer ---------- */
+.site-footer { position: relative; }
+.footer-main { background: #fff; }
+.footer-logo, .footer-badge { text-align: center; }
+.footer-logo img { width: 100px; }
+.footer-badge img { width: 118px; }
+.footer-contact { margin-bottom: 0; padding-bottom: 10px; }
+.footer-contact a:hover { text-decoration: none; }
+.footer-cta { text-align: center; }
+.footer-legal { padding-top: 13px; padding-bottom: 0; background: var(--cream); }
+.footer-legal__text p { margin: 0 20px 15.600px; color: #333; }
+.footer-legal__text a { color: #333; }
+/* the last dropdown reaches a fraction of a pixel past the viewport at tablet widths: keep it from widening the page */
+.site-header { overflow-x: clip; }
+/* live shows no hover change on these links */
+.site-header__logo:hover, .footer-logo a:hover, .footer-legal__text a:hover, .footer-legal__social a:hover { text-decoration: none; }
+.footer-legal__social { display: block; padding-left: 24px; font-size: 0; }
+.footer-legal__social a { display: inline-block; width: 30px; height: 36px; margin: 0 10px 10px 0; color: var(--crimson); }
+.footer-legal__social svg { display: block; margin-top: 3px; max-width: none; }
+.footer-legal__eho { align-items: center; margin-left: 1%; padding: 0 0 10px; }
+.footer-legal__eho img { width: 44px; max-width: none; }
+
+/* ---------- inner-page hero + breadcrumbs (shared by every interior page) ----------
+   <section class="band band--photo page-hero" data-bg-photo="x.jpg"><div class="wrap"><div class="mod page-hero__box"><h1>Title</h1></div></div></section>
+   <div class="crumbs-band"><nav class="mod crumbs" aria-label="Breadcrumb"><span><a href="/">Home</a> &raquo; <span>Title</span></span></nav></div> */
+.page-hero { background-position: center center; }
+/* framing: a banner can say where its subject sits, so faces stay in the crop at every width */
+.page-hero[style*="--focus"] { background-position: var(--focus); }
+@media (max-width: 768px) { .page-hero[style*="--focus-sm"] { background-position: var(--focus-sm); } }
+.page-hero__box { margin-top: 200px; margin-bottom: 50px; text-align: center; }
+.page-hero__box h1 { margin: 0 0 10px; color: #fff; font-size: 45px; }
+.page-hero__box h5 { margin: 0; color: #fff; font-size: 22px; }
+.crumbs-band { padding: 20px 0; }
+.crumbs { margin: 20px 20px 0; font-size: 16px; }
+.crumbs > span { display: block; }
+.crumbs a { display: inline-block; color: var(--crimson); }
+
+/* ---------- split section: photo on one half, vertically centred copy on the other ----------
+   <section class="band band--flush split"><div class="cols cols--stretch split__cols">
+     <div class="col split__text split__text--left" style="--w:50%"><div class="mod infobox content-box">..</div></div>
+     <div class="col split__photo" style="--w:50%" data-bg-photo="x.jpg"></div></div></section>
+   split__text--left = copy sits left of the photo; --right = copy sits right of the photo.
+   Add split__cols--reverse-mobile when the photo comes first in the markup but must drop below the copy on phones. */
+.split__photo { position: relative; min-height: 400px; background-position: center center; }
+.split__text { justify-content: center; }
+@media (min-width: 1200px) {
+  .split__text--right { align-items: flex-start; padding-left: 70px; }
+  .split__text--left { align-items: flex-end; padding-right: 70px; }
+  .split .content-box { max-width: 460px; }
+}
+
+/* ---------- small pieces ---------- */
+.sep { display: block; width: 50%; margin: 10px auto 0; border: 0; border-top: 2px solid var(--crimson); }
+.infobox > h1 + .sep, .infobox > h2 + .sep, .infobox > h3 + .sep { margin-top: 20px; }
+.card { background: #fcfcfc; margin: 4px; }
+
+/* ---------- rich text ---------- */
+.rich p:last-child { margin-bottom: 0; }
+.rich ul { padding-left: 40px; }
+
+/* ---------- video lightbox ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 40px 20px; background: rgba(0,0,0,.85); }
+.lightbox[hidden] { display: none; }
+.lightbox__frame { position: relative; width: min(1100px, 100%); aspect-ratio: 16 / 9; background: #000; }
+.lightbox__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lightbox__close { position: absolute; top: 10px; right: 14px; width: 44px; height: 44px; padding: 0; font-size: 34px; line-height: 1; color: #fff; background: transparent; border: 0; cursor: pointer; }
+
+/* ==========================================================================
+   Tablet and below (<= 992px): body copy drops to 14px/1.45, header stops being sticky
+   ========================================================================== */
+@media (max-width: 992px) {
+  body { font-size: 14px; line-height: 1.45; }
+  .page-hero__box h1 { font-size: 38px; }
+  /* module copy keeps its 16px size on small screens (only stray body text drops to 14px) */
+  .infobox__text, .rich, .footer-contact, .footer-legal__text, .cta-form__text, .icon-link, .lead-form, .crumbs { font-size: 16px; }
+  .site-header, .site-header.is-shrunk { position: absolute; background: transparent; }
+  .btn--phone { line-height: 19.200px; }
+}
+@media (min-width: 769px) and (max-width: 992px) {
+  .site-header__logo { width: 116px; }
+  .site-header__logo img { width: 116px; height: 115px; }
+  .footer-legal__social { padding-left: 23px; margin-top: 15px; }
+  .footer-legal__social a { height: 40px; margin: 0 15px 15px 0; }
+  .footer-legal__social svg { width: 44px; height: 44px; margin-top: -2px; }
+}
+
+/* ==========================================================================
+   Phones (<= 768px): rows lose side padding, columns stack, slide-in menu
+   ========================================================================== */
+@media (max-width: 768px) {
+  .band { padding-left: 0; padding-right: 0; }
+  .band--parallax { background-attachment: scroll; }
+  .col { width: 100% !important; }
+  .col--narrow { max-width: 400px; margin-left: auto; margin-right: auto; }
+  .site-nav { display: none; }
+  .site-header__row { padding-left: 0; padding-right: 0; }
+  .site-header__col--left, .site-header__col--right { display: none; }
+  .site-header__col--logo { width: 100%; }
+
+  .nav-toggle { display: block; position: fixed; top: 0; right: 0; z-index: 1100; width: 61px; height: 56px; padding: 16px 20px; border: 0; border-radius: 0; background: #1d1d20; color: #eee; cursor: pointer; }
+  .nav-toggle svg { display: block; }
+  .mobile-panel { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 1200; width: 320px; max-width: 100%; overflow-y: auto; background: #1d1d20; color: #eee; transform: translateX(320px); transition: transform .5s; visibility: hidden; }
+  .mobile-panel.is-open { transform: none; visibility: visible; }
+  body.nav-open .site-main, body.nav-open .site-footer, body.nav-open .site-header { transform: translateX(-320px); }
+  .site-main, .site-footer, .site-header { transition: transform .5s; }
+  .mobile-panel__close { position: absolute; top: 0; right: 0; width: 50px; height: 47px; padding: 0; font-size: 22px; font-weight: 700; line-height: 47px; color: #fff; background: rgba(0,0,0,.25); border: 0; border-radius: 0; cursor: pointer; }
+  .mobile-panel__logo { display: block; padding: 25px 25px 25px; }
+  .mobile-panel__logo img { display: block; width: 270px; height: auto; }
+  .mobile-menu, .mobile-menu__sub { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu > li { position: relative; }
+  .mobile-menu a, .mobile-menu__label { display: block; padding: 15px 25px; font-size: 13px; line-height: 1.6; color: #eee; text-transform: uppercase; text-decoration: none; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid #111; }
+  .mobile-menu a.is-current { background: #a20244; border-top-color: rgba(255,255,255,.4); border-bottom-color: rgba(0,0,0,.8); }
+  .mobile-menu__toggle { position: absolute; top: 0; right: 0; width: 50px; height: 53px; padding: 0; background: rgba(255,255,255,.04); border: 0; border-left: 1px solid rgba(255,255,255,.05); border-radius: 0; cursor: pointer; }
+  .mobile-menu__toggle::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -7px 0 0 -5px; border-right: 3px solid #eee; border-bottom: 3px solid #eee; transform: rotate(45deg); }
+  .mobile-menu__toggle[aria-expanded="true"]::before { margin-top: -2px; transform: rotate(-135deg); }
+  .mobile-menu__sub { display: none; background: #25252a; }
+  .has-sub.is-open > .mobile-menu__sub { display: block; }
+  .mobile-menu__sub a { color: #ccc; padding-left: 40px; }
+
+  .page-hero__box { margin-top: 250px; }
+  .page-hero__box h1 { font-size: 32px; }
+  .split__cols--reverse-mobile { flex-wrap: wrap-reverse; }
+  .card { margin: 0; }
+
+  .lead-form__grid { grid-template-columns: 1fr; }
+  .lead-form__grid > .lead-form__field:nth-child(odd) input { width: calc(100% - 8px); }
+
+  .footer-contact { text-align: center; }
+  .footer-legal__social { padding-left: 20px; margin-top: 10px; }
+  .footer-legal__social a { height: 40px; margin: 0 30px 30px 0; }
+  .footer-legal__social svg { width: 44px; height: 44px; margin-top: -2px; }
+  .footer-legal__eho { margin-left: 0; padding-top: 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- info boxes (heading + copy) and background-photo placeholders ---------- */
+.infobox > h1, .infobox > h2, .infobox > h3, .infobox > h4, .infobox > h5 { margin: 0 0 10px; }
+.infobox__text p { margin: 0 0 10px; }
+[data-bg-photo] { background-color: var(--ph); background-repeat: no-repeat; background-size: cover; }
+[data-ph-label]::before { content: attr(data-ph-label); position: absolute; left: 8px; bottom: 8px; z-index: 1; font: 500 12px/1.4 var(--font-body); color: rgba(51,51,51,.8); background: rgba(255,255,255,.7); padding: 4px 8px; pointer-events: none; }
+
+/* ---------- pages whose hero carries its own title (body.header-solid, used by UV Okies) ----------
+   The header starts as the compact crimson bar at every width and the page begins below it. */
+.header-solid .site-header, .header-solid .site-header.is-shrunk { background: #a30045; }
+.header-solid .site-header__row { padding-top: 5px; padding-bottom: 5px; }
+.header-solid .site-header__logo, .header-solid .site-nav { margin-top: 5px; margin-bottom: 5px; }
+.header-solid .site-header__logo { width: 111px; }
+.header-solid .site-header__logo img { width: 111px; height: 110px; transition: none; }
+@media (min-width: 993px) { body.header-solid { padding-top: 130px; } }
+@media (max-width: 992px) { .header-solid .site-header, .header-solid .site-header.is-shrunk { position: relative; } }

@@ -1,0 +1,5 @@
+/* Careers page */
+/* ADP job listings look-alike: same height as the live widget at each breakpoint, so the page length matches */
+.careers-embed { height: 560px; }
+@media (max-width: 992px) { .careers-embed { height: 691px; } }
+@media (max-width: 768px) { .careers-embed { height: 1259px; } }

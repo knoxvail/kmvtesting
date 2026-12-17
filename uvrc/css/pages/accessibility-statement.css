@@ -1,0 +1,11 @@
+/* Accessibility Statement page */
+/* live row i8z3ads6mhcu is a fixed-width row: the row itself is capped at 1100px, no top padding */
+.a11y-body { max-width: var(--wrap); margin: 0 auto; padding-top: 0; }
+
+/* HubSpot form look-alike (single column, square fields, left-aligned submit) */
+.a11y-form .lead-form__field label { color: #212d3a; }
+.a11y-form .lead-form__field input, .a11y-form .lead-form__field textarea { width: 100%; border-radius: 0; }
+.a11y-form .lead-form__field textarea { height: 66px; }
+.a11y-form .lead-form__actions { text-align: left; }
+.a11y-form input[type="submit"] { border-radius: 0; }
+.a11y-form .lead-form__note { text-align: left; }

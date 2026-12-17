@@ -1,0 +1,45 @@
+/* Photo gallery (the Gallery page and the gallery on each living option page).
+   Tiles with a caption under each; a click opens the photo large in the viewer that gallery.js builds.
+   Markup is written by ../../gallery-build.js from one photo list. */
+.gal-band .infobox { margin-bottom: 8px; }
+.gal-intro { max-width: 640px; margin: 0 auto 28px; text-align: center; }
+.gal-group + .gal-group { margin-top: 56px; }
+.gal-group__h { margin: 0 0 20px; font: 400 30px/1.2 var(--font-head); color: #a30045; }
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
+.gal__item { display: block; width: 100%; margin: 0; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 0; cursor: zoom-in; }
+.gal__item .photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #e9e3de; }
+.gal__cap { display: block; margin-top: 10px; font-size: 16px; line-height: 1.4; }
+.gal__item:hover .gal__cap { color: #a30045; text-decoration: underline; text-underline-offset: 3px; }
+.gal__item:focus-visible { outline: 3px solid #a30045; outline-offset: 4px; }
+.gal-more { margin: 36px 0 0; text-align: center; }
+.gal-more .btn { text-transform: none; }
+
+/* ---------- viewer ---------- */
+.gal-box { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(24, 14, 18, .94); }
+.gal-box[hidden] { display: none; }
+.gal-box__fig { margin: 0; text-align: center; }
+.gal-box__img { display: block; max-width: min(1500px, calc(100vw - 176px)); max-height: calc(100vh - 128px); margin: 0 auto; object-fit: contain; cursor: pointer; }
+.gal-box__info { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 12px; font-size: 16px; line-height: 1.4; color: #f2eeeb; text-align: left; }
+.gal-box__count { flex: none; font-size: 14px; opacity: .8; }
+.gal-box__btn { position: absolute; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; color: #fff; background: none; border: 0; border-radius: 0; cursor: pointer; }
+.gal-box__btn svg { display: block; width: 26px; height: 26px; }
+.gal-box__btn:hover { background: rgba(255, 255, 255, .12); }
+.gal-box__btn:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.gal-box__close { top: 12px; right: 12px; }
+.gal-box__prev { left: 12px; top: 50%; margin-top: -28px; }
+.gal-box__next { right: 12px; top: 50%; margin-top: -28px; }
+body.gal-open { overflow: hidden; }
+
+@media (max-width: 992px) {
+  .gal { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+  .gal-box__img { max-width: calc(100vw - 24px); max-height: calc(100vh - 200px); }
+  .gal-box__info { padding: 0 12px; }
+  /* arrows move under the photo so they never cover it */
+  .gal-box__prev, .gal-box__next { top: auto; bottom: 14px; margin-top: 0; }
+  .gal-box__prev { left: calc(50% - 64px); }
+  .gal-box__next { right: calc(50% - 64px); }
+}
+@media (max-width: 768px) {
+  .gal-band > .wrap { padding-left: 20px; padding-right: 20px; }
+  .gal-group__h { font-size: 26px; }
+}

@@ -1,0 +1,67 @@
+/* Contact page (/schedule-university-village/) */
+
+/* hero photo is anchored to the top on live (center top) */
+.contact-hero { background-position: center top; }
+
+/* ---------- crimson intro: rich text with line-height 2, white copy ---------- */
+.contact-intro .contact-intro__text { text-align: center; color: #fff; }
+.contact-intro .contact-intro__text h3 { margin: 0 0 8px; color: #fff; line-height: 2; }
+.contact-intro .contact-intro__text p { margin: 0 0 16px; color: #fff; line-height: 2; }
+
+/* ---------- address / phone / email boxes: icon in a 90px disc, the whole box is one link ---------- */
+.contact-card { position: relative; }
+.contact-card__link { position: absolute; inset: 0; z-index: 4; }
+.contact-card__icon { display: flex; align-items: center; justify-content: center; width: 90px; height: 90px; margin: 5px auto 20px; color: #a30046; background: #fafafa; border-radius: 100%; }
+.contact-card__icon svg { display: block; width: auto; height: 45px; max-width: none; }
+.contact-card.infobox > h2 { color: #fff; font-size: 24px; }
+.contact-card .infobox__text { color: #fff; }
+
+/* ---------- map + breadcrumbs row (live row has no padding; the map module has no margin) ---------- */
+.contact-crumbs { padding: 0; }
+.contact-map { height: 300px; background-color: #ccc; }
+.contact-map__box { height: 300px; }
+
+/* ---------- form: static look-alike of the HubSpot form (not connected) ----------
+   Rows of 2 or 3 fields; every field keeps an 8px gutter on its right, and every field but the last
+   in a row has a 90% wide control, as in HubSpot's own stylesheet. */
+.contact-form__row { display: flex; align-items: flex-start; }
+.contact-form__row > .lead-form__field { min-width: 0; }
+.contact-form__row--2 > .lead-form__field { width: 50%; }
+.contact-form__row--3 > .lead-form__field { width: 33.3%; }
+.contact-form .lead-form__field label,
+.contact-form__legend { display: block; margin: 0 0 4px; color: #212d3a; font-size: 16px; font-weight: 500; line-height: 20px; }
+.contact-form .lead-form__field input,
+.contact-form .lead-form__field select,
+.contact-form .lead-form__field textarea { border-radius: 0; }
+.contact-form__row > .lead-form__field:not(:last-child) > input,
+.contact-form__row > .lead-form__field:not(:last-child) > select { width: calc((100% - 8px) * .9); }
+.contact-form .lead-form__field select { padding: 9px 10px; cursor: pointer; }
+.contact-form .lead-form__field select:has(option[value=""]:checked) { color: #bfbfbf; }
+.contact-form .lead-form__field select:has(option[value=""]:checked):focus { color: #33475b; }
+.contact-form .lead-form__field select option { color: #33475b; }
+.contact-form .lead-form__field textarea { resize: vertical; }
+
+/* checkbox groups */
+.contact-form__checks { list-style: none; margin: 0 8px 5px 0; padding: 6px 0 0 5px; }
+.contact-form__checks > li { display: block; }
+.contact-form__checks > li + li { padding-top: 2px; }
+.contact-form .contact-form__checks label { margin: 0 0 4px; font-weight: 400; line-height: 18px; cursor: pointer; }
+.contact-form .contact-form__checks input { display: inline-block; width: 13px; height: 13px; margin: 3px 5px 3px 0; padding: 0; border: 0; vertical-align: baseline; cursor: pointer; }
+/* the shared field rule drops the outline; give the small boxes the site's two-tone ring back */
+.contact-form .contact-form__checks input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* reCAPTCHA slot: the live badge is 256x60 and sits above the button; space is reserved, nothing is loaded */
+.contact-form__captcha { height: 60px; margin-bottom: 18px; }
+.contact-form__actions { padding: 17px 0; text-align: left; }
+.contact-form input[type="submit"] { border-radius: 0; white-space: pre-wrap; }
+.contact-form input[type="submit"]:hover { background: #a30045; border-color: #a30045; }
+.contact-form .lead-form__note { margin: 0 8px 17px 0; text-align: left; background: #f5f8fa; border: 1px solid #cbd6e2; border-radius: 0; }
+
+/* HubSpot stacks the fields once the form itself is 400px wide or less (viewport 440px), and on phone-sized screens */
+@media (max-width: 440px), (max-device-width: 480px) {
+  .contact-form__row { display: block; }
+  .contact-form__row--2 > .lead-form__field,
+  .contact-form__row--3 > .lead-form__field { width: 100%; }
+  .contact-form__row > .lead-form__field:not(:last-child) > input,
+  .contact-form__row > .lead-form__field:not(:last-child) > select { width: calc(100% - 8px); }
+}

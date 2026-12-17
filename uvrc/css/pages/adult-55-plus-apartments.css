@@ -1,0 +1,22 @@
+/* 55+ Apartments page */
+.sep--white { border-top-color: #fff; }
+
+/* The Annex: live row has no top padding and the breadcrumb row above it ends 20px earlier than our crumbs band */
+.a55-annex { padding-top: 0; margin-top: -20px; }
+.a55-annex .col { justify-content: center; }
+.a55-annex__photo-col { min-height: 400px; align-items: flex-end; }
+.a55-annex__photo { width: 500px; max-width: calc(100% - 40px); }
+.a55-annex .infobox__text p { margin-bottom: 10px; }
+.a55-annex .infobox__text p:not(:last-child) { margin-bottom: 26px; }   /* live: 1rem margin + 10px padding */
+@media (min-width: 1200px) {
+  .a55-annex__text-col { padding-left: 70px; align-items: flex-start; }
+  .a55-annex .content-box { max-width: 460px; }
+}
+
+.a55-plans h2 { color: #fff; }
+
+@media (max-width: 768px) {
+  .a55-annex__photo-col { min-height: 0; }
+  .a55-list-a { margin-bottom: 0; }
+  .a55-list-b { margin-top: 10px; }
+}

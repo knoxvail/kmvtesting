@@ -1,0 +1,6 @@
+/* Health Center page */
+.hc-box ul { margin-bottom: 16px; }   /* live: bootstrap ul margin-bottom 1rem */
+@media (min-width: 1200px) {
+  .hc-intro__col { padding-left: 70px; }
+  .split .hc-box { max-width: 460px; }
+}

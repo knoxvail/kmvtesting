@@ -1,0 +1,13 @@
+/* Shared by the Resources / Contact / Careers pages (visitation-policy, safety-plan, veteran-benefits,
+   helpful-tools, careers, schedule-university-village) */
+
+/* long-text info boxes: live uses p { padding-bottom:10px } on top of the theme's paragraph margin */
+/* breadcrumb rows whose live row has padding-bottom:0 */
+.crumbs-band--pb0 { padding-bottom: 0; }
+.res-text .infobox__text p { margin: 0 0 16px; padding: 0 0 10px; }
+.res-text .infobox__text p:last-of-type { margin-bottom: 10px; padding-bottom: 0; }
+.res-text .infobox__text ul { margin: 0 0 18px; }
+.res-text a.u { text-decoration: underline; }
+
+/* rows whose content is fixed width on live (fl-row-fixed-width): the 20px row padding sits inside the 1100px box */
+.res-fixed > .wrap { max-width: 1060px; }

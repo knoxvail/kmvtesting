@@ -1,0 +1,4 @@
+/* Independent living page */
+/* the "Need more info" band heading is 30px here (26px on home) */
+.cta-form__intro h2 { font-size: 30px; }
+

@@ -1,0 +1,66 @@
+/* Shared by faqs, adult-55-plus-apartments, skilled-nursing-rehab, health-center:
+   FAQ accordion (live: UABB "uabb-faq"), icon list (live: BB "list-icon"), modal popup (live: UABB "modal-popup"). */
+
+/* row that is itself max 1100px wide (live fl-row-fixed-width): padding sits inside the 1100 */
+.band--fixed { max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+/* ---------- FAQ accordion ----------
+   live: question bg #f2eeeb, answer bg rgba(242,238,235,.5), 10px gap, question padding 15/15/15/20,
+   dashicons triangle 42px cell at .7 opacity, label 22px with 20px left padding, answer padding 20px.
+   Open/close uses the generic accordion in site.js (height slide). */
+.faq__item { position: relative; margin-bottom: 10px; overflow: hidden; }
+.faq__q { margin: 0; font-size: 22px; line-height: 1.4; }
+.faq__head { display: flex; align-items: center; width: 100%; padding: 15px 15px 15px 20px; font: inherit; color: inherit; text-align: left; background: #f2eeeb; border: 0; border-radius: 0; cursor: pointer; }
+.faq__head:focus-visible { outline: 2px solid #1a73e8; outline-offset: -2px; }
+.faq__icon { position: relative; flex: 0 0 42px; width: 42px; height: 42px; opacity: .7; }
+.faq__icon::before { content: ""; position: absolute; left: 15.5px; top: 17px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 12px solid #333; }
+.faq__item.is-open .faq__icon::before { top: 15px; border-top: 0; border-bottom: 12px solid #333; }
+.faq__label { display: block; flex: 1 1 auto; min-width: 0; padding-left: 20px; color: var(--crimson); }
+.faq__body { padding: 20px; font-size: 16px; background: rgba(242, 238, 235, .5); }
+.faq__body p { margin: 0 0 16px; }          /* live: bootstrap p margin-bottom 1rem */
+.faq__body p:last-of-type { margin: 0; }
+.faq__body ul { margin-bottom: 16px; }
+.faq--h3 .faq__q { font-size: 24px; }       /* questions marked up as h3 (adult-55) */
+
+/* ---------- icon list (live: UABB "list-icon", Font Awesome check-circle) ----------
+   .icon-list--right = icon after the text, right aligned; --center = items centred, text shrink-wraps.
+   --mobile shows at <=768 only, --desktop above 768 (live fl-visible-mobile / fl-visible-desktop). */
+.icon-list__item { display: flex; align-items: center; margin-bottom: 10px; }
+.icon-list__item:last-child { margin-bottom: 0; }
+.icon-list__icon { flex: 0 0 20px; width: 20px; height: 20px; padding: 1.25px; margin-right: 10px; color: #fff; }   /* live glyph draws ~17.5px inside its 20px box */
+.icon-list__text { flex: 1 1 auto; min-width: 0; margin: 0; color: #fff; font-family: var(--font-head); font-size: 19px; font-weight: 700; }
+.icon-list--right .icon-list__item { flex-direction: row-reverse; }
+.icon-list--right .icon-list__icon { margin-right: 0; margin-left: 10px; }
+.icon-list--right .icon-list__text { text-align: right; }
+.icon-list--center .icon-list__item { justify-content: center; }
+.icon-list--center .icon-list__text { flex: 0 1 auto; font-size: 18px; }
+.icon-list--mobile { display: none; }
+@media (max-width: 768px) {
+  .icon-list--mobile { display: flow-root; }
+  .icon-list--desktop { display: none; }
+}
+/* plain variant: crimson icon, body copy text (adult-55 features) */
+.icon-list--plain .icon-list__icon { color: var(--crimson); }
+.icon-list--plain .icon-list__text { color: var(--ink); font-family: var(--font-body); font-size: 16px; font-weight: 400; }
+
+/* ---------- modal popup (live: UABB modal-popup, "photo" content, effect-1 = zoom in) ----------
+   Markup contract and open/close behaviour come from site.js (data-modal-open / .modal / data-modal-close).
+   live: overlay rgba(0,0,0,.75); white box 1200px max 100% (80% at <=1250px); 10px content padding;
+   box scales .7 -> 1 and fades in over .3s; white 25px "x" sits just outside the box's top-right corner;
+   tall content scrolls inside the overlay with 35px above and below. Built from the live CSS, not measured. */
+.modal { position: fixed; inset: 0; z-index: 1500; display: flex; padding: 35px 0; overflow-y: auto; background: rgba(0, 0, 0, .75); visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
+.modal.is-open { visibility: visible; opacity: 1; transition: opacity .3s, visibility 0s; }   /* visible at once so the close button can take focus */
+.modal__dialog { position: relative; width: 1200px; max-width: 100%; margin: auto; background: #fff; border-radius: 3px; opacity: 0; transform: scale(.7); transition: opacity .3s, transform .3s; }
+.modal.is-open .modal__dialog { opacity: 1; transform: scale(1); }
+@media (max-width: 1250px) { .modal__dialog { width: 80%; } }
+.plan-modal__body { padding: 10px; }
+.plan-modal__body .photo { max-width: 1187px; margin: 0 auto; }
+/* 44px target; the 25px glyph lands where live draws its icon (left/bottom edge on the box corner) */
+.plan-modal__close { position: absolute; left: calc(100% - 9.5px); bottom: calc(100% - 9.5px); width: 44px; height: 44px; padding: 0; color: #fff; background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.plan-modal__close svg { display: block; width: 25px; height: 25px; margin: 0 auto; }
+.plan-modal__close:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+/* floor plan trigger buttons (live: UABB creative button, Playfair 30/1, white 2px border) */
+.plan-btn { max-width: 100%; padding: 12px 24px; font: 400 30px/1 var(--font-head); color: #fff; background: #a30046; border: 2px solid #fff; }
+.plan-btn:hover, .plan-btn:focus { color: #a30045; background: #fff; }
+.plan-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

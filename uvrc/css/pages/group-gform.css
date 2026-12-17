@@ -1,0 +1,74 @@
+/* Shared Gravity Forms look-alike (UABB "gravity form" module, gravity-theme): eom + nbo.
+   Static, not connected. Markup:
+   <form class="gf" novalidate data-lead-form> .gf-note? .gf-field (.gf-label + .gf-req) .gf-input / .gf-name / .gf-choices, .gf-captcha, .gf-footer
+   Submitting is caught by the shared lead-form handler in site.js and only shows .lead-form__note. */
+
+/* the content row is a Beaver Builder fixed-width row: the row itself is capped at 1100px */
+.gf-body { max-width: var(--wrap); margin: 0 auto; }
+
+/* intro info-box copy: Bootstrap p margin (1rem) + UABB 10px padding under each p */
+.gf-intro .infobox__text p { margin: 0 0 16px; padding: 0 0 10px; }
+.gf-intro .infobox__text p:last-of-type { margin-bottom: 0; }
+
+/* grey form panel */
+.gf-box { padding: 20px; background: #efefef; }
+.gf { color: #333; }
+.gf fieldset { padding: 0; border: 0; min-width: 0; }
+.gf legend { padding: 0; }
+.gf-note { margin: 0 0 15px; font-size: 16px; }
+.gf-field { margin: 0 0 30px; }
+fieldset.gf-field { margin-left: 0; margin-right: 0; margin-top: 0; }
+.gf-field--name { margin-bottom: 24px; }
+.gf-label { display: block; margin: 0 0 10px; color: #333; font-size: 16px; font-weight: 700; line-height: 3; }
+legend.gf-label { float: none; width: 100%; margin-bottom: 18px; }
+.gf-req { margin-left: 10px; color: #c02b0a; font-size: 13.008px; }
+.gf-req--text { font-style: italic; font-weight: 400; }
+.gf-req--star { font-weight: 700; }
+.gf-note .gf-req { margin: 0; font-weight: 400; }
+
+.gf-input { display: block; width: 100%; height: 52px; margin: 0; padding: 15px; color: #333; font: 400 15px/20px var(--font-body); background: #fcfcfc; border: 1px solid #ccc; border-radius: 4px; outline: none; -webkit-appearance: none; appearance: none; }
+textarea.gf-input { height: 288px; resize: vertical; }
+.gf-input:focus { border-color: #bbb; }
+.gf-input:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+/* first / last name pair with sub-labels below */
+.gf-name { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2%; }
+.gf-sub { display: block; margin-top: 19px; font-size: 13.008px; line-height: 1.7; }
+
+/* radio choices */
+.gf-choice { display: flex; align-items: flex-start; margin-bottom: 12px; }
+.gf-choice:last-child { margin-bottom: 0; }
+.gf-choice input { font-size: 16px; flex: 0 0 13px; width: 13px; height: 13px; margin: 2px 8px 0 0; cursor: pointer; }
+.gf-choice label { font-size: 15px; line-height: 18px; cursor: pointer; }
+
+/* reCAPTCHA slot: the live widget is a 304x78 iframe; space is reserved, nothing is loaded */
+.gf-captcha { width: 304px; height: 78px; }
+
+.gf-footer { padding: 24px 0 22px; }
+.gf-submit { display: inline-block; margin: 0; padding: 13px 12px; color: #fff; font: 400 16px/1.2 var(--font-body); background: #a30046; border: 0 solid #66002c; border-radius: 4px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.gf-submit:hover { color: #fff; background: #a30046; }
+.gf .lead-form__note { margin: 0 0 4px; text-align: left; }
+
+@media (max-width: 992px) {
+  .gf-input { height: 53px; font-size: 16px; line-height: 21px; }
+  textarea.gf-input { height: 288px; }
+  .gf-sub { line-height: 1.45; }
+}
+/* Gravity Forms stacks complex fields and grows inputs (line-height 2) below 640px */
+@media (max-width: 640px) {
+  .gf-input { height: 64px; line-height: 32px; }
+  .gf-name { grid-template-columns: 1fr; }
+  .gf-name > span + span { margin-top: 26px; }
+}
+.gf-field--captcha .gf-label { position: relative; top: 4px; }
+.gf-field--captcha { margin-bottom: 0; }
+@media (max-width: 992px) {
+
+  .gf-choice label { position: relative; top: 4px; }
+  .gf-sub { margin-top: 20px; }
+  .gf-note { margin-bottom: 16px; }
+}
+@media (max-width: 640px) {
+  .gf-field--name { margin-bottom: 34px; }
+  .gf-sub { margin-top: 19px; }
+}

@@ -1,0 +1,14 @@
+/* Values page: plain default-template page (BB theme .fl-page-content > .container > .fl-content > .fl-post-header) */
+.post-page { background: #fff; padding: 20px; }
+.post-page__header { margin-bottom: 25px; }
+.post-page__header h1 { margin: 0; }
+@media (min-width: 768px) {
+  .post-page { padding: 40px; }
+}
+@media (min-width: 992px) {
+  .post-page { padding: 40px 0; }
+  .post-page__article { width: 900px; margin: 0 auto; }
+}
+@media (min-width: 1100px) {
+  .post-page__article { width: 1020px; max-width: 90%; }
+}

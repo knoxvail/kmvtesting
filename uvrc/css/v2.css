@@ -1,0 +1,512 @@
+/* University Village V2.
+   One block per recommendation in redesign/V2-recommendations.md. Each block is scoped to its own body class
+   (v2-call, v2-bar ...), which the build adds for every switch that is on in site/v2.json.
+   Colours, type and components are the site's own: crimson #a30045, cream #f2eeeb, Playfair Display, Montserrat. */
+
+/* ==========================================================================
+   call: "Contact us" and "Schedule a visit" on either side of the logo, in the header on every page
+   1280px and wider: the menu stays, and Contact leaves the menu for the button.
+   769-1279px: the menu moves behind the menu button so the two buttons and the logo have the row to themselves.
+   The header stays on screen at every width and turns crimson once the page moves.
+   ========================================================================== */
+.site-header__reach { display: inline-block; flex: none; padding: 12px 22px; font: 400 16px/18px var(--font-body); color: #fff; text-align: center; white-space: nowrap; border: 2px solid #fff; border-radius: 0; transition: color .2s, background-color .2s; }
+.site-header__reach:hover, .site-header__reach:focus-visible { color: #a30045; background: #fff; text-decoration: none; }
+.site-header__reach--visit { color: #a30045; background: #fff; }
+.site-header__reach--visit:hover, .site-header__reach--visit:focus-visible { color: #fff; background: transparent; }
+.v2-call .site-header__col--left, .v2-call .site-header__col--right { width: auto; flex: 1 1 0; }
+.v2-call .site-header__col--logo { width: auto; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.v2-call .site-header__logo { margin-left: 0; margin-right: 0; }
+.v2-call .site-nav { margin-left: 8px; margin-right: 8px; }
+body:has(.modal.is-open) .site-header__reach { visibility: hidden; } /* a floor plan dialog's close button sits in that corner */
+@media (min-width: 993px) and (max-width: 1279px) {
+  .v2-call .site-nav { display: none; }
+  .v2-call .site-header__row { padding-left: 0; padding-right: 0; }
+  .v2-call .site-header__col--left, .v2-call .site-header__col--right { display: none; }
+  .v2-call .site-header__col--logo { width: 100%; }
+  .v2-call .nav-toggle { display: block; position: fixed; top: 0; right: 0; z-index: 1100; width: 61px; height: 56px; padding: 16px 20px; border: 0; border-radius: 0; background: #1d1d20; color: #eee; cursor: pointer; }
+  .v2-call .nav-toggle svg { display: block; }
+  .v2-call .mobile-panel { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 1200; width: 320px; max-width: 100%; overflow-y: auto; background: #1d1d20; color: #eee; transform: translateX(320px); transition: transform .5s; visibility: hidden; }
+  .v2-call .mobile-panel.is-open { transform: none; visibility: visible; }
+  body.v2-call.nav-open .site-main, body.v2-call.nav-open .site-footer, body.v2-call.nav-open .site-header { transform: translateX(-320px); }
+  .v2-call .site-main, .v2-call .site-footer, .v2-call .site-header { transition: transform .5s; }
+  .v2-call .mobile-panel__close { position: absolute; top: 0; right: 0; width: 50px; height: 47px; padding: 0; font-size: 22px; font-weight: 700; line-height: 47px; color: #fff; background: rgba(0,0,0,.25); border: 0; border-radius: 0; cursor: pointer; }
+  .v2-call .mobile-panel__logo { display: block; padding: 25px 25px 25px; }
+  .v2-call .mobile-panel__logo img { display: block; width: 270px; height: auto; }
+  .v2-call .mobile-menu, .v2-call .mobile-menu__sub { list-style: none; margin: 0; padding: 0; }
+  .v2-call .mobile-menu > li { position: relative; }
+  .v2-call .mobile-menu a, .v2-call .mobile-menu__label { display: block; padding: 15px 25px; font-size: 13px; line-height: 1.6; color: #eee; text-transform: uppercase; text-decoration: none; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid #111; }
+  .v2-call .mobile-menu a.is-current { background: #a20244; border-top-color: rgba(255,255,255,.4); border-bottom-color: rgba(0,0,0,.8); }
+  .v2-call .mobile-menu__toggle { position: absolute; top: 0; right: 0; width: 50px; height: 53px; padding: 0; background: rgba(255,255,255,.04); border: 0; border-left: 1px solid rgba(255,255,255,.05); border-radius: 0; cursor: pointer; }
+  .v2-call .mobile-menu__toggle::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -7px 0 0 -5px; border-right: 3px solid #eee; border-bottom: 3px solid #eee; transform: rotate(45deg); }
+  .v2-call .mobile-menu__toggle[aria-expanded="true"]::before { margin-top: -2px; transform: rotate(-135deg); }
+  .v2-call .mobile-menu__sub { display: none; background: #25252a; }
+  .v2-call .has-sub.is-open > .mobile-menu__sub { display: block; }
+  .v2-call .mobile-menu__sub a { color: #ccc; padding-left: 40px; }
+}
+@media (min-width: 769px) and (max-width: 1279px) {
+  .v2-call .site-header__col--logo { width: 100%; }
+  .v2-call .nav-toggle { background: transparent; }
+}
+@media (min-width: 769px) and (max-width: 992px) {
+  .v2-call .site-header { position: fixed; }
+  .v2-call .site-header.v2-solid { background: #a30045; }
+  .v2-call .site-header.v2-solid .site-header__row { padding-top: 6px; padding-bottom: 6px; }
+  .v2-call .site-header.v2-solid .site-header__logo { width: 90px; margin-top: 4px; margin-bottom: 4px; }
+  .v2-call .site-header.v2-solid .site-header__logo img { width: 90px; height: auto; }
+}
+@media (max-width: 768px) {
+  .site-header__reach { display: none; } /* phones: see "bar" */
+}
+
+/* ==========================================================================
+   bar: on phones the same two buttons sit in a slim bar at the top that stays on screen (crimson once the page moves)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .v2-bar .site-header__row { padding-top: 64px; } /* room for the bar above the logo */
+  .v2-bar .site-header::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 1; height: 56px; background: #a30045; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .v2-bar .site-header.v2-solid::before { opacity: 1; }
+  .v2-bar .site-header__reach { display: block; position: fixed; top: 6px; z-index: 2; width: calc((100% - 85px) / 2); padding: 11px 4px; font-size: 15px; }
+  .v2-bar .site-header__reach--contact { left: 8px; }
+  .v2-bar .site-header__reach--visit { left: calc(16px + (100% - 85px) / 2); }
+  .v2-bar .nav-toggle { background: transparent; }
+  .v2-bar [id="visit"] { scroll-margin-top: 56px; }
+}
+
+/* ==========================================================================
+   price: the starting price sits with the floor plans it belongs to
+   ========================================================================== */
+.fp-plans__price { margin: 6px 0 0; font-size: 18px; font-weight: 500; text-align: center; }
+.band--crimson .fp-plans__price { color: #fff; }
+.fp-plans__head .fp-plans__price { color: var(--ink); }
+
+/* ==========================================================================
+   proof: Medicare staffing and the Oklahoma Magazine award on the care pages
+   ========================================================================== */
+.v2-proof .infobox h2 { margin-top: 0; }
+.v2-proof__badge { text-align: center; }
+.v2-proof__badge img { width: 190px; height: auto; }
+@media (max-width: 768px) {
+  .v2-proof__badge img { width: 150px; }
+}
+
+/* ==========================================================================
+   foot: the home page footer on every page, with one row of links
+   ========================================================================== */
+.footer-links { padding-top: 0; padding-bottom: 0; background: #fff; }
+.footer-links__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; margin-top: 0; margin-bottom: 0; padding: 14px 0; list-style: none; border-top: 1px solid rgba(51,51,51,.16); font-size: 16px; }
+.footer-links__list a { display: inline-block; padding: 11px 0; }
+.v2-foot .footer-cta .btn--solid { padding: 12px 24px; text-transform: none; }
+
+/* ==========================================================================
+   text: nothing on the site is set smaller than 16px
+   ========================================================================== */
+@media (max-width: 992px) {
+  body.v2-text { font-size: 16px; line-height: 1.6; }
+}
+@media (max-width: 992px) {
+  .v2-text .hn-source, .v2-text .fp-plans__note, .v2-text .lf-meta, .v2-text .lf-quote figcaption, .v2-text .hn-slide footer,
+  .v2-text .gal-box__count, .v2-text .post-card__meta, .v2-text .post-card__cats, .v2-text .gl-lightbox__counter, .v2-text .hn-win__more,
+  .v2-text .al-quote p, .v2-text .al-quote cite, .v2-text .al-quote__text { font-size: 16px; }
+  .v2-text .hn-nyt__as { font-size: 12px; } /* the one exception: a caption inside a logo button */
+  body.v2-text .mobile-menu a, body.v2-text .mobile-menu__label { font-size: 16px; text-transform: none; }
+}
+
+/* ==========================================================================
+   fix: repairs
+   1. The 55+ floor plans as cards, like the other living pages.
+   2. iPad-width screens: the menu stays on one line (993-1199px) and tablets get the phone menu (769-992px),
+      where the two-row menu used to wrap over the banner.
+   ========================================================================== */
+.fp-plans__grid--three { grid-template-columns: repeat(3, 1fr); }
+.fp-plans__grid--three .fp-plan__img { aspect-ratio: 1 / 1; }
+.fp-plans__grid--three .fp-plan__name { font-size: 24px; }
+.fp-plans__grid--three .fp-plan__meta { flex-wrap: wrap; }
+.v2-fix .a55-plans .sep { display: none; }
+@media (max-width: 992px) {
+  .fp-plans__grid--three { grid-template-columns: 1fr; width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 993px) and (max-width: 1199px) {
+  .v2-fix .site-nav { margin-left: 8px; margin-right: 8px; }
+  .v2-fix .menu__item > a { padding-left: 9px; padding-right: 9px; font-size: 15px; }
+  .v2-fix .menu__item--parent > a { padding-right: 24px; }
+  .v2-fix .menu__item--parent > a::after { right: 7px; }
+}
+@media (min-width: 769px) and (max-width: 992px) {
+  .v2-fix .site-nav { display: none; }
+  .v2-fix .site-header__row { padding-left: 0; padding-right: 0; }
+  .v2-fix .site-header__col--left, .v2-fix .site-header__col--right { display: none; }
+  .v2-fix .site-header__col--logo { width: 100%; }
+  .v2-fix .nav-toggle { display: block; position: fixed; top: 0; right: 0; z-index: 1100; width: 61px; height: 56px; padding: 16px 20px; border: 0; border-radius: 0; background: #1d1d20; color: #eee; cursor: pointer; }
+  .v2-fix .nav-toggle svg { display: block; }
+  .v2-fix .mobile-panel { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 1200; width: 320px; max-width: 100%; overflow-y: auto; background: #1d1d20; color: #eee; transform: translateX(320px); transition: transform .5s; visibility: hidden; }
+  .v2-fix .mobile-panel.is-open { transform: none; visibility: visible; }
+  body.v2-fix.nav-open .site-main, body.v2-fix.nav-open .site-footer, body.v2-fix.nav-open .site-header { transform: translateX(-320px); }
+  .v2-fix .site-main, .v2-fix .site-footer, .v2-fix .site-header { transition: transform .5s; }
+  .v2-fix .mobile-panel__close { position: absolute; top: 0; right: 0; width: 50px; height: 47px; padding: 0; font-size: 22px; font-weight: 700; line-height: 47px; color: #fff; background: rgba(0,0,0,.25); border: 0; border-radius: 0; cursor: pointer; }
+  .v2-fix .mobile-panel__logo { display: block; padding: 25px 25px 25px; }
+  .v2-fix .mobile-panel__logo img { display: block; width: 270px; height: auto; }
+  .v2-fix .mobile-menu, .v2-fix .mobile-menu__sub { list-style: none; margin: 0; padding: 0; }
+  .v2-fix .mobile-menu > li { position: relative; }
+  .v2-fix .mobile-menu a, .v2-fix .mobile-menu__label { display: block; padding: 15px 25px; font-size: 13px; line-height: 1.6; color: #eee; text-transform: uppercase; text-decoration: none; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid #111; }
+  .v2-fix .mobile-menu a.is-current { background: #a20244; border-top-color: rgba(255,255,255,.4); border-bottom-color: rgba(0,0,0,.8); }
+  .v2-fix .mobile-menu__toggle { position: absolute; top: 0; right: 0; width: 50px; height: 53px; padding: 0; background: rgba(255,255,255,.04); border: 0; border-left: 1px solid rgba(255,255,255,.05); border-radius: 0; cursor: pointer; }
+  .v2-fix .mobile-menu__toggle::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -7px 0 0 -5px; border-right: 3px solid #eee; border-bottom: 3px solid #eee; transform: rotate(45deg); }
+  .v2-fix .mobile-menu__toggle[aria-expanded="true"]::before { margin-top: -2px; transform: rotate(-135deg); }
+  .v2-fix .mobile-menu__sub { display: none; background: #25252a; }
+  .v2-fix .has-sub.is-open > .mobile-menu__sub { display: block; }
+  .v2-fix .mobile-menu__sub a { color: #ccc; padding-left: 40px; }
+}
+
+/* ==========================================================================
+   options: the living options side by side (page /living-options/)
+   Ruled rows like the pricing list on the home page; on phones each row stacks.
+   ========================================================================== */
+.v2-compare__intro { max-width: 720px; margin-left: auto; margin-right: auto; }
+.v2-compare__intro h2 { margin-top: 0; }
+.v2-compare { width: 100%; margin: 0 auto; border-collapse: collapse; text-align: left; font-variant-numeric: lining-nums; }
+.v2-compare th, .v2-compare td { padding: 18px 16px 18px 0; vertical-align: baseline; border-bottom: 1px solid rgba(51,51,51,.16); }
+.v2-compare thead th { padding-top: 0; padding-bottom: 10px; font-size: 16px; font-weight: 500; color: #6b6b6b; }
+.v2-compare tbody th { font: 700 22px/1.3 var(--font-head); }
+.v2-compare tbody th a { display: inline-block; padding: 7px 0; color: var(--crimson); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.v2-compare tbody th a:hover { text-decoration-thickness: 2px; }
+.v2-compare__rent { font-weight: 700; white-space: nowrap; }
+.v2-compare th:last-child, .v2-compare td:last-child { padding-right: 0; text-align: right; }
+.v2-compare__note { margin: 18px 0 0; text-align: center; }
+@media (max-width: 768px) {
+  .v2-compare-band .wrap { padding-left: 0; padding-right: 0; }
+  .v2-compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .v2-compare, .v2-compare tbody, .v2-compare tr, .v2-compare th, .v2-compare td { display: block; }
+  .v2-compare tr { padding: 16px 0; border-bottom: 1px solid rgba(51,51,51,.16); }
+  .v2-compare tbody tr:first-child { border-top: 1px solid rgba(51,51,51,.16); }
+  .v2-compare th, .v2-compare td { padding: 0; border: 0; }
+  .v2-compare tbody th { margin-bottom: 4px; }
+  .v2-compare th:last-child, .v2-compare td:last-child { text-align: left; }
+  .v2-compare__rent { margin-top: 4px; }
+}
+
+/* ==========================================================================
+   visit: one form, the home page's, on every page (partials/visit-form.html)
+   The remaining small forms take the same button: sentence case, square corners.
+   ========================================================================== */
+.v2-visit .lead-form input[type="submit"] { min-height: 44px; font-weight: 400; border-radius: 0; }
+.v2-visit [id="visit"] { scroll-margin-top: 130px; }
+@media (max-width: 992px) { .v2-visit [id="visit"] { scroll-margin-top: 0; } }
+
+/* call: the number is already top left on wide screens, so the home banner does not repeat it there */
+@media (min-width: 993px) { .v2-call .hn-hero__call { display: none; } }
+/* proof: the badge file has a white ground; on the cream band it sits straight on the cream */
+.v2-proof__badge img { mix-blend-mode: multiply; }
+
+/* ==========================================================================
+   Review fixes (redesign/v2-research/v2-review.md)
+   ========================================================================== */
+/* visit: the form fields in the site's own type and square corners, tall enough to tap */
+.v2-visit .lead-form__field input, .v2-visit .lead-form__field select, .v2-visit .lead-form__field textarea { height: 46px; font: 400 16px/22px var(--font-body); color: var(--ink); background: #fff; border: 1px solid #cfc7c0; border-radius: 0; }
+.v2-visit .lead-form__field input:focus, .v2-visit .lead-form__field select:focus, .v2-visit .lead-form__field textarea:focus { border-color: #a30045; outline: 2px solid #fff; outline-offset: 1px; }
+.v2-visit .lead-form--dark .lead-form__field input:focus { outline-color: #a30045; }
+.v2-visit .lead-form__req { color: inherit; }
+.v2-visit .lead-form input[type="submit"] { height: 46px; padding: 12px 24px; font: 400 16px/18px var(--font-body); border-width: 2px; }
+.v2-visit .lead-form__note { border-radius: 0; }
+.v2-visit .hn-form__day input { width: 100%; }
+.hn-visit--care .photo { display: none; } /* care pages: no leasing portrait */
+/* proof: the band's text starts on the same line as the section above it */
+@media (min-width: 1200px) { .v2-proof .wrap { max-width: 1140px; } }
+.v2-proof .infobox__text p:last-child { margin-bottom: 0; }
+/* fix: the 55+ plan sheets fit the dialog (they opened at full size and ran off the screen) */
+.v2-fix .plan-modal__dialog { width: auto; max-width: calc(100% - 40px); }
+.v2-fix .plan-modal__body .photo { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 110px); aspect-ratio: auto !important; object-fit: contain; }
+/* fix: headings break into even lines on phones */
+.v2-fix h1, .v2-fix h2 { text-wrap: balance; }
+/* foot: on phones the link row is two even columns, and the contact links are easy to tap */
+@media (max-width: 600px) {
+  .footer-links__list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; text-align: center; }
+  .v2-foot .footer-contact a { display: inline-block; padding: 9px 0; }
+  .v2-foot .footer-contact a + br { display: none; }
+  .v2-foot .footer-contact a { display: block; }
+}
+@media (max-width: 768px) { .v2-compare__intro { margin-left: 20px; margin-right: 20px; } }
+/* visit: the small forms line up the same way (two even columns, no empty gap above the button) */
+.v2-visit .lead-form__grid { column-gap: 16px; }
+.v2-visit .lead-form__grid > .lead-form__field input { width: 100%; }
+.v2-visit .lead-form__captcha { display: none; }
+
+/* ==========================================================================
+   visit, second pass: Trevor framed beside the heading, the form on a white panel, a real calendar for the day
+   ========================================================================== */
+.v2-visit-band { padding: 80px 0; }
+.v2-visit-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; margin: 0 20px; }
+.v2-visit-intro { color: #fff; }
+.v2-visit-intro h2 { margin: 0 0 12px; color: #fff; text-align: left; }
+.v2-visit-intro p { margin: 0; font-size: 16px; line-height: 1.6; }
+.v2-visit-intro a { color: #fff; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.v2-visit-person { display: flex; align-items: center; gap: 20px; margin: 28px 0; }
+.v2-visit-person .photo { flex: none; width: 132px; height: 165px !important; aspect-ratio: auto !important; object-fit: cover; object-position: center top; border: 6px solid #fff; }
+.v2-visit-person figcaption strong { display: block; font: 700 22px/1.25 var(--font-head); }
+.v2-visit-person figcaption span { display: block; margin-top: 4px; }
+.hn-visit--care .v2-visit-person { display: none; }
+.hn-visit--care .v2-visit-call { margin-top: 20px; }
+.v2-visit-form { padding: 32px; color: var(--ink); background: #fff; }
+.v2-visit-form__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.v2-visit-form .lead-form__field label { color: var(--ink); }
+.v2-visit-form .lead-form__field input { width: 100%; }
+.v2-visit-form .lead-form__actions { margin: 24px 0 0; }
+.v2-visit-form input[type="submit"] { width: 100%; }
+.v2-cal { min-width: 0; margin: 0; padding: 0; border: 0; }
+.v2-cal legend { margin: 0 0 4px; padding: 0; font-weight: 500; line-height: 20px; }
+.v2-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.v2-cal__month { font: 700 18px/1.2 var(--font-head); color: var(--crimson); }
+.v2-cal__nav { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--crimson); background: transparent; border: 1px solid #e2dbd6; border-radius: 0; cursor: pointer; }
+.v2-cal__nav:hover { background: #f2eeeb; }
+.v2-cal__nav:disabled { opacity: .35; cursor: default; background: transparent; }
+.v2-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.v2-cal__dow { padding: 4px 0; font-size: 14px; font-weight: 500; color: #6b6b6b; text-align: center; }
+.v2-cal__day { aspect-ratio: 1; min-height: 36px; padding: 0; font: 400 16px/1 var(--font-body); color: var(--ink); background: #fff; border: 1px solid transparent; border-radius: 0; cursor: pointer; }
+.v2-cal__day:hover { border-color: var(--crimson); }
+.v2-cal__day:disabled { color: #b9b1ab; background: transparent; border-color: transparent; cursor: default; }
+.v2-cal__day[aria-pressed="true"] { color: #fff; background: var(--crimson); border-color: var(--crimson); }
+.v2-cal__picked { margin: 8px 0 0; font-size: 16px; }
+@media (max-width: 992px) {
+  .v2-visit-grid { grid-template-columns: 1fr; gap: 28px; max-width: 640px; margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  .v2-visit-band { padding: 48px 0; }
+  .v2-visit-grid { margin: 0 20px; }
+  .v2-visit-form { padding: 22px 18px; }
+  .v2-visit-form__cols { grid-template-columns: 1fr; gap: 10px; }
+  .v2-visit-person .photo { width: 96px; height: 120px !important; }
+}
+/* order: floor plan cards lead with the 3D view; the drawing is the next picture in the viewer */
+.fp-plan__img--3d { aspect-ratio: 1 / 1; }
+@media (min-width: 769px) and (max-width: 1279px) { .v2-visit [id="visit"] { scroll-margin-top: 110px; } }
+@media (max-width: 1279px) { body.v2-call .nav-toggle, body.v2-bar .nav-toggle { background: transparent; } }
+/* call, third pass: smaller buttons with more air around the logo, menu text one step down, so the logo leads */
+.site-header__reach { padding: 8px 16px; font-size: 14px; line-height: 16px; }
+.v2-call .site-header__col--logo { gap: 44px; }
+@media (max-width: 768px) { .v2-bar .site-header__reach { padding: 9px 4px; font-size: 14px; } .v2-bar .site-header__reach--visit { left: calc(20px + (100% - 85px) / 2); } .v2-bar .site-header__reach--contact { left: 10px; width: calc((100% - 93px) / 2); } .v2-bar .site-header__reach--visit { width: calc((100% - 93px) / 2); } }
+.v2-bar .hn-bar { display: none; } /* the top bar does this job now */
+@media (max-width: 1279px) { .v2-call .site-header__col--logo { width: 100%; flex: 1 1 auto; } }
+@media (min-width: 769px) { .site-header__reach { min-width: 152px; } } /* equal widths keep the logo on the centre line */
+
+
+/* ==========================================================================
+   blog: the blog list as even rows of cards (photo, date, title, one-line hook; no photo, title and hook)
+   ========================================================================== */
+.v2-blog-main { padding: 40px 0 80px; }
+.v2-blog-main .post-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 24px 0 36px; padding: 0 0 14px; list-style: none; border-bottom: 1px solid #e2dbd6; }
+.v2-blog-main .post-filters__item { padding: 6px 0; color: #555; background: none; border: 0; border-bottom: 2px solid transparent; font-size: 16px; cursor: pointer; }
+.v2-blog-main .post-filters__item:hover { color: #a30045; }
+.v2-blog-main .post-filters__item.is-active { color: #a30045; border-bottom-color: #a30045; }
+.bgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.bcard { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid #e2dbd6; transition: border-color .2s; }
+.bcard:hover, .bcard:focus-within { border-color: #a30045; }
+.bcard[hidden] { display: none; }
+.bcard__img { aspect-ratio: 3 / 2; overflow: hidden; background: #f2eeeb; }
+.bcard__img .photo { width: 100%; height: 100% !important; aspect-ratio: auto !important; object-fit: cover; }
+.bcard__body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 22px 24px 24px; }
+.bcard--text { background: #f2eeeb; border-color: #f2eeeb; }
+.bcard--text .bcard__body { justify-content: center; padding: 36px 28px; }
+.bcard__date { margin: 0 0 8px; color: #6b6b6b; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+.bcard__title { margin: 0 0 10px; font-size: 24px; line-height: 1.25; text-align: left; }
+.bcard--text .bcard__title { font-size: 28px; }
+.bcard__link { color: #a30045; }
+.bcard__link:hover, .bcard__link:focus { color: #a30045; text-decoration: none; }
+.bcard__link::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.bcard__link:focus-visible { outline: none; }
+.bcard:has(:focus-visible) { outline: 3px solid #a30045; outline-offset: 3px; }
+.bcard__hook { margin: 0 0 18px; color: #2a2a2a; font-size: 16px; line-height: 1.6; }
+.bcard__more { margin-top: auto; color: #a30045; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 992px) { .bgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+@media (max-width: 600px) { .bgrid { grid-template-columns: 1fr; } .bcard--text .bcard__title { font-size: 24px; } }
+
+/* blog: the posts on the left, the Cat's Meow panel on the right */
+.blog-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.blog-split .bgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.meow-panel { position: sticky; top: 130px; background: #f2eeeb; border-top: 4px solid #a30045; }
+.meow-panel__img { aspect-ratio: 543 / 231; overflow: hidden; }
+.meow-panel__img .photo { width: 100%; height: 100% !important; object-fit: cover; }
+.meow-panel__body { padding: 20px 22px 24px; }
+.meow-panel__kicker { margin: 0 0 4px; color: #6b6b6b; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.meow-panel__title { margin: 0 0 8px; font-size: 28px; line-height: 1.2; text-align: left; }
+.meow-panel__title a { color: #a30045; }
+.meow-panel__lead { margin: 0 0 16px; font-size: 15px; line-height: 1.55; }
+.meow-panel__latest { padding: 16px 0; border-top: 1px solid #ddd3cc; border-bottom: 1px solid #ddd3cc; }
+.meow-panel__ed { margin: 0 0 6px; font-weight: 500; }
+.meow-panel__quote { margin: 0 0 10px; color: #a30045; font: 700 17px/1.45 var(--font-head); }
+.meow-panel__read, .meow-panel__all { color: #a30045; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.meow-panel__all { display: inline-block; margin-top: 14px; }
+@media (max-width: 992px) { .blog-split { grid-template-columns: 1fr; } .meow-panel { position: static; max-width: 560px; } }
+@media (max-width: 600px) { .blog-split .bgrid { grid-template-columns: 1fr; } }
+/* the Cat's Meow page */
+.meow-intro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px; align-items: center; margin: 24px 0 48px; }
+.meow-intro__img .photo { width: 100%; height: auto; }
+.meow-intro h2 { margin: 0 0 12px; text-align: left; }
+.meow-intro p { margin: 0; font-size: 17px; line-height: 1.65; }
+.meow-eds__h { margin: 0 0 20px; text-align: left; }
+.meow-eds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.meow-ed { position: relative; display: flex; flex-direction: column; padding: 24px 26px; background: #f2eeeb; border-top: 4px solid #a30045; }
+.meow-ed:has(:focus-visible) { outline: 3px solid #a30045; outline-offset: 3px; }
+.meow-ed__date { margin: 0 0 6px; color: #6b6b6b; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.meow-ed__title { margin: 0 0 10px; font-size: 24px; }
+.meow-ed__quote { margin: 0 0 16px; color: #a30045; font: 700 18px/1.45 var(--font-head); }
+@media (max-width: 768px) { .meow-intro, .meow-eds { grid-template-columns: 1fr; gap: 24px; } }
+
+/* call, fifth pass: four on each side of the logo, the menu at its usual size and spacing; the two buttons at the far right */
+.v2-call .site-header__col--logo { gap: 0; }
+.v2-call .site-header__col--left { display: flex; justify-content: flex-end; }
+.v2-call .site-header__col--right { display: flex; align-items: center; }
+.site-header__reach-group { display: flex; gap: 12px; margin-left: auto; }
+@media (min-width: 769px) and (max-width: 1279px) { .v2-call .site-header__col--right { display: flex; } .v2-call .site-header__col--right .site-nav { display: none; } .v2-call .site-header__reach-group { margin-right: 64px; } }
+@media (min-width: 769px) { .site-header__reach { min-width: 0; } }
+@media (max-width: 768px) { .site-header__reach-group { display: contents; } }
+/* the two header buttons end on the content edge (the 1100px column); --sbw is the scrollbar width, set in v2.js */
+@media (min-width: 1280px) { .site-header__reach-group { margin-right: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 570px)); } }
+@media (min-width: 1280px) {
+  .v2-call .site-nav--right { margin-left: 0; margin-right: 12px; }
+  .v2-call .site-nav--right .menu { display: flex; flex-wrap: nowrap; white-space: nowrap; }
+  .site-header__reach-group { gap: 10px; }
+  .site-header__reach { padding-left: 14px; padding-right: 14px; }
+}
+@media (min-width: 1280px) {
+  .v2-call .site-nav--right { margin-right: 6px; }
+  .v2-call .site-nav--right .menu__item > a { padding-left: 12px; }
+}
+/* tablets (769-1279): logo in the centre, the two buttons on the right, clear of the menu button */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .v2-call .site-header__col--logo { width: auto; flex: 0 0 auto; }
+  .v2-call .site-header__col--left, .v2-call .site-header__col--right { display: flex; flex: 1 1 0; width: auto; min-width: 0; }
+  .v2-call .site-header__col--left .site-nav, .v2-call .site-header__col--right .site-nav { display: none; }
+  .v2-call .site-header__reach-group { margin-left: auto; margin-right: 64px; }
+}
+/* top bar, more air: menu one step smaller with wider spacing between items */
+@media (min-width: 1280px) {
+  .v2-call .menu__item > a, .v2-call .site-nav--right .menu__item > a { padding-left: 15px; padding-right: 15px; font-size: 15px; }
+  .v2-call .menu__item--parent > a, .v2-call .site-nav--right .menu__item--parent > a { padding-right: 31px; }
+  .v2-call .menu__item--parent > a::after { top: 15px; }
+  .site-header__reach-group { gap: 12px; }
+}
+@media (min-width: 1280px) {
+  .site-header__reach { padding: 8px 13px; font-size: 13px; letter-spacing: .01em; }
+  .site-header__reach-group { gap: 10px; }
+  .v2-call .site-nav--right { margin-right: 0; }
+}
+/* ==========================================================================
+   below 1280px: "Contact us" left of the logo, "Schedule a visit" right of it, equal widths so the logo stays centred
+   ========================================================================== */
+@media (max-width: 1279px) {
+  .v2-call .site-header__row { justify-content: center; align-items: center; }
+  .v2-call .site-header__col--left { display: none; }
+  .v2-call .site-header__col--right, .v2-call .site-header__reach-group { display: contents; }
+  .v2-call .site-header__col--right .site-nav { display: none; }
+  .v2-call .site-header__col--logo { order: 2; flex: 0 0 auto; width: auto; }
+  .v2-call .site-header__reach--contact { order: 1; }
+  .v2-call .site-header__reach--visit { order: 3; }
+  .v2-call .site-header__reach { display: flex; align-items: center; justify-content: center; margin: 0; }
+}
+@media (min-width: 769px) and (max-width: 1279px) {
+  .v2-call .site-header__row { gap: 32px; }
+  .v2-call .site-header__reach { width: 160px; }
+}
+@media (max-width: 768px) {
+  .v2-bar .site-header { position: fixed; transition: background-color .15s ease-out; }
+  .v2-bar .site-header::before { display: none; }
+  .v2-bar .site-header.v2-solid { background: #a30045; }
+  .v2-bar .site-header__row { gap: 10px; padding: 8px 50px; }
+  .v2-bar .site-header__reach { position: static; left: auto; top: auto; flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; padding: 6px 6px; font-size: 13px; line-height: 16px; white-space: normal; }
+  .v2-bar .site-header__logo { width: 84px; margin: 0; transition: width .15s ease-out; }
+  .v2-bar .site-header__logo img { width: 100%; height: auto; }
+  .v2-bar .site-header.v2-solid .site-header__logo { width: 48px; }
+  .v2-bar .site-header.v2-solid .site-header__row { padding-top: 4px; padding-bottom: 4px; }
+  .v2-bar .nav-toggle { width: 46px; padding: 16px 12px; }
+}
+@media (max-width: 768px) {
+  .v2-bar .site-header__row { gap: 8px; padding-left: 46px; padding-right: 46px; }
+  .v2-bar .site-header__reach { min-height: 40px; padding: 6px 4px; font-size: 12px; white-space: nowrap; }
+  .v2-bar .site-header__logo { width: 72px; }
+  .v2-bar .site-header.v2-solid .site-header__logo { width: 54px; }
+}
+@media (min-width: 431px) and (max-width: 768px) { .v2-bar .site-header__reach { font-size: 14px; } .v2-bar .site-header__logo { width: 84px; } }
+
+@media (max-width: 374px) { .v2-bar .site-header__logo { width: 60px; } .v2-bar .site-header__reach { font-size: 11.5px; } }
+/* desktop, balanced: three words each side of the logo, "Contact us" at the far left and "Schedule a visit" at the far right, same width */
+@media (min-width: 1280px) {
+  .v2-call .site-header__col--right { justify-content: flex-start; }
+  .site-header__reach-group { margin: 0; }
+  .v2-call .site-header__reach { position: absolute; top: 50%; transform: translateY(-50%); width: 150px; padding: 8px 10px; font-size: 14px; text-align: center; }
+  .v2-call .site-header__reach--contact { left: max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 650px)); }
+  .v2-call .site-header__reach--visit { right: max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 650px)); }
+  .v2-call .site-nav--right { margin-left: 8px; }
+}
+/* each set of three words spreads evenly across the space between its button and the logo */
+@media (min-width: 1280px) {
+  .v2-call .site-header__col--left { padding-left: calc(max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 650px)) - 20px + 150px + 12px); }
+  .v2-call .site-header__col--right { padding-right: calc(max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 650px)) - 20px + 150px + 12px); }
+  .v2-call .site-header__col--left .site-nav, .v2-call .site-header__col--right .site-nav { flex: 1 1 auto; margin-left: 0; margin-right: 0; }
+  .v2-call .site-nav .menu { display: flex; justify-content: space-evenly; white-space: nowrap; }
+}
+/* desktop, buttons in the middle: [Contact us] logo [Schedule a visit] in the centre, three words each side spread to the edges */
+@media (min-width: 1280px) {
+  .v2-call .site-header__reach { width: 140px; }
+  .v2-call .site-header__reach--contact { left: auto; right: calc(50% + 93px); }
+  .v2-call .site-header__reach--visit { right: auto; left: calc(50% + 93px); }
+  .v2-call .site-header__col--left { padding-left: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 570px)); padding-right: 186px; }
+  .v2-call .site-header__col--right { padding-right: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 570px)); padding-left: 186px; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .v2-call .site-header__col--left { padding-left: 0; } .v2-call .site-header__col--right { padding-right: 0; }
+  .v2-call .menu__item > a, .v2-call .site-nav--right .menu__item > a { padding-left: 10px; padding-right: 10px; }
+  .v2-call .menu__item--parent > a, .v2-call .site-nav--right .menu__item--parent > a { padding-right: 26px; }
+}
+@media (min-width: 1280px) {
+  .v2-call .site-header__col--left { padding-left: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 741px)); }
+  .v2-call .site-header__col--right { padding-right: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 741px)); }
+}
+/* ==========================================================================
+   desktop, final layout: the menu row as the original site had it (three words each side, hugging the logo),
+   and a slim strip above it with "Contact us" and "Schedule a visit" at the top right, on the content edge
+   ========================================================================== */
+@media (min-width: 1280px) {
+  .v2-call .site-header { padding-top: 46px; }
+  .v2-call .site-header.is-shrunk { padding-top: 42px; }
+  .v2-call .site-header::after { content: ""; position: absolute; left: 0; right: 0; top: 45px; height: 1px; background: rgba(255,255,255,.22); }
+  .v2-call .site-header__col--left, .v2-call .site-header__col--right { padding-left: 0; padding-right: 0; }
+  .v2-call .site-header__col--left { justify-content: flex-end; }
+  .v2-call .site-header__col--right { justify-content: flex-start; }
+  .v2-call .site-header__col--left .site-nav, .v2-call .site-header__col--right .site-nav { flex: 0 1 auto; margin: 20px 8px; }
+  .v2-call .site-nav .menu { display: block; }
+  .v2-call .menu__item > a, .v2-call .site-nav--right .menu__item > a { padding-left: 14px; padding-right: 14px; font-size: 16px; }
+  .v2-call .menu__item--parent > a, .v2-call .site-nav--right .menu__item--parent > a { padding-right: 28px; }
+  .v2-call .menu__item--parent > a::after { top: 16px; }
+  .v2-call .site-header__reach { top: 8px; transform: none; width: auto; min-width: 0; padding: 6px 16px; font-size: 13px; line-height: 16px; }
+  .v2-call .site-header__reach--visit { left: auto; right: max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 550px)); }
+  .v2-call .site-header__reach--contact { left: auto; right: calc(max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 550px)) + 140px); }
+  .v2-call .site-header.is-shrunk .site-header__reach { top: 6px; }
+}
+@media (min-width: 1280px) {
+  .v2-call .site-header__reach--contact { right: calc(max(20px, calc((100vw - var(--sbw, 0px)) / 2 - 550px)) + 149px); }
+  .v2-call .page-hero__box, .v2-call .home-hero__box { margin-top: 246px; } /* the strip adds 46px to the header */
+}
+
+/* ==========================================================================
+   desktop, balanced four and four: Home, Living Options, Life at UVRC, About | logo | Resources, Careers, Contact us, Schedule a visit.
+   Each side runs from the logo to the content edge and spaces its four items evenly, so both halves weigh the same.
+   ========================================================================== */
+@media (min-width: 1280px) {
+  .v2-call .site-header, .v2-call .site-header.is-shrunk { padding-top: 0; }
+  .v2-call .site-header::after { display: none; }
+  .v2-call .page-hero__box, .v2-call .home-hero__box { margin-top: 200px; }
+  .v2-call .site-header__col--left, .v2-call .site-header__col--right { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .v2-call .site-header__col--left { padding-left: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 570px)); padding-right: 18px; }
+  .v2-call .site-header__col--right { padding-right: max(0px, calc((100vw - var(--sbw, 0px)) / 2 - 570px)); padding-left: 18px; }
+  .v2-call .site-header__col--left .site-nav, .v2-call .site-header__col--right .site-nav, .v2-call .site-nav .menu, .v2-call .site-header__reach-group { display: contents; }
+  .v2-call .menu__item > a, .v2-call .site-nav--right .menu__item > a { padding-left: 4px; padding-right: 4px; font-size: 15px; }
+  .v2-call .menu__item--parent > a, .v2-call .site-nav--right .menu__item--parent > a { padding-right: 22px; }
+  .v2-call .menu__item--parent > a::after { right: 4px; top: 15px; }
+  .v2-call .site-header__reach { position: static; transform: none; width: auto; min-width: 0; padding: 8px 14px; font-size: 13px; line-height: 16px; }
+}
+
+/* ---- 2026-12-17 layout fixes ---- */
+.meow-intro { padding-left: 20px; padding-right: 20px; } /* Miss Kitty ran to the screen edge on phones and past the content on desktop */
+.crumbs-band .crumbs { max-width: 1100px; margin-left: auto; margin-right: auto; } /* breadcrumbs start where the page content starts */
+.wwa-mission h2 { font-size: 40px; }
+@media (max-width: 768px) { .wwa-mission h2 { font-size: 32px; } }
+.page-privacy-policy .infobox__text h2 { margin: 32px 0 10px; color: #a30045; font: 700 26px/1.3 var(--font-head); }

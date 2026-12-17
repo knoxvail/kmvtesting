@@ -1,0 +1,100 @@
+/* UV Okies (/uv-okies/)
+   The live page is one Beaver Builder HTML module (fl-node-hfc6njqoy9ed) holding a self-contained block (.uvk-site).
+   Section 2 below is that block's own <style>, copied verbatim. Section 1 is the live row around it and the theme
+   rules the block inherits on live. Fonts: as in Knox's handoff file (uv-okies-for-wordpress.html), Hanken Grotesk,
+   Lilita One and Pacifico all load from Google Fonts. (Live loads only Hanken Grotesk, so its wordmark and script
+   lines fall back to the browser's default fonts.) Hero photos are the handoff's own five. */
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&family=Lilita+One&family=Pacifico&display=swap");
+
+/* ---------- 1. live row + inherited theme rules ---------- */
+/* fixed-width row, 20px padding, top padding removed by the page's own row CSS; module margin 0 */
+.okies-row { padding-top: 0; }
+/* theme (bb-theme skin) button rule that the block's buttons pick up on live; their inline styles override the rest */
+.uvk-site button { font-size: 16px; line-height: 1.2; padding: 6px 12px; font-weight: 400; text-shadow: none; border-radius: 4px; }
+/* hero photo placeholders: label sits bottom-left so the POW sticker and the header do not cover it */
+.uvk-site .uvk-ph .ph__label { top: auto; bottom: 8px; }
+@media (max-width: 600px) { .uvk-site .uvk-ph .ph__label { bottom: 160px; } } /* clear of the phone arrows, credit and scroll cue */
+
+/* ---------- 2. the block's own <style> (verbatim from live) ---------- */
+/* Remove theme spacing above the UV Okies page (only on pages that contain it) */
+
+body:has(.uvk-site) .entry-header,
+body:has(.uvk-site) .page-header,
+body:has(.uvk-site) .entry-title,
+body:has(.uvk-site) h1.page-title { display:none !important; }
+
+body:has(.uvk-site) #content,
+body:has(.uvk-site) .site-content,
+body:has(.uvk-site) .site-main,
+body:has(.uvk-site) main,
+body:has(.uvk-site) article,
+body:has(.uvk-site) .entry-content,
+body:has(.uvk-site) .content-area,
+body:has(.uvk-site) .container,
+body:has(.uvk-site) .ast-container,
+body:has(.uvk-site) .wp-site-blocks { padding-top:0 !important; margin-top:0 !important; }
+
+/* Stray empty paragraphs/line breaks WordPress adds around the HTML block */
+body:has(.uvk-site) .entry-content > p:empty,
+body:has(.uvk-site) .entry-content > br { display:none !important; }
+
+.uvk-site { margin-top:0 !important; }
+  /* Everything is scoped under .uvk-site so it can't touch the rest of the
+     WordPress theme, and the theme can't restyle it. The 100vw breakout lets
+     the hero go edge-to-edge even inside a boxed theme container. */
+  .uvk-site{
+    position:relative; width:100vw; max-width:100vw;
+    margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+    overflow-x:hidden;
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    color:#2a1710; text-align:left;
+  }
+  .uvk-site *{box-sizing:border-box;}
+  .uvk-site h1,.uvk-site h2,.uvk-site p,.uvk-site blockquote{margin:0;}
+  .uvk-site img{display:block;}
+  .uvk-site a{text-decoration:none;}
+
+  .uvk-track{will-change:transform;}
+
+  /* hover / focus polish */
+  .uvk-arrow{transition:background .18s ease, transform .18s ease;}
+  .uvk-arrow:hover{background:#ffd84d !important;}
+  .uvk-pow{transition:transform .18s ease, filter .18s ease;}
+  .uvk-pow:hover{transform:rotate(-5deg) scale(1.06) !important;
+    filter:drop-shadow(5px 7px 0 rgba(42,23,16,.45)) !important;}
+  .uvk-pow:active{transform:rotate(-8deg) scale(.98) !important;}
+  .uvk-pow:focus-visible{outline:3px solid #f6ecd8; outline-offset:5px;}
+  .uvk-cta{transition:transform .18s ease, box-shadow .18s ease;}
+  .uvk-cta:hover{transform:translate(-2px,-2px); box-shadow:8px 9px 0 #2a1710 !important;}
+
+  /* mobile: drop the carousel arrows below the wordmark, lift the credit,
+     shrink the POW so nothing overlaps on a phone */
+  @media (max-width:600px){
+    .uvk-arrow{top:auto !important; bottom:74px !important; transform:none !important;
+      width:44px !important; height:44px !important; z-index:6 !important;}
+    .uvk-credit{bottom:120px !important;}
+  }
+  @media (max-width:420px){
+    .uvk-credit{font-size:9.5px !important; letter-spacing:.8px !important; gap:5px !important;}
+    .uvk-credit svg{height:12px !important;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .uvk-track{transition:none !important;}
+    .uvk-arrow,.uvk-pow,.uvk-cta{transition:none !important;}
+  }
+
+/* ---------- 3. header (Knox, 2026-12-10) ----------
+   The hero carries its own big wordmark, so the site header starts as the compact crimson bar instead of
+   sitting see-through on top of it. The hero fills the rest of the first screen, and the press section
+   stops below the bar when the POW sticker scrolls to it. */
+.header-solid .uvk-site > section:first-of-type { height: calc(100vh - 130px) !important; height: calc(100svh - 130px) !important; }
+@media (min-width: 993px) { .header-solid #uvk-news { scroll-margin-top: 130px; } }
+/* tablets: the photo credit ran into "Hear our story" between 601 and ~1030px wide; lift it above the dots
+   (the block already does the same on phones) */
+@media (min-width:601px) and (max-width:1040px){ .uvk-credit{bottom:84px !important;} }
+
+/* 2026-12-17: give the story card its top padding back (the reset above is for WordPress wrappers only) */
+body:has(.uvk-site) .uvk-site article { padding-top: clamp(24px, 4vw, 46px) !important; }
+/* phones and tablets: the header covers the top of the photo, so the burst starts below it and is a little smaller */
+@media (max-width: 992px) { .uvk-pow { top: 100px !important; } }
+@media (max-width: 600px) { .uvk-pow { width: 112px !important; } }

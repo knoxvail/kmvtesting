@@ -1,0 +1,14 @@
+/* Services & Amenities page */
+/* live UABB info-box copy: p gets 10px padding below plus the 16px Bootstrap margin (last one 0); lists keep the 16px margin */
+.page-services-amenities .infobox__text p { margin: 0 0 16px; padding-bottom: 10px; }
+.page-services-amenities .infobox__text p:last-of-type { margin-bottom: 0; }
+.page-services-amenities .infobox__text ul { margin: 0 0 16px; }
+
+.sa-icons, .sa-icons h3, .sa-icons .infobox__text { color: #fff; }
+.sa-icon { display: flex; justify-content: center; width: 60px; height: 60px; margin: 5px auto 25px; color: #fff; } /* FA 4.7 glyphs at 60px, as the live font renders them */
+.sa-icon svg { display: block; flex: none; height: 60px; }
+.sa-icons .infobox > h3 { margin: 0 0 10px; }
+
+@media (max-width: 768px) {
+  .page-services-amenities .crumbs-band { padding-bottom: 0; }
+}

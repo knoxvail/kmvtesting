@@ -1,0 +1,245 @@
+/* Improved home page. The live home page's own look, kept uniform:
+     one heading size (the site's 30px h2), one heading style, no divider rules under headings,
+     one section padding, two button styles (solid for "Schedule a visit", outline for the rest).
+   Layout vocabulary comes from home.css and site.css (hero, cream band, crimson tiles, split photo/text rows). */
+
+html:has(.home-new) { scroll-behavior: smooth; }
+.home-new [id] { scroll-margin-top: 140px; } /* clears the docked header */
+.home-new h1, .home-new h2, .home-new h3 { font-variant-numeric: lining-nums; text-wrap: balance; }
+.home-new h2 { font-size: 30px; }
+
+.hn-pad { padding-top: 40px; padding-bottom: 40px; }
+.hn-center { text-align: center; }
+.hn-narrow { width: calc(100% - 40px); max-width: 720px; margin-left: auto; margin-right: auto; }
+.home-new .split__photo { min-height: 460px; }
+
+.home-new .btn--solid { padding: 12px 24px; text-transform: none; } /* every button on the page reads in sentence case */
+.hn-btn-solid { color: #fff; background: var(--crimson); border-color: var(--crimson); }
+.hn-btn-solid:hover { color: var(--crimson); background: #fff; border-color: #fff; text-decoration: none; }
+
+/* ---------- hero ---------- */
+.hn-hero .home-hero__box { max-width: 820px; margin-left: auto; margin-right: auto; margin-bottom: 60px; }
+/* the headline leads: larger and set tight; the community name above it steps back */
+.hn-hero .home-hero__box h5 { margin-bottom: 14px; font-size: 20px; font-weight: 500; letter-spacing: .01em; opacity: .92; }
+.hn-hero .home-hero__box h1 { margin-bottom: 22px; font-size: 60px; line-height: 1.12; }
+.hn-line { display: block; }
+.hn-hero__lead { margin: 0 0 34px; color: #fff; font-size: 18px; }
+.hn-hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.hn-hero__cta .btn { min-width: 190px; }
+.hn-hero__cta .btn:hover { text-decoration: none; }
+.hn-hero__call { margin: 20px 0 0; }
+.hn-hero__call a { color: #fff; }
+
+/* ---------- health center ---------- */
+.hn-source { font-size: 14px; }
+
+/* ---------- staff ---------- */
+.hn-person .photo { width: 100%; max-width: 320px; margin: 0 auto 14px; aspect-ratio: 4 / 5 !important; object-fit: cover; object-position: center top; }
+.hn-person h3 { margin: 0; font-size: 24px; }
+.hn-person__role { margin: 0 0 8px; color: var(--crimson); }
+.hn-person p:last-child { max-width: 300px; margin: 0 auto; }
+
+.hn-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- reviews ---------- */
+.hn-carousel { max-width: 720px; margin-left: auto; margin-right: auto; }
+.hn-slide { margin: 0; }
+.hn-slide p { margin: 0 0 6px; font: 700 24px/1.4 var(--font-head); color: #6b6b6b; }
+.hn-slide footer { color: #6b6b6b; font-size: 14px; }
+.hn-carousel__dots { margin-top: 6px; }
+.hn-carousel__dots button { width: 44px; height: 44px; padding: 17px; border: 0; background: none; cursor: pointer; }
+.hn-carousel__dots button::before { content: ""; display: block; width: 10px; height: 10px; border-radius: 5px; background: #bbb; }
+.hn-carousel__dots button[aria-current="true"]::before { background: #666; }
+
+/* ---------- cost and care ---------- */
+.hn-rates { margin-top: 0; margin-bottom: 24px; text-align: left; }
+.hn-rates > div { display: flex; justify-content: space-between; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid rgba(51,51,51,.16); }
+.hn-rates > div:first-child { border-top: 1px solid rgba(51,51,51,.16); }
+.hn-rates dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.hn-more { margin-bottom: 0; }
+
+/* ---------- visit form ---------- */
+.hn-visit { background-position: center center; }
+.hn-visit h2 { color: #fff; }
+.hn-visit .photo { width: 120px; margin: 0 auto 6px; aspect-ratio: 1 !important; object-fit: cover; object-position: center top; }
+.hn-visit .photo .ph__label { font-size: 10px; overflow-wrap: anywhere; }
+.hn-form__who { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0 0 18px; padding: 0; border: 0; color: #fff; }
+.hn-form__who legend { margin: 0; padding: 0; font-weight: 500; line-height: 20px; }
+.hn-form__who label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.hn-form__who input { width: 20px; height: 20px; margin: 0; accent-color: #a30045; }
+.hn-form__day input { max-width: 260px; }
+.hn-form .lead-form__grid { column-gap: 16px; }
+.hn-form .lead-form__grid > .lead-form__field input { width: 100%; } /* both columns the same width */
+.hn-form input[type="submit"] { min-height: 44px; font-weight: 400; border-radius: 0; }
+
+/* ---------- once the hero has gone ----------
+   Desktop: the site header itself turns into the compact crimson bar on the first scroll (site.js).
+   Tablet and phone: the two actions sit in a bar at the bottom once the hero has gone. */
+@media (min-width: 993px) {
+  .hn-bar { display: none; }
+}
+.hn-bar { position: fixed; left: 0; bottom: 0; z-index: 110; width: 100%; background: #a30045; visibility: hidden; transform: translateY(100%); transition: transform .2s ease-out, visibility 0s linear .2s; }
+.hn-bar.is-on { visibility: visible; transform: none; transition: transform .2s ease-out; }
+.hn-bar__in { display: flex; gap: 8px; max-width: 760px; margin: 0 auto; padding: 8px; }
+.hn-bar .btn { flex: 1 1 0; min-height: 44px; padding: 12px 6px; }
+.hn-bar__ghost { color: #fff; border-color: #fff; }
+.hn-bar__ghost:hover { color: #a30045; background: #fff; text-decoration: none; }
+.hn-bar__solid { color: #a30045; background: #fff; border-color: #fff; }
+.hn-bar__solid:hover { color: #fff; background: transparent; text-decoration: none; }
+
+/* ---------- Life at University Village ----------
+   Plain photos on the crimson band. Hover or focus: the photo fogs over (blur + a cream veil) and a short
+   description shows through it; click to open. Fades only, .3s. */
+.hn-life h2, .hn-life__head p { color: #fff; }
+.hn-life__head { max-width: 640px; margin: 0 auto 32px; text-align: center; }
+.hn-life__head h2 { margin-top: 0; }
+.hn-life__head p { margin: 0; font-size: 18px; }
+.hn-wins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.hn-win { position: relative; display: flex; flex-direction: column; }
+.hn-win__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ph); }
+.hn-win__pane { position: absolute; inset: 0; background-color: var(--ph); background-size: cover; background-position: center; transition: filter .3s ease-out, transform .3s ease-out; }
+.hn-win__peek { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 28px; color: #2a2a2a; background: rgba(242,238,235,.72); opacity: 0; transition: opacity .3s ease-out; }
+.hn-win__peek p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; }
+.hn-win__peek .hn-win__quote { color: #a30045; font: 700 20px/1.45 var(--font-head); }
+.hn-win__more { color: #a30045; font-size: 15px; text-decoration: underline; }
+.hn-win:hover .hn-win__pane, .hn-win:focus-within .hn-win__pane { filter: blur(6px); transform: scale(1.06); } /* scale hides the blurred edge */
+.hn-win:hover .hn-win__peek, .hn-win:focus-within .hn-win__peek { opacity: 1; }
+.hn-win__title { margin: 14px 0 0; color: #fff; font-size: 24px; line-height: 1.3; text-align: center; }
+.hn-win__link { color: #fff; }
+.hn-win__link:hover, .hn-win__link:focus { color: #fff; text-decoration: none; } /* the site's link hover colour is crimson, which vanishes on this band */
+.hn-win__link::after { content: ""; position: absolute; inset: 0; z-index: 2; } /* the whole window is the link */
+.hn-win:has(:focus-visible) .hn-win__frame { outline: 3px solid #fff; outline-offset: 4px; } /* keyboard users see where they are */
+.hn-win__link:focus-visible { outline: none; }
+/* the New York Times button sits on the Okies window, above the window's own link */
+.hn-nyt { position: absolute; top: 14px; left: 14px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 10px 14px; background: #fff; border: 1px solid #2a2a2a; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+.hn-nyt__as { color: #2a2a2a; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; }
+.hn-nyt img { display: block; width: 170px; height: auto; }
+.hn-nyt:hover { background: #f2eeeb; text-decoration: none; }
+.hn-nyt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hn-life__all { margin: 36px 0 0; }
+.hn-life__btn { color: #fff; border: 1px solid #fff; padding: 12px 24px; text-transform: none; }
+.hn-life__btn:hover { color: #a30045; background: #fff; text-decoration: none; }
+/* touch screens have no hover: the window stays open and the peek sits under the photo */
+@media (hover: none) {
+  .hn-win__title { order: -1; margin: 0 0 12px; }
+  .hn-win__frame { aspect-ratio: auto; overflow: visible; background: none; }
+  .hn-win__pane { position: relative; inset: auto; aspect-ratio: 4 / 3; }
+  .hn-win__peek { position: static; opacity: 1; padding: 20px; background: #f2eeeb; }
+  .hn-win:hover .hn-win__pane, .hn-win:focus-within .hn-win__pane { filter: none; transform: none; }
+  .hn-nyt { top: 58px; left: 14px; } /* below the title, which sits above the photo here */
+}
+@media (max-width: 992px) {
+  .hn-wins { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; gap: 40px; }
+}
+@media (max-width: 768px) {
+  .hn-life .wrap { padding-left: 20px; padding-right: 20px; } /* phones: same side margin as the rest of the page */
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-win__peek, .hn-win__pane { transition: none; }
+}
+
+@media (max-width: 992px) {
+  .home-new [id] { scroll-margin-top: 16px; }
+  .home-new .site-footer { padding-bottom: 60px; } /* room for the bottom bar */
+  .home-new .to-top { bottom: 75px; }
+  .home-new h2 { font-size: 26px; }
+  .hn-hero .home-hero__box h1 { font-size: 50px; }
+  .hn-hero__call, .hn-person p, .hn-rates, .hn-more, .hn-form__who { font-size: 16px; }
+}
+@media (max-width: 768px) {
+  .home-new .split__photo { min-height: 260px; }
+  .hn-pad { padding-top: 24px; padding-bottom: 24px; }
+  .hn-hero .home-hero__box { margin-bottom: 40px; }
+  .hn-hero .home-hero__box h5 { font-size: 18px; }
+  .hn-hero .home-hero__box h1 { font-size: 40px; }
+  .hn-hero__lead { padding: 0 20px; font-size: 16px; }
+  .hn-hero__cta { flex-direction: column; align-items: center; }
+  .hn-hero__cta .btn { width: 260px; }
+  .hn-person .photo { max-width: 240px; }
+  .hn-form__who { flex-direction: column; }
+  .hn-form__day input { max-width: none; }
+  .hn-form .lead-form__actions input { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.home-new) { scroll-behavior: auto; }
+  .hn-bar, .hn-bar.is-on { transition: none; }
+}
+
+/* life tiles, feature layout: the Okies tall on the left, the two wide tiles stacked on the right */
+.hn-wins--feature { grid-template-columns: 5fr 6fr; grid-template-rows: auto auto; column-gap: 40px; row-gap: 32px; }
+.hn-wins--feature .hn-win--tall { grid-row: 1 / span 2; }
+.hn-wins--feature .hn-win--tall .hn-win__frame { flex: 1 1 auto; aspect-ratio: auto; min-height: 460px; }
+.hn-wins--feature .hn-win--wide .hn-win__frame { aspect-ratio: 2.1 / 1; }
+.hn-wins--feature .hn-win--wide .hn-win__title { text-align: left; }
+.hn-wins--feature .hn-win--tall .hn-win__title { text-align: left; }
+.hn-win__desc { margin: 8px 0 0; color: #fff; font-size: 16px; line-height: 1.6; }
+@media (hover: none) {
+  .hn-wins--feature .hn-win--tall .hn-win__frame { min-height: 0; }
+  .hn-wins--feature .hn-win--wide .hn-win__frame { aspect-ratio: auto; }
+  .hn-wins--feature .hn-win--wide .hn-win__pane { aspect-ratio: 2.1 / 1; }
+}
+@media (max-width: 992px) {
+  .hn-wins--feature { grid-template-columns: 1fr; max-width: 560px; }
+  .hn-wins--feature .hn-win--tall { grid-row: auto; }
+  .hn-wins--feature .hn-win--tall .hn-win__frame { min-height: 0; aspect-ratio: 4 / 5; }
+}
+@media (hover: none) { .hn-win--tall .hn-win__peek p { display: none; } } /* the description under the title already says it */
+/* Life at University Village: the tall Okies on the left and the two landscape tiles stacked on the right, down to 560px wide */
+@media (min-width: 560px) and (max-width: 992px) {
+  .hn-wins--feature { grid-template-columns: 5fr 6fr; grid-template-rows: auto auto; max-width: none; column-gap: 20px; row-gap: 20px; }
+  .hn-wins--feature .hn-win--tall { grid-row: 1 / span 2; }
+  .hn-wins--feature .hn-win--tall .hn-win__frame { aspect-ratio: auto; flex: 1 1 auto; min-height: 280px; }
+  .hn-wins--feature .hn-win__title { font-size: 19px; }
+  .hn-wins--feature .hn-win__peek { padding: 16px; }
+  .hn-wins--feature .hn-win__peek p { font-size: 15px; }
+  .hn-wins--feature .hn-win__peek .hn-win__quote { font-size: 17px; }
+}
+/* Life at University Village, smaller: the three windows sit in a narrower block */
+@media (min-width: 993px) {
+  .hn-wins--feature { max-width: 860px; margin: 0 auto; column-gap: 24px; row-gap: 20px; }
+  .hn-wins--feature .hn-win--tall .hn-win__frame { min-height: 0; }
+  .hn-wins--feature .hn-win__title { margin-top: 10px; font-size: 20px; }
+  .hn-wins--feature .hn-win__peek { padding: 20px; }
+  .hn-wins--feature .hn-win__peek p { font-size: 15px; }
+  .hn-wins--feature .hn-win__peek .hn-win__quote { font-size: 18px; }
+}
+@media (min-width: 993px) { .hn-wins--feature { width: 100%; } }
+/* New York Times badge: on hover or focus it lifts off the photo like a clipping and opens "Read the story" */
+.hn-nyt { transform-origin: 0 0; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s cubic-bezier(.2,.8,.2,1), background-color .2s; }
+.hn-nyt__read { display: flex; align-items: center; gap: 8px; max-height: 0; overflow: hidden; color: #a30045; font-size: 13px; line-height: 1; opacity: 0; transition: max-height .25s ease-out, opacity .2s ease-out, margin .25s ease-out; }
+.hn-nyt__read svg { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.hn-nyt:hover, .hn-nyt:focus-visible { background: #fff; transform: translate(-3px, -3px) rotate(-1.5deg); box-shadow: 7px 7px 0 rgba(0,0,0,.3); }
+.hn-nyt:hover .hn-nyt__read, .hn-nyt:focus-visible .hn-nyt__read { max-height: 20px; margin-top: 6px; opacity: 1; }
+.hn-nyt:hover .hn-nyt__read svg, .hn-nyt:focus-visible .hn-nyt__read svg { transform: translateX(4px); }
+.hn-nyt:active { transform: translate(0, 0) rotate(-1.5deg); box-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+@media (hover: none) { .hn-nyt__read { max-height: 20px; margin-top: 6px; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hn-nyt, .hn-nyt__read, .hn-nyt__read svg { transition: none; } .hn-nyt:hover, .hn-nyt:focus-visible { transform: none; } }
+/* while the pointer is on the badge, the Okies window stays closed so the badge has the stage */
+@media (hover: hover) {
+  .hn-win:has(.hn-nyt:hover) .hn-win__peek { opacity: 0; }
+  .hn-win:has(.hn-nyt:hover) .hn-win__pane { filter: none; transform: none; }
+}
+/* UV Okies photo (arm and remote raised, 2026-12-17): the Times badge moves to the bottom corner so it does not cover her hand */
+@media (hover: hover) { .hn-win--tall .hn-nyt { top: auto; bottom: 52px; transform-origin: 0 100%; } } /* 14px above the photo edge; the title sits under the photo */
+
+/* real reviews (2026-12-17): every slide shares one space, so the page does not jump when you change review */
+.hn-carousel { display: grid; }
+.hn-slide { grid-area: 1 / 1; align-self: center; }
+.hn-slide[hidden] { display: block; visibility: hidden; }
+.hn-slide p { color: #a30045; font-size: 22px; line-height: 1.45; margin-bottom: 12px; }
+.hn-slide footer { color: #333; font-size: 16px; }
+.hn-carousel__dots { grid-row: 2; }
+.hn-carousel__dots button[aria-current="true"]::before { background: #a30045; }
+@media (max-width: 600px) { .hn-slide { padding: 0 14px; } .hn-slide p { font-size: 20px; } }
+
+/* touch screens (2026-12-17): the NYT badge sits under the Okies photo instead of on her raised hand,
+   and the photo fills the tile so no empty block is left under it */
+@media (hover: none) {
+  .hn-win--tall .hn-win__peek { display: none; } /* the title above already links to the team */
+  .hn-win--tall .hn-nyt { position: static; align-self: flex-start; margin-top: 12px; transform: none; box-shadow: none; }
+  .hn-wins--feature .hn-win--tall .hn-win__frame { aspect-ratio: auto; display: flex; flex-direction: column; }
+  .hn-wins--feature .hn-win--tall .hn-win__pane { flex: 1 1 auto; }
+}
+/* living options tiles: one line where it fits, every box the same height */
+.home-tiles .btn--tile { display: flex; align-items: center; justify-content: center; min-height: 86px; }
+.home-tiles .btn--tile span { line-height: 1.2; }

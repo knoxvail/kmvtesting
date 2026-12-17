@@ -1,0 +1,9 @@
+/* Skilled Nursing & Rehab page */
+.sn-hero { background-position: 0 40%; }
+@media (max-width: 1200px) { .sn-hero { background-position: 0 0; } }
+.sn-box ul { margin-bottom: 16px; }   /* live: bootstrap ul margin-bottom 1rem */
+.sn-wellness__intro h2, .sn-wellness__intro .infobox__text { color: #fff; }
+
+/* 2026-12-17: the seven dimensions as one checklist in two even columns */
+.sn-list--2col { columns: 2; column-gap: 56px; width: max-content; max-width: 100%; margin: 0 auto; }
+.sn-list--2col .icon-list__item { break-inside: avoid; }

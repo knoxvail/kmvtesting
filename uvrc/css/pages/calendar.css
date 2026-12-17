@@ -1,0 +1,13 @@
+/* Calendar page */
+.cal__download { text-align: center; padding-bottom: 9px; } /* live: the inline-block pp-button leaves this much line box below it */
+.cal__btn { display: inline-flex; align-items: center; padding: 10px; font-size: 16px; color: #fff; background: #a30045; border: 2px solid #a30045; transition: all .5s ease 0s; }
+.cal__btn:hover, .cal__btn:focus { color: #a30045; background: rgba(255,0,0,0); text-decoration: none; }
+.cal__icon { flex: 0 0 16px; width: 16px; height: 16px; margin-left: 10px; }
+.cal__image { text-align: center; }
+.cal__image .photo { display: block; width: 1060px; max-width: 100%; margin: 0 auto; }
+@media (max-width: 1200px) {
+  .page-calendar .crumbs-band { padding-bottom: 0; }
+}
+@media (max-width: 992px) {
+  .cal__download { padding-bottom: 7px; }
+}

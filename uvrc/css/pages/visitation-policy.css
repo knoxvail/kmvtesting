@@ -1,0 +1,2 @@
+/* Visitation Policy: the live footer on this page has no "Schedule a Visit" button (its column is empty) */
+.page-visitation-policy .footer-cta { display: none; }

@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Blog: shared by the blog index, category archives and single posts
+   (Beaver Themer layouts on the live site: photo hero, breadcrumbs, 75/25 columns with a cream sidebar)
+   ========================================================================== */
+
+/* hero: title (+ date on posts) over the photo */
+.blog-hero__date p { margin: 0 0 10px; color: #fff; font-size: 22px; font-weight: 700; text-align: center; }
+
+/* main row: 1100px row with its own 20px padding, no top padding */
+.blog-main { padding: 0; }
+.blog-main__inner { max-width: 1100px; margin: 0 auto; padding: 0 20px 20px; }
+.blog-crumbs { margin: 20px 20px 0; }
+.blog-crumbs span { display: inline-block; }
+.blog-crumbs > span { display: block; }
+.blog-layout { align-items: stretch; }
+
+/* screen-reader-only text (same box as WordPress .screen-reader-text) */
+.blog-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); word-wrap: normal; overflow-wrap: normal; }
+
+/* ---------- sidebar ---------- */
+.blog-side { background-color: var(--cream); }
+.blog-side__head { margin-bottom: 0; }
+.blog-side__head h2 { margin: 0; font-size: 30px; }
+.blog-cats { margin: 10px; }
+.blog-cat { float: left; width: 100%; margin: 0 0 2%; overflow: hidden; }
+.blog-cats::after { content: ""; display: table; clear: both; }
+.blog-cat__link { display: flex; flex-direction: column; background-color: rgba(242, 238, 235, 0); text-decoration: none; }
+.blog-cat__link:hover { text-decoration: none; }
+.blog-cat__content { display: flex; align-items: flex-end; justify-content: flex-start; width: 100%; padding: 11px 10px 10px; transition: all .3s ease-in-out; }
+.blog-cat__content h3 { margin: 0; color: var(--crimson); font-family: var(--font-body); font-size: 17px; font-weight: 400; text-align: center; }
+.blog-archives__title { margin: 0 0 8px; font-size: 30px; }
+.blog-archives select { display: block; width: 160px; height: 45px; padding: 11px 2px; font: 400 16px var(--font-body); color: #000; background: #fff; border: 1px solid #767676; border-radius: 0; }
+.blog-fb { margin-left: 0; margin-right: 0; }
+/* Facebook page plugin look-alike: same box as the live iframe (340 x 802, narrower in the desktop sidebar) */
+.blog-fb__box { max-width: 340px; height: 802px; }
+
+/* ==========================================================================
+   <= 992px: copy keeps 16px (body drops to 14px)
+   ========================================================================== */
+@media (max-width: 992px) {
+  .blog-crumbs, .blog-archives label, .blog-archives { font-size: 16px; }
+}
+
+/* ==========================================================================
+   Phones: row loses side padding, sidebar drops below the content
+   ========================================================================== */
+@media (max-width: 768px) {
+  .blog-main__inner { padding-left: 0; padding-right: 0; }
+  .blog-side__head h2 { text-align: center; }
+}
+
+/* ==========================================================================
+   Blog index + category archives: post cards (live: PowerPack content grid, style 2)
+   ========================================================================== */
+.blog-archive-title { margin-top: 10px; margin-bottom: 0; }
+.blog-archive-title h3 { margin: 0 0 10px; font-size: 24px; }
+/* monthly archives (/blog/2026/01/) are a separate layout on live: default gap above the heading, smaller dates and category links */
+.blog-archive-title--date { margin-top: 20px; }
+
+/* filter buttons (index only) */
+.post-filters { margin: 0 0 30px; padding: 0; list-style: none; text-align: left; }
+.post-filters__item { display: inline-block; margin: 0 10px 5px 0; padding: 8px 10px; color: #fff; background: #a30045; border: 2px solid #a30045; cursor: pointer; outline: 0; transition: all .2s ease-in; }
+.post-filters__item:hover, .post-filters__item.is-active { color: #a30045; background: #fff; border-color: #a30045; }
+.post-filters__item:focus-visible { color: #a30045; background: #fff; outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+.post-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px; }
+.post-grid > * { min-width: 0; } .post-card__excerpt { overflow-wrap: anywhere; } /* long web addresses in an excerpt wrap instead of widening the page on phones */
+.post-card { position: relative; width: 100%; padding: 10px; text-align: left; border: 2px solid #f2eeeb; transition: background-color .3s ease-in-out; }
+.post-card[hidden] { display: none; }
+.post-card:hover { background-color: #f2eeeb; }
+.post-card__link { position: absolute; top: 0; left: 0; z-index: 1; display: block; width: 100%; height: 100%; }
+.post-card__link:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.post-card__body { padding: 10px; }
+.post-card__body::after { content: ""; display: table; clear: both; }
+.post-card__title { margin: 5px 0; font-size: 24px; }
+.post-card__divider { display: inline-block; width: 50px; height: 2px; margin-bottom: 7px; background-color: #ccc; }
+.post-card__meta { position: relative; z-index: 2; padding-bottom: 10px; color: #a30045; font-size: 16px; }
+.post-card__excerpt { margin: 5px 0; font-size: 16px; }
+.post-card__cats { position: relative; z-index: 2; margin-top: 15px; padding-top: 10px; border-top: 1px solid #eee; color: #a30045; font-size: 16px; }
+.post-card__cats a { color: #a30045; transition: color .3s ease-in-out; }
+.post-grid-mod--date .post-card__meta, .post-grid-mod--date .post-card__cats { font-size: 14px; }
+
+/* numbered pages (archives) */
+.post-pager { padding: 15px 0; text-align: center; }
+.post-pager__list { display: inline-block; margin: 0; padding: 0; list-style: none; text-align: center; font-size: 16px; /* keeps the gaps between the buttons the same on tablets, where body copy is 14px */ }
+.post-pager__list li { display: inline-block; text-align: center; }
+.post-pager__list .page-numbers { display: block; min-width: 35px; margin: 0 5px 5px 0; padding: 10px; font-size: 16px; color: #fff; background-color: #a30045; border: 2px solid #a30045; transition: all .2s ease-in; }
+.post-pager__list li:last-child .page-numbers { margin-right: 0; }
+.post-pager__list a.page-numbers:hover, .post-pager__list .current { color: #a30045; background-color: #fff; text-decoration: none; }
+
+@media (max-width: 992px) {
+  .post-filters, .post-card { font-size: 16px; }
+  .post-card__title { font-size: 24px; }
+}
+@media (max-width: 768px) {
+  .post-grid { grid-template-columns: 1fr; }
+}

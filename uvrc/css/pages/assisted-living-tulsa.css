@@ -1,0 +1,75 @@
+/* Assisted living page (/assisted-living-tulsa/)
+   Reuses group-living.css (check lists, floor-plan buttons, popups + carousel) and group-care.css (FAQ accordion, .band--fixed).
+   Everything here is either a page-only module or a per-page difference from those shared files. */
+
+/* hero photo sits 20% down on wide screens, at the top from 1200px down */
+.al-hero { background-position: 0 20%; }
+@media (max-width: 1200px) { .al-hero { background-position: 0 0; } }
+
+/* on phones the breadcrumb row has no bottom padding on this page */
+@media (max-width: 768px) { .al-crumbs { padding-bottom: 0; } }
+
+/* ---------- intro row ---------- */
+.al-intro { padding-bottom: 40px; }
+.al-heading { margin-top: 0; }
+.al-rich { margin-top: 0; }
+.al-rich p { margin-bottom: 16px; }
+.al-rich p:last-child { margin-bottom: 0; }
+
+/* button group: two crimson buttons side by side, each with 5px around it, wrapping when the column is narrow */
+.al-btns { display: flex; flex-wrap: wrap; justify-content: flex-start; }
+.al-btn { margin: 5px; color: #fff; background: #a30045; border-color: #970039; }
+.al-btn span { transition: all .2s linear; }
+.al-btn:hover, .al-btn:focus { color: #a30045; background: #fff; border-color: #970039; }
+@media (max-width: 1200px) { .al-btn, .al-btn span { transition: none; } }
+@media (max-width: 992px) { .al-btn { line-height: 19.2px; } }
+
+.al-photo .photo { width: 100%; }
+
+/* pull quote: crimson box, quote mark floated left, italic copy, italic name */
+.al-quote { display: flow-root; margin: 0; padding: 26px; text-align: left; background: #a30045; }
+/* live glyph is a 16px icon font centred in the body line box: it draws 15px wide, 5px below the top of the copy */
+.al-quote__icon { float: left; width: 15px; height: 15px; margin: 5px 15px 0 0; color: #fff; }
+@media (max-width: 992px) { .al-quote__icon { margin-top: 3px; } }
+.al-quote__inner { overflow: hidden; }
+.al-quote__text { margin: 0; }
+.al-quote__text p { margin: 0 0 15px; font-size: 14px; font-style: italic; color: #fff; }
+.al-quote__name { margin: 0 0 10px; font-size: 16px; font-style: italic; color: #fff; }
+
+/* ---------- large copy on the crimson row ---------- */
+.al-lead, .al-lead p { font-size: 20px; color: #fff; }
+
+/* ---------- check lists: two lists stacked in one column read as one list ---------- */
+.al-list--first { margin-bottom: 10px; }
+.al-list--second { margin-top: 0; }
+@media (max-width: 768px) {
+  .al-list--first { margin-bottom: 0; }
+  .al-list--second { margin-top: 10px; }
+}
+
+/* ---------- "Our Assisted Living Features": copy column is at least 400px tall; the photo comes first on phones ---------- */
+.al-features__text { min-height: 400px; }
+@media (max-width: 768px) { .al-features { flex-wrap: wrap-reverse; } }
+
+/* ---------- form band: the "Request More Information" button scrolls here, stopping 100px short like the live page ---------- */
+html { scroll-behavior: smooth; }
+.al-anchor { height: 0; scroll-margin-top: 100px; }
+
+/* ---------- FAQ: light grey bars, 18px questions, plus / minus icon (overrides the shared cream + triangle look) ---------- */
+.al-faq .faq__q { font-size: 18px; }
+.al-faq .faq__head { background: #f9f9f9; }
+.al-faq .faq__body { background: #f9f9f9; }
+.al-faq .faq__icon { flex-basis: 18px; width: 18px; height: 18px; padding: 1px 2px; }
+.al-faq .faq__icon::before { content: none; }
+.al-faq .faq__icon { color: #333; }
+.al-faq .faq__icon svg { display: block; width: 14px; height: 16px; }
+.al-faq .faq__icon .al-faq__minus, .al-faq .is-open .faq__icon .al-faq__plus { display: none; }
+.al-faq .is-open .faq__icon .al-faq__minus { display: block; }
+/* the question bar is 55px tall on desktop; the icon alone is 18px, so the whole bar is the target */
+
+/* ---------- popups: group-care.css also styles .modal; keep the group-living look (one overlay, no double fade) ---------- */
+.gl-popups .modal { background: none; opacity: 1; transition: none; }
+
+/* services lists side by side above the floor plans: tops line up */
+.al-services .gl-list { margin-top: 0; }
+@media (max-width: 768px)  { .al-services .al-list--second { margin-top: 10px; } }

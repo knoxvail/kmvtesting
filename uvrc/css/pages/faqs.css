@@ -1,0 +1,3 @@
+/* FAQs page */
+.faqs-hero { background-position: 0 20%; }
+@media (max-width: 1200px) { .faqs-hero { background-position: 0 0; } }

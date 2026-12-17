@@ -1,0 +1,15 @@
+/* Helpful Tools: three cream cards; each Download button is pinned 10px above the column bottom (live: .helpful-tool .uabb-button-wrap absolute) */
+.ht-col { position: relative; }
+.ht-btn-mod { min-height: 20px; }
+.ht-card { flex: 1 1 auto; margin: 5px; background: var(--cream); }
+.ht-icon { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; margin: 5px auto 20px; border-radius: 100%; background: #a30046; color: #fff; }
+.ht-icon svg { display: block; width: 50px; height: 50px; }
+.ht-tools .infobox > h2 { font-size: 24px; }
+.ht-btn-wrap { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.ht-btn { display: inline-flex; align-items: center; padding: 12px 24px; font: 400 16px/20px var(--font-body); color: #fff; background: #a30046; border-radius: 4px; transition: all .2s linear; }
+.ht-btn:hover, .ht-btn:focus { color: #fff; background: #a30046; text-decoration: none; }
+.ht-btn__icon { width: 20px; height: 18px; margin-left: 12px; }
+
+@media (max-width: 768px) {
+  .ht-card { margin: 0; }
+}

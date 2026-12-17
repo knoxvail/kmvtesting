@@ -1,0 +1,67 @@
+/* Who We Are page */
+
+/* hero: lighter warm overlay than the other interior pages, photo anchored left / 20% down (left top from 1200px down) */
+.wwa-hero { --overlay: rgba(87, 37, 0, .4); background-position: 0 20%; }
+@media (max-width: 1200px) { .wwa-hero { background-position: 0 0; } }
+.page-who-we-are .crumbs-band { padding-bottom: 0; }
+
+/* live UABB info-box copy: p gets 10px padding below plus the 16px Bootstrap margin (last one 0) */
+.page-who-we-are .infobox__text p { margin: 0 0 16px; padding-bottom: 10px; }
+.page-who-we-are .infobox__text p:last-of-type { margin-bottom: 0; }
+
+/* ---------- Our Mission ---------- */
+/* The heading is set to weight 400 on live, but the page only loads the 700 Playfair face, so it draws bold.
+   Same look here without changing the declared weight. */
+.wwa-mission h2 { color: #fff; font-size: 50px; font-weight: 400; font-variation-settings: "wght" 700; }
+.wwa-mission .infobox__text { color: #fff; font-size: 20px; }
+.wwa-mission__photo { text-align: center; }
+@media (min-width: 1200px) { .wwa-mission .col:first-child { padding-right: 70px; } }   /* live: .content-box-column-left */
+
+/* ---------- Our Team ---------- */
+.wwa-team .wrap { max-width: 1078px; }
+.wwa-team .col { flex: 1 1 auto; min-height: 1px; }           /* live columns grow: 13 + 36 + 36 + 13 = 98% fills the row */
+.wwa-cell { display: flex; flex: 1 1 auto; flex-direction: column; margin: 5px; }
+.wwa-cell--cream { background: #f2eeeb; }
+.wwa-row--center .wwa-cell { justify-content: center; }
+.wwa-spacer { height: 10px; }
+
+/* Slide box (UABB Slide Box, style 2).
+   Closed: the card. Open (.is-open, set by js/who-we-are.js): the bio panel slides out from behind the card to sit
+   directly under it, over whatever is below, and the arrow turns up. Nothing changes on hover except the cursor. */
+.slidebox { position: relative; z-index: 1; margin-bottom: 22.75px; font-size: 16px; }
+.slidebox.is-raised { z-index: 5; }
+.slidebox__front { position: relative; z-index: 2; padding: 20px; text-align: center; background: #f2eeeb; border-radius: 2px; cursor: pointer; }
+.slidebox__photo { padding-bottom: 15px; line-height: 0; }
+.slidebox__photo .photo { width: 470px; max-width: 100%; margin: 0 auto; }   /* live: photo width 470px, capped by the card */
+.slidebox__text { padding-bottom: 19.5px; }
+.slidebox__text h3 { margin: 0 0 15px; }
+.slidebox__role { font-weight: 700; }
+.slidebox__role p { margin: 0; }
+
+/* round arrow button, centred on the card's bottom edge (live: 26px icon in a 1.75em circle; the glyph the live page
+   actually draws is the thin Font Awesome 4.7 angle-down / angle-up, so those outlines are used here) */
+.slidebox__toggle { position: absolute; left: 50%; bottom: 0; display: flex; align-items: center; justify-content: center; width: 45.5px; height: 45.5px; padding: 0; color: #fff; background: #a30046; border: 0; border-radius: 100%; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .2); transform: translate(-50%, 50%); cursor: pointer; }
+/* focus: the site's two-tone ring, drawn tighter (white ring inside the circle, 2px dark ring outside) so it does not
+   run into the first line of an open bio */
+.slidebox__toggle:focus-visible { outline: 2px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 2px #1d1d20; }
+.slidebox__toggle svg { display: block; flex: none; }
+.slidebox__up-arrow, .slidebox.is-open .slidebox__down-arrow { display: none; }
+.slidebox.is-open .slidebox__up-arrow { display: inline; }
+
+/* bio panel */
+.slidebox__down { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; padding: 20px; text-align: left; background: #f2eeeb; border: 1px solid rgba(0, 0, 0, .1); border-top: 0; border-radius: 0 0 4px 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: all .25s ease-in-out, visibility 0s linear .25s; }
+.slidebox.is-open .slidebox__down { top: 100%; opacity: 1; visibility: visible; pointer-events: auto; box-shadow: 0 8px 14px 0 rgba(0, 0, 0, .07); transition: all .25s ease-in-out, visibility 0s; }
+.slidebox__bio { margin-bottom: 10px; }
+.slidebox__bio p { margin: 0; }
+.slidebox__action { text-align: center; }
+.slidebox__btn, .slidebox__btn:hover { display: inline-block; vertical-align: middle; padding: 12px 24px; font-size: 16px; line-height: 18px; color: #fff; text-decoration: none; background: #a30046; border-radius: 4px; }
+
+@media (max-width: 1024px) {
+  .slidebox__front { cursor: default; }
+}
+@media (max-width: 992px) {
+  .slidebox__btn, .slidebox__btn:hover { padding: 13px 24px; }
+}
+@media (max-width: 768px) {
+  .wwa-cell { margin: 0; }
+}
