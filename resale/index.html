@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="desk.css">
 </head>
 <body>
@@ -27,8 +27,8 @@
     </a>
     <a class="bubble cell cell-hot" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p></a>
     <a class="bubble cell cell-watch" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></a>
-    <a class="bubble cell cell-inv" href="#inventory"><h2>Inventory</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></a>
-    <a class="bubble cell cell-perf" href="#performance"><h2>Performance</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></a>
+    <a class="bubble cell cell-inv" href="#inventory"><h2>My closet</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></a>
+    <a class="bubble cell cell-perf" href="#performance"><h2>Money made</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></a>
   </div>
 </section>
 
@@ -84,7 +84,7 @@
   <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
-      <h2>Inventory</h2>
+      <h2>My closet</h2>
       <p>Add the comp (what the same piece sold for) and the page does the fee math.</p>
     </div>
     <button class="btn primary" type="button" id="add-item">Add piece</button>
@@ -109,7 +109,7 @@
   <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
-      <h2>Performance</h2>
+      <h2>Money made</h2>
     </div>
   </div>
   <div class="tiles">
@@ -491,7 +491,7 @@ function itemRow(it,example){
   const p=pricing(it),statusTone={ordered:"muted","in hand":"warn",listed:"good"}[it.status]||"muted";
   let ret=null;
   if(it.returnBy){const tone=p.daysLeft>=0&&p.daysLeft<=3?"bad":"muted";
-    ret=[shortDate(it.returnBy),h("span",{class:"sub t-"+tone,text:p.daysLeft<0?"window closed":p.daysLeft===0?"today":p.daysLeft+" days left"})]}
+    ret=[h("span",{text:shortDate(it.returnBy)}),h("span",{class:"sub t-"+tone,text:p.daysLeft<0?"window closed":p.daysLeft===0?"today":p.daysLeft+" days left"})]}
   const acts=[];
   if(example)acts.push(h("span",{class:"tag t-muted",text:"Example, not saved"}));
   else{
@@ -500,15 +500,15 @@ function itemRow(it,example){
     acts.push(h("button",{class:"btn small",type:"button",text:"Close out",onclick:()=>openClose(it)}),
       h("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openItem(it)}),del);
   }
-  return h("tr",{class:example?"example":null},
-    h("td",{},h("span",{class:"name",text:it.name||"Unnamed"}),h("span",{class:"sub",text:[it.brand,it.size].filter(Boolean).join(", ")}),it.notes?h("span",{class:"sub",text:it.notes}):null),
-    h("td",{},h("span",{class:"tag"+(it.status==="listed"?" t-good":""),text:it.status||"ordered"}),
+  return h("tr",{class:"piece"+(example?" example":"")},
+    h("td",{class:"head"},h("span",{class:"name",text:it.name||"Unnamed"}),h("span",{class:"sub",text:[it.brand,it.size].filter(Boolean).join(", ")}),it.notes?h("span",{class:"sub",text:it.notes}):null),
+    h("td",{class:"state","data-label":"Status"},h("span",{class:"tag"+(it.status==="listed"?" t-good":""),text:it.status||"ordered"}),
       n(it.listPrice)?h("span",{class:"sub num",text:"at "+money(n(it.listPrice))}):null),
-    h("td",{class:"r num",text:money(p.total)}),
-    h("td",{class:"r num"},money(p.breakEven),h("span",{class:"sub",text:PLATFORMS[p.platform].label})),
-    h("td",{class:"r num"},h("b",{text:usd0.format(p.listAt)}),h("span",{class:"sub",text:p.comp?"comp "+usd0.format(p.comp):"nets 25%"})),
-    h("td",{class:"r num"},p.netComp==null?"":h("span",{class:"t-"+p.tone,text:signed(p.netComp)}),h("span",{class:"sub t-"+p.tone,text:p.call})),
-    h("td",{},ret||h("span",{class:"sub",text:"not set"})),
+    h("td",{class:"r num cost","data-label":"Cost in"},h("span",{text:money(p.total)})),
+    h("td",{class:"r num even","data-label":"Break-even"},h("span",{text:money(p.breakEven)}),h("span",{class:"sub",text:PLATFORMS[p.platform].label})),
+    h("td",{class:"r num price","data-label":"List at"},h("b",{text:usd0.format(p.listAt)}),h("span",{class:"sub",text:p.comp?"comp "+usd0.format(p.comp):"nets 25%"})),
+    h("td",{class:"r num net","data-label":"Net at comp"},p.netComp==null?"":h("span",{class:"t-"+p.tone,text:signed(p.netComp)}),h("span",{class:"sub t-"+p.tone,text:p.call})),
+    h("td",{class:"ret","data-label":"Return by"},ret||h("span",{class:"sub",text:"not set"})),
     h("td",{class:"acts-c"},acts));
 }
 function renderItems(){
@@ -527,7 +527,7 @@ function renderItems(){
   $("i-cash").textContent=usd0.format(cash);$("i-open").textContent=openItems.length;$("i-listed").textContent=listed;
   $("h-inv").textContent=known?usd0.format(cash):"";
   lines($("h-inv-sub"),!known?["Loading"]:openItems.length?["in stock",openItems.length+(openItems.length===1?" open piece":" open pieces"),listed+" listed"]:["in stock","Nothing bought yet"]);
-  $("h-perf").textContent=known?(closed.length?signed(profit):"$0"):"";
+  $("h-perf").textContent=known?(closed.length?(profit>0?"+":"")+usd0.format(profit):"$0"):"";
   $("h-perf").className="big"+(profit<0?" t-bad":profit>0?" t-good":"");
   lines($("h-perf-sub"),!known?["Loading"]:closed.length?["banked",roi+" return on cost",st+" sell-through"]:["banked","No sales yet"]);
 
@@ -566,7 +566,7 @@ function renderItems(){
       h("td",{class:"r num",text:d==null?"":d}),
       h("td",{class:"acts-c"},h("button",{class:"btn small",type:"button",text:"Reopen",onclick:()=>{
         if(needDb())write(db.doc("items/"+i.id).update({status:i.listedOn?"listed":"in hand"}))}})))}));
-  else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on an inventory row when a piece sells or goes back.":"Loading"})));
+  else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on a piece in My closet when it sells or goes back.":"Loading"})));
 }
 function render(){tipOff();renderBrands();renderItems();setSync()}
 
@@ -723,7 +723,7 @@ function start(saved){
     const ret=$("c-outcome").value==="returned",amt=n($("c-amount").value),when=$("c-date").value||today();
     const data=ret?{status:"returned",refund:amt,soldOn:when}
       :{status:"sold",soldPrice:amt,soldPlatform:$("c-platform").value,shipOut:n($("c-shipout").value),soldOn:when};
-    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It’s in Performance now."));
+    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It’s in Money made now."));
     hide("dlg-close");
   });
 
