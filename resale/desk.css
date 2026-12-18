@@ -5,6 +5,7 @@
 /* Hallmark · owner's words: "in between this and the last version", "more sleek and modern but not like finance bro", "sleek and edgy", "i liked the pink accents i wanted the brown background", "it looks like chocolate strawberry ice cream" */
 /* Hallmark · dropped dw-eyebrow · the owner named the "Watching 0 brands" line as the worst of the old page; the brand count lives in the Hot list cell */
 /* Hallmark · reworded "how it's selling" to "How it’s selling" · F1, the straight apostrophe */
+/* Hallmark · reworded "Resale desk" to "Reese’s Pieces" · the owner named it */
 /* Hallmark · reworded "inventory" to "My closet" · the owner said the page read as too professional */
 /* Hallmark · reworded "performance" to "Money made" · the owner said the page read as too professional */
 /* Hallmark · dismissed 70 · "Refund received ($)" is a field label in the close-out form, which saves through store.js to /api/resale */
@@ -152,8 +153,8 @@ h3.sec { font-size: var(--text-xl); margin-top: var(--space-md); }
 .facts dd { margin: 0; overflow-wrap: break-word; color: var(--color-ink-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
 .acts .meta { margin-right: auto; display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
-.acts a, .bb-row a { color: var(--color-ink); font-weight: 500; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
-@media (hover: hover) { .acts a:hover, .bb-row a:hover { color: var(--color-accent); } }
+.acts a, .bb-row a, .pick-link a { color: var(--color-ink); font-weight: 500; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+@media (hover: hover) { .acts a:hover, .bb-row a:hover, .pick-link a:hover { color: var(--color-accent); } }
 
 /* the buy box */
 .box { background: var(--color-paper-2); padding: var(--space-sm) var(--space-lg); }
@@ -241,7 +242,9 @@ td .btn.danger[data-armed], .lst .btn.danger[data-armed] { background: var(--col
 .pick-fig b { font-size: var(--text-5xl); line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; }
 .pick-fig small { font-size: var(--text-sm); color: var(--color-muted); }
 .pick-facts { font-size: var(--text-sm); color: var(--color-ink); font-weight: 500; }
-.pick-note { color: var(--color-ink-2); padding-bottom: var(--space-md); }
+.pick-note { color: var(--color-ink-2); }
+.pick-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-md); padding-block: var(--space-xs) var(--space-md); }
+.pick-link span { font-size: var(--text-sm); color: var(--color-muted); }
 .pick .acts { margin-top: auto; padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
 
 /* an email, opened */

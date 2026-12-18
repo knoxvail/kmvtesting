@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resale desk</title>
+<title>Reese’s Pieces</title>
 <meta name="description" content="Activewear drops, sold comps and inventory.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 <div class="container wrap">
 
 <header class="top">
-  <h1><a href="#home">Resale desk</a></h1>
+  <h1><a href="#home">Reese’s Pieces</a></h1>
   <div class="sync" id="sync" role="status">Loading saved data</div>
 </header>
 
@@ -666,7 +666,7 @@ function renderPicks(){
     pass.addEventListener("click",()=>{if(needDb())arm(pass,()=>write(db.doc("picks/"+x.p.id).delete()))});
     const fig=st&&st.mult?[h("b",{text:st.mult.toFixed(1)+"x"}),h("small",{text:"retail"})]:st&&st.n?[h("b",{text:usd0.format(st.avg)}),h("small",{text:"avg sold"})]:null;
     const facts=st&&st.n?(st.retail?"Retail "+usd0.format(st.retail)+". ":"Retail not confirmed. ")+"Sold "+(st.lo===st.hi?usd0.format(st.lo):usd0.format(st.lo)+" to "+usd0.format(st.hi))+" across "+st.n+(st.n===1?" listing.":" listings."):"No sold listings logged yet.";
-    const solid=st&&st.n>=5;
+    const solid=st&&st.n>=5,link=typeof x.p.url==="string"&&x.p.url.indexOf("https://")===0?x.p.url:"";
     return h("article",{class:"pick"},
       h("span",{class:"pick-no",text:String(i+1).padStart(2,"0")}),
       h("span",{class:"pick-name",text:name}),
@@ -674,6 +674,8 @@ function renderPicks(){
       fig?h("div",{class:"pick-fig"},fig):null,
       h("p",{class:"pick-facts",text:facts}),
       x.p.note?h("p",{class:"pick-note",text:x.p.note}):null,
+      link?h("p",{class:"pick-link"},h("a",{href:link,target:"_blank",rel:"noopener",text:/\/products\//.test(link)?"Product page":"Search the site"}),
+        x.p.stock?h("span",{text:x.p.stock+(x.p.stockAt?" when checked "+shortDate(x.p.stockAt):"")}):null):null,
       h("div",{class:"acts"},
         h("span",{class:"meta"},h("span",{class:"tag "+(solid?"t-good":"t-muted"),text:solid?"Solid comps":"Thin comps"})),
         h("button",{class:"btn small",type:"button",text:"Got it",onclick:()=>{

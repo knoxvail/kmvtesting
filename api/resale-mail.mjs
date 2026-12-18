@@ -30,6 +30,7 @@ const PER_PULL = 8;             // new emails read in full per pull; the rest wa
 const KEEP = 80;                // emails kept on the desk
 const MAX_HTML = 600_000;
 const MAX_TEXT = 900;
+const READER = 2;             // raised when the reading below changes, so saved emails are read again
 
 const base = () => (setting('AGENTMAIL_BASE') || 'https://api.agentmail.to/v0').replace(/\/+$/, '');
 const mailKey = () => setting('AGENTMAIL_API_KEY', 'AGENTMAIL_KEY');
@@ -60,13 +61,22 @@ const attr = (tag, name) => { const m = new RegExp('\\s' + name + '\\s*=\\s*("([
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const BLOCK = new Set(['p', 'div', 'td', 'th', 'tr', 'table', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'br', 'hr', 'center', 'section', 'article', 'header', 'footer', 'blockquote']);
-const HIDDEN = /display\s*:\s*none|max-height\s*:\s*0(?![\d.])|font-size\s*:\s*0(?![\d.])|visibility\s*:\s*hidden|opacity\s*:\s*0(?![\d.])|mso-hide\s*:\s*all/i;
+const HIDDEN = /display\s*:\s*none|max-height\s*:\s*0(?![\d.])|visibility\s*:\s*hidden|opacity\s*:\s*0(?![\d.])|mso-hide\s*:\s*all/i;
+// Drops repeats and everything from the unsubscribe footer down.
+function visible(chunks) {
+  const out = [], seen = new Set();
+  for (const c of chunks) {
+    if (FOOTER.test(c)) break;
+    const k = c.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(c);
+  }
+  return out;
+}
 const FOOTER = /unsubscribe|no longer (want|wish) to receive|manage (your )?preferences|email preferences|view (this email )?in (your )?browser|all rights reserved/i;
 
 // Walks the HTML once and returns what a reader would see: the visible text
 // and picture captions in order, the hidden preview line most brand emails
 // carry, and every link with the words on it. Hidden blocks are skipped whole.
-function read(html) {
+export function read(html) {
   const src = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<![^>]*>/g, ' ').replace(/<(script|style|head|title|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ');
   const chunks = [], links = [], hiddenText = [];
   let cur = '', stack = [], hideDepth = 0, link = null;
@@ -86,7 +96,7 @@ function read(html) {
     }
     if (name === 'img') {
       const alt = tidy(attr(rest, 'alt'));
-      if (alt && !hideDepth && !/^\s*(logo|image|spacer|icon)\s*$/i.test(alt)) { push(); chunks.push(alt); if (link && !link.t) link.t = alt; }
+      if (alt && !hideDepth && !/^\s*(logo|image|spacer|icon|custom|instagram|tiktok|pinterest|facebook|youtube|twitter|app store|google play)\s*$/i.test(alt)) { push(); chunks.push(alt); if (link && !link.t) link.t = alt; }
     }
     if (name === 'a') { link = { u: decode(attr(rest, 'href')).trim(), t: '' }; }
     if (!VOID.has(name) && !/\/\s*$/.test(rest)) {
@@ -95,11 +105,7 @@ function read(html) {
     }
   }
   text(src.slice(last)); push();
-  const out = []; const seen = new Set();
-  for (const c of chunks) {
-    if (FOOTER.test(c)) break;
-    const k = c.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(c);
-  }
+  const out = visible(chunks);
   const pre = (hiddenText.find(t => t.length >= 8 && t.length <= 220) || '');
   return { chunks: out, pre, links };
 }
@@ -177,14 +183,14 @@ const safeHtml = html => String(html || '')
 function record(msg, brand, domain, hide) {
   const got = read(msg.html || '');
   let chunks = got.chunks;
-  if (!chunks.length && msg.text) chunks = String(msg.text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').split(/\n\s*\n/).map(tidy).filter(Boolean);
+  if (!chunks.length && msg.text) chunks = visible(String(msg.text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').split(/\n\s*\n/).map(tidy).filter(Boolean));
   let text = '';
   for (const c of chunks) { if (text.length + c.length + 2 > MAX_TEXT) break; text += (text ? '\n\n' : '') + c; }
   const subject = tidy(msg.subject || '');
   const rec = {
     from: brand.name || sender(msg.from).name || 'Unknown', brandId: brand.id, subject,
     date: new Date(msg.timestamp || Date.now()).toISOString(), pulled: today(),
-    text: scrub(text, hide), links: brandLinks(got.links, msg.text, domain), body: !!msg.html, createdAt: Date.now(),
+    text: scrub(text, hide), links: brandLinks(got.links, msg.text, domain), body: !!msg.html, v: READER, createdAt: Date.now(),
   };
   if (got.pre) rec.pre = scrub(got.pre, hide);
   const drop = dropIn(subject, got.pre, chunks);
@@ -215,7 +221,7 @@ async function pull() {
   const row = await current();
   if (!row || !row.data) return { ok: true, added: 0, checked: 0, note: 'desk_empty' };
   const brands = Object.entries(row.data.brands || {}).map(([id, b]) => ({ id, name: b.name, domain: two(hostOf(b.url)) })).filter(b => b.domain && b.domain.indexOf('.') > 0);
-  const have = new Set(Object.keys(row.data.emails || {}));
+  const have = new Set(Object.entries(row.data.emails || {}).filter(([, e]) => !e.body || (e.v || 1) >= READER).map(([k]) => k));
 
   const list = await mail(`/inboxes/${encodeURIComponent(inbox())}/messages?limit=${PAGE}`);
   const fresh = [];
