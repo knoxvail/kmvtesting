@@ -4,8 +4,9 @@
 //        base is the version the page last saw. If the saved copy has moved
 //        on since then, nothing is written and the reply is 409 with the
 //        saved copy, so the page can replay its change on top and try again.
-// Every request carries the passphrase in x-resale-key. RESALE_KEY is set in
-// Vercel's environment settings. The data lives as one row (id "resale") in
+// The desk is open by default: anyone with the link can read and save. To
+// lock it, set RESALE_KEY in Vercel's environment settings; every request
+// must then carry that passphrase in x-resale-key. The data lives as one row (id "resale") in
 // the same Supabase table Plate uses, so no new table is needed.
 import { timingSafeEqual } from 'node:crypto';
 import { db, dbReady } from './plate/_shared.mjs';
@@ -17,7 +18,7 @@ const MAX_BYTES = 3_000_000;
 function allow(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const want = process.env.RESALE_KEY;
-  if (!want) { res.status(503).json({ error: 'not_set_up' }); return false; }
+  if (!want) return true;
   let got = '';
   try { got = decodeURIComponent(String(req.headers['x-resale-key'] || '')); } catch (e) { got = ''; }
   const a = Buffer.from(got), b = Buffer.from(want);
@@ -37,8 +38,8 @@ const shape = d => d && typeof d === 'object' && !Array.isArray(d) &&
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  // The database check comes first so an unauthenticated request can tell
-  // whether the server side is set up, without ever seeing data.
+  // The database check comes first so a request can tell whether the server
+  // side is set up before any passphrase is asked for.
   if (!dbReady()) { res.status(503).json({ error: 'no_database' }); return; }
   if (!allow(req, res)) return;
 

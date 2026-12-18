@@ -29,7 +29,7 @@
 
   function err(code) { const e = new Error(code); e.code = code; return e; }
 
-  // askKey(wrong) must return a Promise of the passphrase the person typed.
+  // askKey(wrong) must return a Promise of the passphrase the person typed. It is only called when the server is locked.
   function open(askKey) {
     let key = "";
     try { key = localStorage.getItem(KEY) || ""; } catch (e) { key = ""; }
@@ -57,14 +57,15 @@
       let j = null; try { j = await r.json(); } catch (e) { j = null; }
       return { status: r.status, body: j || {} };
     }
-    // Runs a request, asking for the passphrase whenever the server says it is missing or wrong.
+    // Runs a request. The desk is normally open; if the server has been given a
+    // passphrase it answers 401, and only then is the person asked for it.
     async function authed(method, body) {
       for (;;) {
-        if (!key) { key = await askKey(false); try { localStorage.setItem(KEY, key); } catch (e) { } }
         const r = await call(method, body);
         if (r.status !== 401) return r;
-        key = ""; try { localStorage.removeItem(KEY); } catch (e) { }
-        key = await askKey(true); try { localStorage.setItem(KEY, key); } catch (e) { }
+        const wrong = !!key;
+        try { localStorage.removeItem(KEY); } catch (e) { }
+        key = await askKey(wrong); try { localStorage.setItem(KEY, key); } catch (e) { }
       }
     }
     function check(r) {
