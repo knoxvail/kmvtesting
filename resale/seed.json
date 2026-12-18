@@ -42,5 +42,14 @@
     "sa-parke-mock": {"brandId":"set-active","createdAt":1797526400009,"listings":[{"d":"2026-11-11","p":160,"s":"L","w":"Poshmark"},{"d":"2026-10-01","p":89,"s":"XXL","w":"Poshmark"},{"d":"2026-02-06","p":140,"s":"S","w":"Poshmark"},{"d":"2026-09-10","p":125,"s":"XXL","w":"Poshmark"},{"d":"2026-01-20","p":130,"s":"L/XL","w":"Poshmark"},{"d":"2026-04-24","p":110,"s":"XXL","w":"Poshmark"},{"d":"2026-08-28","p":140,"s":"XXL","w":"Poshmark"},{"d":"","p":180,"s":"S","w":"Poshmark"},{"d":"","p":160,"s":"","w":"Poshmark"},{"d":"","p":180,"s":"XXL","w":"Poshmark"},{"d":"","p":160,"s":"S/M","w":"Poshmark"},{"d":"","p":160,"s":"L/XL","w":"Poshmark"},{"d":"","p":125,"s":"XXL","w":"Poshmark"},{"d":"","p":110,"s":"XL","w":"Poshmark"},{"d":"","p":150,"s":"XXL","w":"Poshmark"},{"d":"","p":140,"s":"L","w":"Poshmark"}],"name":"Parke collab mockneck","retail":null},
     "sa-teddy": {"brandId":"set-active","createdAt":1797526400008,"listings":[{"d":"2026-12-12","p":200,"s":"M","w":"Poshmark"}],"name":"Teddy Fleece Retro Half Zip, Sprint & Reserve","retail":132}
   },
-  "items": {}
+  "items": {},
+  "picks": {
+    "p-funky-earth": {"rank":1,"productId":"db-funky-earth","brandId":"dairy-boy","size":"XS or S","note":"All three sold at $350. Buy an XS or S any time it is in stock.","createdAt":1797612000001},
+    "p-funky-pink": {"rank":2,"productId":"db-funky-pink","brandId":"dairy-boy","size":"XS or S","note":"The steadiest seller on the desk. Seven sold, the latest on Dec 9.","createdAt":1797612000002},
+    "p-multipatch": {"rank":3,"productId":"pk-multipatch","brandId":"parke","size":"S","note":"The graphic and patch mocknecks are the Parke pieces that pay. The plain varsity ones lose money. Check retail before buying.","createdAt":1797612000003},
+    "p-cheeks": {"rank":4,"productId":"dd-cheeks","brandId":"daily-drills","size":"XS or S","note":"A one-off colorway. Regular Daily Drills sets sell at or under retail, so only buy colors that will not come back.","createdAt":1797612000004},
+    "p-camo-ls": {"rank":5,"productId":"db-camo-ls","brandId":"dairy-boy","size":"S","note":"The spread is wide, $70 to $160, so the print decides it. Camo only.","createdAt":1797612000005},
+    "p-teddy": {"rank":6,"productId":"sa-teddy","brandId":"set-active","size":"XS or S","note":"One sale so far, a medium at $200. Only the small holiday drops carry it.","createdAt":1797612000006}
+  },
+  "emails": {}
 }

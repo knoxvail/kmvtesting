@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (cut-corner slabs on espresso, one pink) · redesign: full
- * nav: a top bar holding the wordmark home link and the save status; five cut-corner cells open the screens and each screen has a Back link (kept) · signature: the pink Drop watch slab beside four espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
+ * nav: a top bar holding the wordmark home link and the save status; seven cut-corner cells open the screens and each screen has a Back link (kept) · signature: the pink Drop watch slab beside six espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
  * axes: dark/wide-grotesk/pink-on-espresso · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the hand-lettered tags read as a craft project, so the ribbons, eyelets, tilt and script are gone and only the cut corner stays */
 /* Hallmark · owner's words: "in between this and the last version", "more sleek and modern but not like finance bro", "sleek and edgy", "i liked the pink accents i wanted the brown background", "it looks like chocolate strawberry ice cream" */
@@ -15,7 +15,7 @@
 
 /* one family: Archivo at its widest for names and figures, at normal width for everything read at text size */
 .wrap, dialog, #tip, #toast { font-family: var(--font-body); font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
-h1, h2, h3, .big, .bb-mult b, .tile b, .piece .price b, .dw-list b, .bb-name, .piece .name { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; }
+h1, h2, h3, .big, .bb-mult b, .tile b, .piece .price b, .dw-list b, .bb-name, .piece .name, .pick-name, .pick-fig b, .pick-no { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; }
 h1, h2, h3 { text-transform: lowercase; }
 b, strong { font-weight: 500; }
 
@@ -35,31 +35,39 @@ b, strong { font-weight: 500; }
 @keyframes grow { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
 
 /* the hub: one pink slab and four espresso ones, each with a corner cut off */
-.sheet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3.5fr) minmax(0, 3.5fr); grid-template-areas: "drops hot watch" "drops inv perf"; gap: var(--space-sm); }
-.cell, .piece, dialog { clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%); }
-.cell { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; min-height: clamp(15rem, 39vh, 26rem); padding: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.sheet { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 3fr)); grid-template-areas: "drops hot watch picks" "drops inv perf mail"; gap: var(--space-sm); }
+.cell, .piece, .pick, dialog { clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%); }
+.cell { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; min-height: clamp(15rem, 39vh, 26rem); padding: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .cell h2 { font-size: var(--text-lg); max-width: none; padding-right: var(--notch); }
 .cell .big { margin-top: auto; font-size: min(var(--text-figure), 23cqi); line-height: 0.95; font-variant-numeric: tabular-nums; }
 .cell .big.t-good { color: var(--color-accent); }
 .cell p { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); min-height: 5.1em; font-size: var(--text-sm); color: var(--color-muted); }
 .cell p > span:first-child { color: var(--color-ink); font-weight: 500; }
 .cell:focus-visible { outline-offset: calc(var(--space-xs) * -1); }
-.cell:active { transform: none; }
+.cell:active { transform: scale(0.98); }
+/* the cut corner folds back over in pink when a cell is pointed at */
+.cell::after { content: ""; position: absolute; top: 0; right: 0; width: var(--notch); height: var(--notch); background: var(--color-accent); clip-path: polygon(0 0, 100% 100%, 0 100%); transform: scale(0); transition: transform var(--dur-short) var(--ease-out); pointer-events: none; }
+.cell-drops::after { background: var(--color-accent-ink); }
+/* home: the cells come up one after another */
+.view.rise .cell { animation: rise var(--dur-rise) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--step-rise)); }
+.cell:nth-child(2) { --i: 1; } .cell:nth-child(3) { --i: 2; } .cell:nth-child(4) { --i: 3; } .cell:nth-child(5) { --i: 4; } .cell:nth-child(6) { --i: 5; } .cell:nth-child(7) { --i: 6; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-lg)); } }
 @media (hover: hover) {
   .cell:hover { transform: translateY(calc(var(--space-xs) * -1)); background: var(--color-paper-3); z-index: var(--z-raised); }
   .cell-drops:hover { background: var(--color-accent-2); }
-  .cell:hover:active { transform: none; }
+  .cell:hover::after, .cell:focus-visible::after { transform: scale(1); }
+  .cell:hover:active { transform: scale(0.98); }
 }
 .cell-drops { grid-area: drops; background: var(--color-accent); color: var(--color-accent-ink); gap: var(--space-lg); }
 .cell-drops:focus-visible { outline-color: var(--color-accent-ink); }
-.cell-hot { grid-area: hot; } .cell-watch { grid-area: watch; } .cell-inv { grid-area: inv; } .cell-perf { grid-area: perf; }
+.cell-hot { grid-area: hot; } .cell-watch { grid-area: watch; } .cell-inv { grid-area: inv; } .cell-perf { grid-area: perf; } .cell-picks { grid-area: picks; } .cell-mail { grid-area: mail; }
 .dw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
 .dw-list li { display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); flex: 1; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-accent-rule); }
 .dw-list b { font-size: min(var(--text-2xl), 7cqi); overflow-wrap: break-word; }
 .dw-list span { font-size: var(--text-md); line-height: 1.35; color: var(--color-accent-muted); }
 .dw-list li.none { font-size: var(--text-md); }
 @media (max-width: 64rem) {
-  .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "drops drops" "hot watch" "inv perf"; }
+  .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "drops drops" "hot watch" "picks mail" "inv perf"; }
   .cell { min-height: 15rem; }
 }
 @media (max-width: 40rem) {
@@ -69,6 +77,16 @@ b, strong { font-weight: 500; }
   .cell-drops h2 { font-size: var(--text-lg); }
   .cell .big { font-size: min(var(--text-5xl), 27cqi); }
 }
+
+/* the strip of latest emails that runs along the top of home */
+.ticker { display: block; overflow: hidden; padding-block: var(--space-xs); border-block: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; }
+.ticker:focus-visible { outline-offset: calc(var(--space-3xs) * -1); }
+.ticker-run { display: inline-flex; gap: var(--space-xl); padding-right: var(--space-xl); animation: tick 48s linear infinite; }
+.tick b { margin-right: var(--space-xs); color: var(--color-accent); font-weight: 500; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (hover: hover) { .ticker:hover .ticker-run { animation-play-state: paused; } .ticker:hover { color: var(--color-ink); } }
+.pop { animation: pop var(--dur-rise) var(--ease-out) backwards; animation-delay: var(--dur-rise); }
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
 
 /* controls */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--control); padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-control); background: none; color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
@@ -209,6 +227,30 @@ td .btn.danger[data-armed], .lst .btn.danger[data-armed] { background: var(--col
 .piece td.acts-c::before { content: none; }
 .piece td.acts-c .btn { margin-left: 0; }
 #view-inventory tr:not(.piece) td { display: block; border: 0; }
+
+/* picks: a slab each, the multiple set large */
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-sm); }
+.pick { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; padding: var(--space-lg) var(--space-lg) var(--space-md); background: var(--color-paper-2); }
+.pick-no { font-size: var(--text-sm); color: var(--color-muted); padding-bottom: var(--space-xs); }
+.pick-name { font-size: var(--text-lg); line-height: 1.2; padding-right: var(--notch); overflow-wrap: break-word; }
+.pick-brand { font-size: var(--text-sm); color: var(--color-muted); }
+.pick-fig { display: flex; align-items: baseline; gap: var(--space-xs); padding-block: var(--space-lg) var(--space-xs); }
+.pick-fig b { font-size: var(--text-5xl); line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.pick-fig small { font-size: var(--text-sm); color: var(--color-muted); }
+.pick-facts { font-size: var(--text-sm); color: var(--color-ink); font-weight: 500; }
+.pick-note { color: var(--color-ink-2); padding-bottom: var(--space-md); }
+.pick .acts { margin-top: auto; padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
+
+/* an email, opened */
+.mail-body p { max-width: 65ch; color: var(--color-ink-2); }
+.mail-body { gap: var(--space-sm); }
+.mail-body .mail-flag { color: var(--color-accent); font-weight: 500; }
+.mail-body .acts { padding-top: var(--space-xs); gap: var(--space-xs) var(--space-lg); }
+
+/* a sale: a burst of cut-corner confetti from the foot of the screen */
+.confetti { position: fixed; inset: 0; z-index: var(--z-toast); overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; left: 50%; bottom: var(--space-3xl); width: var(--space-sm); height: var(--space-sm); background: var(--color-accent); clip-path: polygon(0 0, 60% 0, 100% 40%, 100% 100%, 0 100%); }
+.confetti i:nth-child(3n) { background: var(--color-ink); } .confetti i:nth-child(3n + 1) { background: var(--color-accent-2); }
 
 /* figures */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs); }

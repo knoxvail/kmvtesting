@@ -20,6 +20,7 @@
 </header>
 
 <section class="view" id="view-home">
+  <a class="ticker" id="ticker" href="#inbox" aria-label="Latest emails. Open the inbox." hidden><span class="ticker-run" id="ticker-run" aria-hidden="true"></span></a>
   <div class="sheet">
     <a class="dw cell cell-drops" href="#drops">
       <h2>Drop watch</h2>
@@ -27,8 +28,10 @@
     </a>
     <a class="bubble cell cell-hot" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p></a>
     <a class="bubble cell cell-watch" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></a>
+    <a class="bubble cell cell-picks" href="#picks"><h2>Picks</h2><div class="big" id="h-picks"></div><p id="h-picks-sub"></p></a>
     <a class="bubble cell cell-inv" href="#inventory"><h2>My closet</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></a>
     <a class="bubble cell cell-perf" href="#performance"><h2>Money made</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></a>
+    <a class="bubble cell cell-mail" href="#inbox"><h2>Inbox</h2><div class="big" id="h-mail"></div><p id="h-mail-sub"></p></a>
   </div>
 </section>
 
@@ -134,6 +137,28 @@
       <tbody id="rows-log"></tbody>
     </table>
   </div>
+</section>
+
+<section class="view" id="view-picks" hidden>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
+  <div class="bar">
+    <div>
+      <h2>Picks</h2>
+      <p>Pieces worth buying at retail, ranked by what the same piece has sold for. The numbers come from the sold listings on the hot list.</p>
+    </div>
+  </div>
+  <div class="picks" id="list-picks"></div>
+</section>
+
+<section class="view" id="view-inbox" hidden>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
+  <div class="bar">
+    <div>
+      <h2>Inbox</h2>
+      <p id="mail-note"></p>
+    </div>
+  </div>
+  <div class="stack" id="list-mail"></div>
 </section>
 
 </div>
@@ -309,7 +334,7 @@ function stats(p){
 function niceStep(span){const raw=span/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/mag;return (r<=1?1:r<=2?2:r<=5?5:10)*mag}
 
 let db=null,timer=null;
-const state={brands:[],items:[],products:[],seen:{},ready:{},err:null,slow:false,noDb:false};
+const state={brands:[],items:[],products:[],picks:[],emails:[],seen:{},ready:{},err:null,slow:false,noDb:false};
 const editing={brand:null,item:null,close:null,listing:null};
 const open=new Set(),chartPick={};
 const EXAMPLE={brand:"Dairy Boy",name:"Funky Fleece, Decoy Camo in Pink",size:"XS/S",cost:95,tax:7.36,shipIn:0,comp:185,platform:"depop",status:"in hand"};
@@ -568,7 +593,94 @@ function renderItems(){
         if(needDb())write(db.doc("items/"+i.id).update({status:i.listedOn?"listed":"in hand"}))}})))}));
   else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on a piece in My closet when it sells or goes back.":"Loading"})));
 }
-function render(){tipOff();renderBrands();renderItems();setSync()}
+const pickName=x=>x.prod?x.prod.name:(x.p.name||"Unnamed");
+function renderPicks(){
+  const known=state.seen.picks||state.noDb;
+  const list=state.picks.slice().sort((a,b)=>n(a.rank)-n(b.rank)).map(p=>{
+    const prod=state.products.find(x=>x.id===p.productId);
+    return {p,prod,st:prod?stats(prod):null,b:state.brands.find(x=>x.id===p.brandId)}});
+  const top=list[0];
+  $("h-picks").textContent=known?list.length:"";
+  lines($("h-picks-sub"),!known?["Loading"]:list.length?["to buy",
+    h("span",{},"Top: "+pickName(top)+" ",top.st&&top.st.mult?h("span",{class:"tag t-good",text:top.st.mult.toFixed(1)+"x"}):null)]:["No picks yet"]);
+  const box=$("list-picks");
+  if(!list.length){box.replaceChildren(h("p",{class:"empty",text:known?"No picks right now. New ones show here when the sold listings support them.":"Loading saved picks"}));return}
+  box.replaceChildren(...list.map((x,i)=>{
+    const st=x.st,name=pickName(x),brand=x.b?x.b.name:(x.p.brand||"");
+    const pass=h("button",{class:"btn small danger",type:"button",text:"Pass"});
+    pass.addEventListener("click",()=>{if(needDb())arm(pass,()=>write(db.doc("picks/"+x.p.id).delete()))});
+    const fig=st&&st.mult?[h("b",{text:st.mult.toFixed(1)+"x"}),h("small",{text:"retail"})]:st&&st.n?[h("b",{text:usd0.format(st.avg)}),h("small",{text:"avg sold"})]:null;
+    const facts=st&&st.n?(st.retail?"Retail "+usd0.format(st.retail)+". ":"Retail not confirmed. ")+"Sold "+(st.lo===st.hi?usd0.format(st.lo):usd0.format(st.lo)+" to "+usd0.format(st.hi))+" across "+st.n+(st.n===1?" listing.":" listings."):"No sold listings logged yet.";
+    const solid=st&&st.n>=5;
+    return h("article",{class:"pick"},
+      h("span",{class:"pick-no",text:String(i+1).padStart(2,"0")}),
+      h("span",{class:"pick-name",text:name}),
+      h("span",{class:"pick-brand",text:[brand,x.p.size].filter(Boolean).join(", ")}),
+      fig?h("div",{class:"pick-fig"},fig):null,
+      h("p",{class:"pick-facts",text:facts}),
+      x.p.note?h("p",{class:"pick-note",text:x.p.note}):null,
+      h("div",{class:"acts"},
+        h("span",{class:"meta"},h("span",{class:"tag "+(solid?"t-good":"t-muted"),text:solid?"Solid comps":"Thin comps"})),
+        h("button",{class:"btn small",type:"button",text:"Got it",onclick:()=>{
+          if(needDb())openItem({brand,name,size:x.p.size,cost:st&&st.retail?st.retail:"",comp:st&&st.n?Math.round(st.avg):"",status:"ordered",platform:"depop",bought:today()})}}),
+        pass))}));
+}
+let mailSeen="",shown=null;
+try{mailSeen=localStorage.getItem("resale.mailSeen")||""}catch(e){}
+const mailSorted=()=>state.emails.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+function markSeen(){
+  const m=mailSorted()[0];if(!m||!m.date||String(m.date)<=mailSeen)return;
+  mailSeen=String(m.date);try{localStorage.setItem("resale.mailSeen",mailSeen)}catch(e){}
+  renderMail();
+}
+function mailRow(m){
+  const id="mail:"+m.id,isOpen=open.has(id),t=Date.parse(m.date),d=isFinite(t)?new Date(t):null;
+  const head=h("button",{class:"bb-head",type:"button","aria-expanded":String(isOpen)},
+    h("span",{class:"bb-mult"},d?[h("b",{text:d.getDate()}),h("small",{text:d.toLocaleDateString("en-US",{month:"short"})})]:null),
+    h("span",{class:"bb-title"},h("span",{class:"bb-name",text:m.from||"Unknown sender"}),h("span",{class:"bb-sub",text:m.subject||"No subject"})),
+    String(m.date||"")>mailSeen?h("span",{class:"tag t-good",text:"New"}):null,plus());
+  const paras=String(m.text||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const links=(Array.isArray(m.links)?m.links:[]).filter(l=>l&&typeof l.u==="string"&&l.u.indexOf("https://")===0);
+  const art=h("article",{class:"bb"+(isOpen?" open":"")},head,
+    h("div",{class:"fold"},h("div",{class:"fold-in"},h("div",{class:"bb-body mail-body"},
+      paras.length?paras.map(x=>h("p",{text:x})):h("p",{class:"empty small",text:"No text was saved for this one."}),
+      m.note?h("p",{class:"mail-flag",text:m.note}):null,
+      links.length?h("div",{class:"acts"},links.map(l=>h("a",{href:l.u,rel:"noopener",text:l.t||"Open"}))):null))));
+  head.addEventListener("click",()=>{const o=art.classList.toggle("open");head.setAttribute("aria-expanded",String(o));if(o)open.add(id);else open.delete(id)});
+  return art;
+}
+function renderMail(){
+  const known=state.seen.emails||state.noDb,list=mailSorted(),fresh=list.filter(m=>String(m.date||"")>mailSeen);
+  $("h-mail").textContent=known?list.length:"";
+  lines($("h-mail-sub"),!known?["Loading"]:list.length?[list.length===1?"email":"emails",
+    fresh.length?h("span",{class:"tag t-good pop",text:fresh.length+" new"}):"Latest: "+(list[0].from||"Unknown")+", "+shortDate(Date.parse(list[0].date))]:["No emails yet"]);
+  const pulled=list.map(m=>String(m.pulled||"")).sort().pop();
+  $("mail-note").textContent="Emails the brands sent to the drop inbox."+(pulled?" Last pulled "+shortDate(pulled)+".":"");
+  const box=$("list-mail");
+  if(list.length)box.replaceChildren(...list.map(mailRow));
+  else box.replaceChildren(h("p",{class:"empty",text:known?"No brand emails yet. They show here after the next pull from the drop inbox.":"Loading saved emails"}));
+  const tk=$("ticker"),run=$("ticker-run");
+  tk.hidden=!list.length;
+  if(list.length){
+    const top=list.slice(0,6),reps=Math.ceil(8/top.length),items=[];
+    for(let i=0;i<reps*2;i++)top.forEach(m=>items.push(h("span",{class:"tick"},h("b",{text:m.from||"Unknown"}),m.subject||"")));
+    run.replaceChildren(...items);run.style.animationDuration=(top.length*reps*6)+"s";
+  }
+}
+function celebrate(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const box=h("div",{class:"confetti","aria-hidden":"true"});
+  for(let i=0;i<36;i++){
+    const p=h("i",{});box.append(p);
+    const a=Math.PI*(.12+Math.random()*.76),v=200+Math.random()*460,x=Math.cos(a)*v,y=-Math.sin(a)*v;
+    p.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+x+"px,"+y+"px) rotate("+(Math.random()*720-360)+"deg)",opacity:1,offset:.65},
+      {transform:"translate("+x*1.12+"px,"+(y+180)+"px) rotate("+(Math.random()*900-450)+"deg)",opacity:0}],
+      {duration:1100+Math.random()*700,easing:"cubic-bezier(.16,1,.3,1)",fill:"forwards"});
+  }
+  document.body.append(box);setTimeout(()=>box.remove(),2000);
+}
+function render(){tipOff();renderBrands();renderItems();renderPicks();renderMail();setSync()}
 
 const setVal=(id,v)=>{$(id).value=v==null?"":v};
 function openBrand(b,list){
@@ -595,7 +707,7 @@ function openListing(b){
 }
 function openItem(it){
   editing.item=it?it.id:null;
-  $("dlg-item-title").textContent=it?"Edit piece":"Add piece";
+  $("dlg-item-title").textContent=it&&it.id?"Edit piece":"Add piece";
   it=it||{status:"ordered",platform:"depop",bought:today()};
   setVal("i-brand",it.brand);setVal("i-name",it.name);setVal("i-size",it.size);
   setVal("i-status",["ordered","in hand","listed"].includes(it.status)?it.status:"in hand");
@@ -621,13 +733,13 @@ function hide(id){const d=$(id);if(d.close)d.close();else d.removeAttribute("ope
 
 const hot=window.claude&&window.claude.hot;
 function draft(){
-  const d=document.querySelector("dialog[open]");if(!d)return {open:[...open]};
+  const d=[...document.querySelectorAll("dialog")].find(x=>x.open);if(!d)return {open:[...open]};
   const vals={};d.querySelectorAll("input,select,textarea").forEach(e=>{vals[e.id]=e.value});
   return {dlg:d.id,edit:editing[d.id.slice(4)]||null,title:d.querySelector("h2").textContent,vals,open:[...open]};
 }
 function snap(){try{if(hot&&hot.snapshot)hot.snapshot(draft)}catch(e){}}
 
-const VIEWS=["home","drops","hot","watch","inventory","performance"];
+const VIEWS=["home","drops","hot","watch","picks","inbox","inventory","performance"];
 let origin=null;
 function route(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
@@ -635,7 +747,9 @@ function route(){
   const el=$("view-"+v);
   if(origin&&v!=="home"){const r=el.getBoundingClientRect();el.style.transformOrigin=(origin.x-r.left)+"px "+(origin.y-r.top)+"px"}
   else el.style.transformOrigin="50% 0";
-  origin=null;el.classList.remove("grow");void el.offsetWidth;el.classList.add("grow");
+  origin=null;el.classList.remove("grow","rise");void el.offsetWidth;el.classList.add(v==="home"?"rise":"grow");
+  if(shown==="inbox"&&v!=="inbox")markSeen();
+  shown=v;
   window.scrollTo(0,0);
 }
 function listen(name){
@@ -723,7 +837,10 @@ function start(saved){
     const ret=$("c-outcome").value==="returned",amt=n($("c-amount").value),when=$("c-date").value||today();
     const data=ret?{status:"returned",refund:amt,soldOn:when}
       :{status:"sold",soldPrice:amt,soldPlatform:$("c-platform").value,shipOut:n($("c-shipout").value),soldOn:when};
-    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It’s in Money made now."));
+    const was=state.items.find(i=>i.id===editing.close),pr=was?closedProfit(Object.assign({},was,data)):0;
+    write(db.doc("items/"+editing.close).update(data),()=>{
+      toast(ret?"Marked returned.":"Sold for "+money(amt)+". "+(pr>=0?signed(pr)+" banked.":signed(pr)+" on this one."));
+      if(!ret&&pr>0)celebrate()});
     hide("dlg-close");
   });
 
@@ -740,7 +857,7 @@ function start(saved){
   Promise.resolve(use).then(x=>{
     db=x;
     if(!db){state.noDb=true;clearTimeout(timer);render();return}
-    listen("brands");listen("items");listen("products");
+    listen("brands");listen("items");listen("products");listen("picks");listen("emails");
   },()=>{state.noDb=true;clearTimeout(timer);render()});
 }
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});

@@ -12,11 +12,11 @@
   const API = "/api/resale";
   const KEY = "resale.key";
   const CACHE = "resale.cache";
-  const COLS = ["brands", "products", "items"];
+  const COLS = ["brands", "products", "items", "picks", "emails"];
   const REFRESH_MS = 60000;
 
   const clone = x => JSON.parse(JSON.stringify(x));
-  const empty = () => ({ brands: {}, products: {}, items: {} });
+  const empty = () => ({ brands: {}, products: {}, items: {}, picks: {}, emails: {} });
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const fix = d => { const o = d && typeof d === "object" ? d : {}; COLS.forEach(c => { if (!o[c] || typeof o[c] !== "object" || Array.isArray(o[c])) o[c] = {}; }); return o; };
 
@@ -35,7 +35,7 @@
     try { key = localStorage.getItem(KEY) || ""; } catch (e) { key = ""; }
     let base = 0, server = empty(), pending = [], local = empty();
     let loaded = false, flushing = false, failed = null;
-    const subs = { brands: [], products: [], items: [] };
+    const subs = { brands: [], products: [], items: [], picks: [], emails: [] };
 
     function rebuild() { local = clone(server); pending.forEach(op => apply(local, op)); }
     function emit() {

@@ -4,7 +4,7 @@
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem; --text-4xl: 2.488rem; --text-5xl: 2.986rem; --text-6xl: 3.583rem; --text-figure: 5.16rem;
   --text-display: 1.44rem; --text-section: 1.2rem; --text-title: 1.2rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-view: 320ms;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-view: 320ms; --dur-rise: 520ms; --step-rise: 55ms;
   --container: 1440px; --gutter: 64px;
   --z-base: 1; --z-raised: 10; --z-toast: 500; --z-tooltip: 600;
   /* espresso, dark enough to read as black coffee, with one confident pink: the owner's "brown background" and "pink accents" without the ice cream */
