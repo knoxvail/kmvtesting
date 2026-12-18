@@ -4,173 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resale desk</title>
+<meta name="description" content="Activewear drops, sold comps and inventory.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{ /* layout: a home page of four large bubbles; each grows into its own page with a back button; brand bubbles unfold in place */
-  color-scheme:light;--bg:#FFFFFF;--surface:#FFFFFF;--ink:#3B2416;--muted:#7A6457;--line:#DDD5CE;--chip:#F3EEE9;--blush:#FBEAF0;
-  --accent:#B0235A;--accent-ink:#FFFFFF;--good:#1B7A4B;--warn:#8F5B00;--bad:#B3322C;
-  --display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
-[hidden]{display:none!important}
-.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:24px}
-h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
 </head>
 <body>
-<div class="wrap">
+<div class="container wrap">
 
-<style>
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
-.top h1{font-size:34px;font-weight:800;font-stretch:125%;letter-spacing:-.01em;line-height:1.05}
-.top h1 a{color:inherit;text-decoration:none}
-.top p{margin:4px 0 0;color:var(--muted)}
-.sync{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
-.sync[data-tone="good"]::before{background:var(--good)}
-.sync[data-tone="warn"]::before{background:var(--warn)}
-.sync[data-tone="bad"]::before{background:var(--bad)}
-</style>
 <header class="top">
-  <div>
-    <h1><a href="#home">Resale desk</a></h1>
-    <p>Resale desk for limited activewear drops.</p>
-  </div>
+  <h1><a href="#home">Resale desk</a></h1>
   <div class="sync" id="sync" role="status">Loading saved data</div>
 </header>
 
-<style>
-.view{display:flex;flex-direction:column;gap:18px}
-.view.grow{animation:grow .32s cubic-bezier(.2,.8,.2,1)}
-@keyframes grow{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
-.bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media (max-width:640px){.bubbles{grid-template-columns:1fr}}
-.bubble{display:flex;flex-direction:column;gap:6px;padding:28px 30px;min-height:210px;border-radius:36px;background:var(--chip);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .18s,box-shadow .18s;min-width:0}
-.bubble:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 14px 34px rgba(59,36,22,.14)}
-.bubble.first{background:var(--blush)}
-.bubble h2{font-size:21px;font-weight:700;font-stretch:112%}
-.bubble .big{font:600 40px/1.1 var(--mono);font-variant-numeric:tabular-nums;margin-top:6px;overflow-wrap:anywhere}
-.bubble p{margin:0;color:var(--muted);font-size:14px}
-.bubble .go{margin-top:auto;padding-top:14px;font-weight:600;color:var(--accent);font-size:14px}
-</style>
-<style>
-.dw{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 32px;padding:34px 36px;min-height:290px;border-radius:44px;text-decoration:none;color:var(--bg);
-  background:radial-gradient(circle at 8% 125%,rgba(242,112,159,.55),transparent 52%),radial-gradient(circle at 96% -30%,rgba(242,112,159,.28),transparent 45%),var(--ink);
-  transition:transform .18s,box-shadow .18s}
-.dw:hover{transform:translateY(-3px) scale(1.008);box-shadow:0 18px 40px rgba(59,36,22,.28)}
-.dw-main{display:flex;flex-direction:column;gap:8px;min-width:0}
-.dw .eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#F9CADA}
-.dw .eyebrow i{width:9px;height:9px;border-radius:50%;background:#F2709F;box-shadow:0 0 0 0 rgba(242,112,159,.7);animation:ping 1.8s infinite}
-@keyframes ping{to{box-shadow:0 0 0 12px rgba(242,112,159,0)}}
-.dw h2{font-size:44px;font-weight:800;font-stretch:125%;line-height:1;letter-spacing:-.01em;margin-top:4px}
-.dw p{margin:0;color:rgba(255,255,255,.76);font-size:15px;max-width:34ch}
-.dw .go{margin-top:auto;padding-top:16px;font-weight:600;font-size:15px}
-.dw-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;align-self:center;min-width:0}
-.dw-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:13px 18px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16)}
-.dw-list b{font:700 16px var(--display);font-stretch:112%}
-.dw-list span{font-size:13px;color:rgba(255,255,255,.78);margin-left:auto;text-align:right}
-.dw-list li.none{color:rgba(255,255,255,.78);font-size:14px}
-@media (max-width:760px){.dw{grid-template-columns:1fr;padding:28px 24px;border-radius:36px}.dw h2{font-size:36px}.dw-list span{margin-left:0;text-align:left}}
-</style>
 <section class="view" id="view-home">
-  <a class="dw" href="#drops">
-    <div class="dw-main">
-      <span class="eyebrow"><i></i><span id="dw-eyebrow">Watching</span></span>
+  <div class="sheet">
+    <a class="dw cell cell-drops" href="#drops">
       <h2>Drop watch</h2>
-      <p>What is dropping and when, across the brands on the hot list.</p>
-      <span class="go">Open →</span>
-    </div>
-    <ul class="dw-list" id="dw-list"></ul>
-  </a>
-  <div class="bubbles">
-    <a class="bubble first" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p><span class="go">Open →</span></a>
-    <a class="bubble" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p><span class="go">Open →</span></a>
-    <a class="bubble" href="#inventory"><h2>Inventory</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p><span class="go">Open →</span></a>
-    <a class="bubble" href="#performance"><h2>Performance</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p><span class="go">Open →</span></a>
+      <ul class="dw-list" id="dw-list"></ul>
+    </a>
+    <a class="bubble cell cell-hot" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p></a>
+    <a class="bubble cell cell-watch" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></a>
+    <a class="bubble cell cell-inv" href="#inventory"><h2>Inventory</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></a>
+    <a class="bubble cell cell-perf" href="#performance"><h2>Performance</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></a>
   </div>
 </section>
 
-<style>
-.back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
-.back:hover{border-color:var(--ink)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.bar h2{font-size:24px;font-weight:700;font-stretch:112%}
-.bar p{margin:2px 0 0;color:var(--muted);max-width:62ch;font-size:14px}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:14px}
-.btn:hover{border-color:var(--ink)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.btn.small{padding:4px 11px;font-size:13px}
-.btn.danger[data-armed]{border-color:var(--bad);color:var(--bad)}
-.chip{display:inline-flex;align-items:center;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-.t-good{color:var(--good)}.t-warn{color:var(--warn)}.t-bad{color:var(--bad)}.t-muted{color:var(--muted)}
-.empty{border:1px dashed var(--line);border-radius:24px;padding:22px;color:var(--muted);background:var(--surface);margin:0}
-.empty.small{padding:14px 16px;border-radius:16px;font-size:14px}
-.stack{display:flex;flex-direction:column;gap:12px}
-.bb{background:var(--surface);border:1px solid var(--line);border-radius:28px;min-width:0;transition:box-shadow .18s}
-.bb:hover,.bb.open{box-shadow:0 8px 26px rgba(59,36,22,.10)}
-.bb-head{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:18px 22px;background:none;border:0;border-radius:28px;cursor:pointer;text-align:left}
-.bb-title{display:flex;flex-direction:column;margin-right:auto;min-width:0}
-.bb-name{font:700 19px var(--display);font-stretch:112%;overflow-wrap:anywhere}
-.bb-sub{font-size:13px;color:var(--muted)}
-.mult{font:600 13px var(--mono);background:var(--chip);border-radius:999px;padding:4px 9px;white-space:nowrap}
-.chev{font-size:14px;color:var(--muted);transition:transform .25s}
-.bb.open .chev{transform:rotate(180deg)}
-.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
-.bb.open .fold{grid-template-rows:1fr}
-.fold-in{overflow:hidden;min-height:0}
-.bb-body{padding:2px 22px 20px;display:flex;flex-direction:column;gap:16px;border-top:1px dashed var(--line);margin-top:0;padding-top:16px}
-.facts{margin:0;display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px 12px;font-size:14px}
-.facts dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
-.facts dd{margin:0;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.acts .meta{margin-right:auto;font-size:12px;color:var(--muted)}
-.acts a{color:var(--accent)}
-</style>
 <section class="view" id="view-drops" hidden>
-  <a class="back" href="#home">← Back</a>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
       <h2>Drop watch</h2>
-      <p>When each hot list brand drops. Daily drop tracking and the text alert are not set up yet.</p>
+      <p>Daily drop tracking and the text alert are not set up yet.</p>
     </div>
   </div>
   <div class="stack" id="list-drops"></div>
 </section>
 
 <section class="view" id="view-hot" hidden>
-  <a class="back" href="#home">← Back</a>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
       <h2>Hot list</h2>
-      <p>Brands with sold listings above retail. Open a brand to see how each product is selling.</p>
     </div>
     <button class="btn primary" type="button" id="add-hot">Add brand</button>
   </div>
   <div class="stack" id="list-hot"></div>
 </section>
 
-<style>
-.box{background:var(--chip);border:1px solid var(--line);border-radius:24px;padding:14px 20px}
-.box summary{cursor:pointer;font:700 15px var(--display);font-stretch:112%}
-.box ol{margin:12px 0 2px;padding-left:20px;columns:2;column-gap:32px;font-size:14px}
-.box li{break-inside:avoid;margin-bottom:6px}
-.box li b{font-weight:600}
-@media (max-width:760px){.box ol{columns:1}}
-</style>
 <section class="view" id="view-watch" hidden>
-  <a class="back" href="#home">← Back</a>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
       <h2>Up and coming</h2>
-      <p>Brands to review. Log sold listings on a brand, and promote it when it passes rule 4 of the buy box.</p>
+      <p>Promote a brand when it passes rule 4 of the buy box.</p>
     </div>
     <button class="btn primary" type="button" id="add-watch">Add brand</button>
   </div>
@@ -181,7 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <li><b>One-off.</b> A print or colorway the brand is known for, released once.</li>
       <li><b>Retail.</b> Between $65 and $150.</li>
       <li><b>Comps.</b> At least 10 sold new-with-tags listings in 30 days at 1.5x retail or better.</li>
-      <li><b>Sold out.</b> Gone from the brand's site within 48 hours, no restock announced.</li>
+      <li><b>Sold out.</b> Gone from the brand’s site within 48 hours, no restock announced.</li>
       <li><b>Size.</b> XS/S and S/M first.</li>
       <li><b>Returnable.</b> Full price only, never final sale.</li>
       <li><b>Not mass.</b> Brand is not yet in big-box retail.</li>
@@ -191,55 +80,16 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="stack" id="list-watch"></div>
 </section>
 
-<style>
-.sell{display:flex;flex-direction:column;gap:12px}
-.sell-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.sell h4{font-size:15px;font-weight:700;font-stretch:112%}
-.pchips{display:flex;flex-wrap:wrap;gap:6px}
-.pchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;max-width:100%;text-align:left}
-.pchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.fig{margin:0;border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px;min-width:0}
-.fig figcaption{font-size:13px;color:var(--muted);margin-bottom:6px}
-.fig figcaption b{color:var(--ink);font-weight:600}
-.fig svg{display:block;width:100%;height:auto;overflow:visible}
-.fig text{font:11px var(--mono);fill:var(--muted)}
-.fig text.lab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
-.fig .hit{fill:transparent;cursor:pointer}
-.lst summary{cursor:pointer;font-size:13px;color:var(--muted)}
-.lst ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
-.lst li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lst li span{font-family:var(--mono)}
-.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px}
-table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-td.r,th.r{text-align:right}
-td.num{white-space:nowrap}
-td .sub{display:block;font-size:12px;color:var(--muted)}
-td .name{font-weight:600}
-td.acts-c{white-space:nowrap}
-td.acts-c .btn{margin-left:4px}
-tr.example td{background:var(--chip)}
-tr.picked td{background:var(--chip)}
-.note{font-size:13px;color:var(--muted);max-width:80ch;margin:0}
-#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font:12px var(--mono);padding:6px 9px;border-radius:8px;white-space:nowrap}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile{background:var(--chip);border:1px solid var(--line);border-radius:22px;padding:14px 18px;min-width:0}
-.tile span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.tile b{display:block;font:600 22px/1.25 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-</style>
 <section class="view" id="view-inventory" hidden>
-  <a class="back" href="#home">← Back</a>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
       <h2>Inventory</h2>
-      <p>What we hold and what to list it for. Add the comp (what the same piece sold for) and the page does the fee math.</p>
+      <p>Add the comp (what the same piece sold for) and the page does the fee math.</p>
     </div>
     <button class="btn primary" type="button" id="add-item">Add piece</button>
   </div>
-  <div class="tiles">
+  <div class="tiles three">
     <div class="tile"><span>Cash in stock</span><b id="i-cash"></b></div>
     <div class="tile"><span>Open pieces</span><b id="i-open"></b></div>
     <div class="tile"><span>Listed</span><b id="i-listed"></b></div>
@@ -255,18 +105,11 @@ tr.picked td{background:var(--chip)}
   <p class="note">Cost in is price plus tax plus inbound shipping. List at is the comp plus 10% of room for offers, rounded up to $5. With no comp it is the price that nets 25% on cost. Fees used: Depop 3.3% + $0.45, Poshmark 20%, Mercari 12.9% + $0.50. Check each platform before trusting them.</p>
 </section>
 
-<style>
-.meter{display:block;height:8px;border-radius:4px;background:var(--chip);min-width:90px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--good);border-radius:4px}
-.meter i.neg{background:var(--bad)}
-h3.sec{font-size:15px;font-weight:700;font-stretch:112%;margin-top:6px}
-</style>
 <section class="view" id="view-performance" hidden>
-  <a class="back" href="#home">← Back</a>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
   <div class="bar">
     <div>
       <h2>Performance</h2>
-      <p>Every closed piece, sold or returned, with what it made after fees.</p>
     </div>
   </div>
   <div class="tiles">
@@ -294,21 +137,6 @@ h3.sec{font-size:15px;font-weight:700;font-stretch:112%;margin-top:6px}
 </section>
 
 </div>
-
-<style>
-dialog{border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);padding:0;width:min(580px,calc(100vw - 32px));max-height:calc(100% - 32px)}
-dialog::backdrop{background:rgba(59,36,22,.45)}
-dialog form{padding:22px;display:flex;flex-direction:column;gap:14px}
-dialog h2{font-size:19px;font-weight:700;font-stretch:112%}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fields .wide{grid-column:1/-1}
-@media (max-width:480px){.fields{grid-template-columns:1fr}}
-.fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
-.fields input,.fields select,.fields textarea{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink);width:100%;font-size:15px}
-.fields textarea{min-height:64px;resize:vertical}
-.rowend{display:flex;justify-content:flex-end;gap:8px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;max-width:calc(100vw - 32px);z-index:30}
-</style>
 
 <dialog id="dlg-brand" aria-labelledby="dlg-brand-title">
   <form id="form-brand">
@@ -396,13 +224,13 @@ dialog h2{font-size:19px;font-weight:700;font-stretch:112%}
 <dialog id="dlg-key" aria-labelledby="dlg-key-title">
   <form id="form-key">
     <h2 id="dlg-key-title">Passphrase</h2>
-    <p class="note" style="margin:0">The desk's data is saved behind a passphrase. This device remembers it after the first time.</p>
+    <p class="note">The desk’s data is saved behind a passphrase. This device remembers it after the first time.</p>
     <div class="fields">
-      <label class="wide" for="k-pass">Passphrase<input id="k-pass" type="password" required autocomplete="current-password" style="font-size:16px;min-height:44px"></label>
+      <label class="wide" for="k-pass">Passphrase<input id="k-pass" type="password" required autocomplete="current-password"></label>
     </div>
-    <p id="k-wrong" class="t-bad" style="margin:0;font-size:14px" role="alert" hidden>That passphrase didn't work. Try again.</p>
+    <p id="k-wrong" class="key-wrong" role="alert" hidden>That passphrase didn’t work. Try again.</p>
     <div class="rowend">
-      <button class="btn primary" type="submit" style="min-height:44px;padding:0 20px">Open the desk</button>
+      <button class="btn primary" type="submit">Open the desk</button>
     </div>
   </form>
 </dialog>
@@ -433,6 +261,8 @@ function s(tag,attrs,...kids){
   for(const c of kids.flat()){if(c!=null)e.append(c.nodeType?c:document.createTextNode(String(c)))}
   return e;
 }
+function plus(){return s("svg",{class:"plus",viewBox:"0 0 16 16",width:16,height:16,"aria-hidden":"true"},s("path",{d:"M8 1v14M1 8h14",fill:"none",stroke:"currentColor","stroke-width":2}))}
+function lines(el,arr){el.replaceChildren(...arr.filter(Boolean).map(t=>typeof t==="string"?h("span",{text:t}):t))}
 const PLATFORMS={depop:{label:"Depop",pct:.033,fixed:.45},poshmark:{label:"Poshmark",pct:.20,fixed:0},mercari:{label:"Mercari",pct:.129,fixed:.50},direct:{label:"Direct",pct:0,fixed:0}};
 const plat=p=>PLATFORMS[p]?p:"depop";
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
@@ -487,10 +317,10 @@ const EXAMPLE={brand:"Dairy Boy",name:"Funky Fleece, Decoy Camo in Pink",size:"X
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},4200)}
 function setSync(){
   const el=$("sync");let tone="muted",text="Loading saved data";
-  if(state.noDb){tone="warn";text="Saving is off. The storage script didn't load."}
-  else if(state.err){tone="bad";text=state.err.code==="not_set_up"||state.err.code==="no_database"?"Saving isn't set up on the server yet.":"Saved data can't be reached right now. Reload to try again."}
-  else if(state.ready.brands&&state.ready.items&&state.ready.products){tone="good";text="Saved. Changes show on every device."}
-  else if(state.slow){tone="warn";text="Can't reach saved data yet. What shows may be out of date."}
+  if(state.noDb){tone="warn";text="Saving is off. The storage script didn’t load."}
+  else if(state.err){tone="bad";text=state.err.code==="not_set_up"||state.err.code==="no_database"?"Saving isn’t set up on the server yet.":"Saved data can’t be reached right now. Reload to try again."}
+  else if(state.ready.brands&&state.ready.items&&state.ready.products){tone="good";text="Saved"}
+  else if(state.slow){tone="warn";text="Can’t reach saved data yet. What shows may be out of date."}
   el.dataset.tone=tone;el.textContent=text;
 }
 function arm(btn,fn){
@@ -500,7 +330,7 @@ function arm(btn,fn){
 }
 function write(promise,done){
   promise.then(x=>{if(done)done(x)},e=>{
-    toast(e&&e.code==="invalid_argument"?"That didn't save. This view may be read-only.":"That didn't save. Try again in a moment.")});
+    toast(e&&e.code==="invalid_argument"?"That didn’t save. This view may be read-only.":"That didn’t save. Try again in a moment.")});
 }
 function needDb(){if(db)return true;toast("Saving is off in this view.");return false}
 
@@ -511,7 +341,7 @@ function tipOff(){$("tip").hidden=true}
 function chart(prod,st){
   const pts=(prod.listings||[]).filter(l=>l&&n(l.p)>0&&isFinite(Date.parse(l.d)));
   if(!pts.length)return h("p",{class:"empty small",text:"None of these listings has a date yet, so there is nothing to plot. The averages still count them."});
-  const W=680,H=230,m={l:50,r:14,t:18,b:28};
+  const small=innerWidth<640,W=small?340:innerWidth<1000?680:1040,H=small?210:240,m={l:small?40:50,r:14,t:18,b:28};
   const ys=pts.map(l=>n(l.p));ys.push(st.avg);if(st.retail)ys.push(st.retail);
   let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<10){hi+=10;lo-=10}
   const step=niceStep(hi-lo);
@@ -524,23 +354,23 @@ function chart(prod,st){
   const years=new Date(x0).getFullYear()!==new Date(x1).getFullYear();
   const svg=s("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":prod.name+": "+pts.length+" sold listings by listing date, average "+usd0.format(st.avg)+(st.retail?", retail "+usd0.format(st.retail):"")});
   for(let v=lo;v<=hi+1e-9;v+=step){
-    svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:"var(--line)","stroke-width":1}),
+    svg.append(s("line",{class:"grid",x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)}),
       s("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},usd0.format(v)));
   }
   for(let i=0;i<4;i++){const t=x0+pad+(x1-x0-2*pad)*i/3;
     svg.append(s("text",{x:X(t),y:H-8,"text-anchor":i===0?"start":i===3?"end":"middle"},shortDate(t,years)))}
   if(st.retail){
-    svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(st.retail),y2:Y(st.retail),stroke:"var(--muted)","stroke-width":1.5,"stroke-dasharray":"5 4"}),
+    svg.append(s("line",{class:"retail",x1:m.l,x2:W-m.r,y1:Y(st.retail),y2:Y(st.retail)}),
       s("text",{class:"lab",x:m.l+6,y:Y(st.retail)-6},"Retail "+usd0.format(st.retail)));
   }
-  svg.append(s("line",{x1:m.l,x2:W-m.r,y1:Y(st.avg),y2:Y(st.avg),stroke:"var(--ink)","stroke-width":2}),
+  svg.append(s("line",{class:"avg",x1:m.l,x2:W-m.r,y1:Y(st.avg),y2:Y(st.avg)}),
     s("text",{class:"lab",x:W-m.r-6,y:Y(st.avg)-6,"text-anchor":"end"},"Avg "+usd0.format(st.avg)));
   pts.forEach((l,i)=>{
-    const cx=X(xs[i]),cy=Y(n(l.p)),label=usd0.format(n(l.p))+" · listed "+shortDate(l.d,years)+(l.s?" · "+l.s:"")+(l.w?" · "+l.w:"");
+    const cx=X(xs[i]),cy=Y(n(l.p)),label=usd0.format(n(l.p))+", listed "+shortDate(l.d,years)+(l.s?", "+l.s:"")+(l.w?", "+l.w:"");
     const hit=s("circle",{class:"hit",cx,cy,r:13,tabindex:0,"aria-label":label});
     hit.addEventListener("pointermove",ev=>tipOn(ev,label));hit.addEventListener("pointerleave",tipOff);
     hit.addEventListener("focus",()=>{const r=hit.getBoundingClientRect();tipOn({clientX:r.left+r.width/2,clientY:r.top},label)});hit.addEventListener("blur",tipOff);
-    svg.append(s("circle",{cx,cy,r:5.5,fill:"var(--accent)","fill-opacity":.85,stroke:"var(--surface)","stroke-width":2}),hit);
+    svg.append(s("circle",{class:"dot",cx,cy,r:5}),hit);
   });
   return svg;
 }
@@ -549,8 +379,8 @@ function defaultPick(prods){
 }
 function sellingBlock(b,prods){
   const wrap=h("div",{class:"sell"},
-    h("div",{class:"sell-head"},h("h4",{text:"How it's selling"}),
-      h("button",{class:"btn small primary",type:"button",text:"Add sold listing",onclick:()=>openListing(b)})));
+    h("div",{class:"sell-head"},h("h3",{text:"How it’s selling"}),
+      h("button",{class:"btn small",type:"button",text:"Add sold listing",onclick:()=>openListing(b)})));
   if(!prods.length){
     wrap.append(h("p",{class:"empty small",text:"No sold listings logged yet. Add one each time you find a sold comp and the chart and averages build here."}));
     return wrap;
@@ -568,7 +398,7 @@ function sellingBlock(b,prods){
       const rm=h("button",{class:"btn small danger",type:"button",text:"Remove"});
       rm.addEventListener("click",()=>{if(needDb())arm(rm,()=>{
         const next=(pick.listings||[]).filter((_,j)=>j!==x.i);write(db.doc("products/"+pick.id).update({listings:next}))})});
-      return h("li",{},h("span",{text:usd0.format(n(x.l.p))}),[x.l.d?"listed "+shortDate(x.l.d,true):"no date",x.l.s,x.l.w].filter(Boolean).join(" · "),rm)}))));
+      return h("li",{},h("span",{text:usd0.format(n(x.l.p))}),[x.l.d?"listed "+shortDate(x.l.d,true):"no date",x.l.s,x.l.w].filter(Boolean).join(", "),rm)}))));
   const rows=prods.map(p=>({p,st:stats(p)})).sort((a,b)=>(b.st.mult||0)-(a.st.mult||0)||b.st.n-a.st.n);
   wrap.append(h("div",{class:"tablewrap"},h("table",{},
     h("thead",{},h("tr",{},h("th",{text:"Product"}),h("th",{class:"r",text:"Listings"}),h("th",{class:"r",text:"Avg sold"}),h("th",{class:"r",text:"Low to high"}),
@@ -593,7 +423,7 @@ function brandStats(b){
   const prods=state.products.filter(p=>p.brandId===b.id),sts=prods.map(stats);
   return {prods,count:sum(sts.map(x=>x.n)),best:Math.max(0,...sts.map(x=>x.mult||0))};
 }
-function brandBubble(b){
+function brandBubble(b,showMult){
   const hot=b.list==="hot";let tone,label;
   if(hot){tone=b.verdict==="buy"?"good":"warn";label=b.verdict==="buy"?"Buy":"Selective"}
   else{tone={lead:"good",checking:"warn",failed:"bad"}[b.status]||"muted";label={lead:"Strong lead",checking:"Checking",failed:"Failed the box"}[b.status]||"Unchecked"}
@@ -610,15 +440,15 @@ function brandBubble(b){
     bs.prods.forEach(p=>write(db.doc("products/"+p.id).delete()));write(db.doc("brands/"+b.id).delete())})});
   const isOpen=open.has(b.id);
   const head=h("button",{class:"bb-head",type:"button","aria-expanded":String(isOpen)},
+    showMult?h("span",{class:"bb-mult",title:"Best product’s average sold price as a multiple of retail"},mult?[h("b",{text:mult.toFixed(1)+"x"}),h("small",{text:"retail"})]:null):null,
     h("span",{class:"bb-title"},h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{class:"bb-sub",text:sub})),
-    mult?h("span",{class:"mult",title:"Best product's average sold price as a multiple of retail",text:mult.toFixed(1)+"x retail"}):null,
-    h("span",{class:"chip t-"+tone,text:label}),h("span",{class:"chev","aria-hidden":"true",text:"▾"}));
+    h("span",{class:"tag t-"+tone,text:label}),plus());
   const art=h("article",{class:"bb"+(isOpen?" open":"")},head,
     h("div",{class:"fold"},h("div",{class:"fold-in"},h("div",{class:"bb-body"},
       facts.length?h("dl",{class:"facts"},facts):null,
       sellingBlock(b,bs.prods),
       h("div",{class:"acts"},
-        h("span",{class:"meta"},b.checked?"Checked "+shortDate(b.checked):"",b.checked&&site?" · ":"",site),
+        h("span",{class:"meta"},b.checked?h("span",{text:"Checked "+shortDate(b.checked)}):null,site),
         h("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openBrand(b)}),
         h("button",{class:"btn small",type:"button",text:hot?"Move to watch":"Promote to hot",onclick:()=>{
           if(needDb())write(db.doc("brands/"+b.id).update(hot?{list:"watch",status:"checking"}:{list:"hot",verdict:b.verdict||"selective",checked:today()}))}}),
@@ -636,26 +466,26 @@ function renderBrands(){
   [["list-hot",hot,"No brands on the hot list yet. Add one, or promote one from Up and coming."],
    ["list-watch",watch,"Nothing on the watch list yet. Add a brand to review."]].forEach(x=>{
     const box=$(x[0]);
-    if(x[1].length)box.replaceChildren(...x[1].map(brandBubble));
+    const anyMult=x[1].some(b=>best(b)>0);
+    if(x[1].length)box.replaceChildren(...x[1].map(b=>brandBubble(b,anyMult)));
     else box.replaceChildren(h("p",{class:"empty",text:known?x[2]:"Loading saved brands"}));
   });
   $("brand-names").replaceChildren(...state.brands.map(b=>h("option",{value:b.name||""})));
   const short=t=>{t=String(t||"").trim();const i=t.indexOf(". ");return (i>0?t.slice(0,i):t).replace(/\.$/,"")};
   const drops=hot.filter(b=>b.cadence);
-  $("dw-eyebrow").textContent=!known?"Loading":"Watching "+hot.length+(hot.length===1?" brand":" brands");
   $("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>h("li",{},h("b",{text:b.name||"Unnamed"}),h("span",{text:short(b.cadence)})))
     :[h("li",{class:"none",text:known?"Add a drop cadence to a hot list brand and it shows here.":"Loading saved brands"})]));
   $("list-drops").replaceChildren(...(drops.length?drops.map(b=>{
     const site=(typeof b.url==="string"&&b.url.indexOf("https://")===0)?h("a",{href:b.url,rel:"noopener",text:"Site"}):null;
-    return h("article",{class:"bb"},h("div",{class:"bb-body",style:"border-top:0"},
-      h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{text:b.cadence}),site?h("div",{class:"acts"},site):null))})
+    return h("article",{class:"bb"},h("div",{class:"bb-body bb-row"},
+      h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{class:"bb-when",text:b.cadence}),site))})
     :[h("p",{class:"empty",text:known?"No drop cadence saved on any hot list brand yet.":"Loading saved brands"})]));
   const tracked=sum(hot.map(b=>brandStats(b).count)),top=hot[0];
   $("h-hot").textContent=known?hot.length:"";
-  $("h-hot-sub").textContent=!known?"Loading":hot.length?(hot.length===1?"brand":"brands")+" · "+tracked+" sold listings tracked"+(top&&best(top)?" · top: "+top.name+" at "+best(top).toFixed(1)+"x":""):"No brands yet";
+  lines($("h-hot-sub"),!known?["Loading"]:hot.length?[hot.length===1?"brand":"brands",tracked+" sold listings tracked",top&&best(top)?h("span",{},"Top: "+top.name+" ",h("span",{class:"tag t-good",text:best(top).toFixed(1)+"x"})):""]:["No brands yet"]);
   const leads=watch.filter(b=>b.status==="lead").length;
   $("h-watch").textContent=known?watch.length:"";
-  $("h-watch-sub").textContent=!known?"Loading":watch.length?"to review · "+leads+(leads===1?" strong lead":" strong leads"):"Nothing to review yet";
+  lines($("h-watch-sub"),!known?["Loading"]:watch.length?["to review",leads+(leads===1?" strong lead":" strong leads")]:["Nothing to review yet"]);
 }
 function itemRow(it,example){
   const p=pricing(it),statusTone={ordered:"muted","in hand":"warn",listed:"good"}[it.status]||"muted";
@@ -663,7 +493,7 @@ function itemRow(it,example){
   if(it.returnBy){const tone=p.daysLeft>=0&&p.daysLeft<=3?"bad":"muted";
     ret=[shortDate(it.returnBy),h("span",{class:"sub t-"+tone,text:p.daysLeft<0?"window closed":p.daysLeft===0?"today":p.daysLeft+" days left"})]}
   const acts=[];
-  if(example)acts.push(h("span",{class:"chip t-muted",text:"Example, not saved"}));
+  if(example)acts.push(h("span",{class:"tag t-muted",text:"Example, not saved"}));
   else{
     const del=h("button",{class:"btn small danger",type:"button",text:"Delete"});
     del.addEventListener("click",()=>{if(needDb())arm(del,()=>write(db.doc("items/"+it.id).delete()))});
@@ -671,8 +501,8 @@ function itemRow(it,example){
       h("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openItem(it)}),del);
   }
   return h("tr",{class:example?"example":null},
-    h("td",{},h("span",{class:"name",text:it.name||"Unnamed"}),h("span",{class:"sub",text:[it.brand,it.size].filter(Boolean).join(" · ")}),it.notes?h("span",{class:"sub",text:it.notes}):null),
-    h("td",{},h("span",{class:"chip t-"+statusTone,text:it.status||"ordered"}),
+    h("td",{},h("span",{class:"name",text:it.name||"Unnamed"}),h("span",{class:"sub",text:[it.brand,it.size].filter(Boolean).join(", ")}),it.notes?h("span",{class:"sub",text:it.notes}):null),
+    h("td",{},h("span",{class:"tag"+(it.status==="listed"?" t-good":""),text:it.status||"ordered"}),
       n(it.listPrice)?h("span",{class:"sub num",text:"at "+money(n(it.listPrice))}):null),
     h("td",{class:"r num",text:money(p.total)}),
     h("td",{class:"r num"},money(p.breakEven),h("span",{class:"sub",text:PLATFORMS[p.platform].label})),
@@ -696,10 +526,10 @@ function renderItems(){
   const roi=costClosed?Math.round(profit/costClosed*100)+"%":"n/a",st=bought?Math.round(sold.length/bought*100)+"%":"n/a";
   $("i-cash").textContent=usd0.format(cash);$("i-open").textContent=openItems.length;$("i-listed").textContent=listed;
   $("h-inv").textContent=known?usd0.format(cash):"";
-  $("h-inv-sub").textContent=!known?"Loading":openItems.length?"in stock · "+openItems.length+(openItems.length===1?" open piece":" open pieces")+" · "+listed+" listed":"in stock · nothing bought yet";
+  lines($("h-inv-sub"),!known?["Loading"]:openItems.length?["in stock",openItems.length+(openItems.length===1?" open piece":" open pieces"),listed+" listed"]:["in stock","Nothing bought yet"]);
   $("h-perf").textContent=known?(closed.length?signed(profit):"$0"):"";
   $("h-perf").className="big"+(profit<0?" t-bad":profit>0?" t-good":"");
-  $("h-perf-sub").textContent=!known?"Loading":closed.length?"banked · "+roi+" return on cost · "+st+" sell-through":"banked · no sales yet";
+  lines($("h-perf-sub"),!known?["Loading"]:closed.length?["banked",roi+" return on cost",st+" sell-through"]:["banked","No sales yet"]);
 
   const dts=sold.map(i=>days(i.listedOn||i.bought,i.soldOn)).filter(d=>d!=null&&d>=0);
   $("p-rev").textContent=usd0.format(revenue);
@@ -727,8 +557,8 @@ function renderItems(){
   if(closed.length)lb.replaceChildren(...closed.map(i=>{
     const ret=i.status==="returned",price=ret?n(i.refund):n(i.soldPrice),pr=closedProfit(i),d=ret?null:days(i.listedOn||i.bought,i.soldOn);
     return h("tr",{},h("td",{class:"num",text:shortDate(i.soldOn||"")}),
-      h("td",{},h("span",{class:"name",text:i.name||"Unnamed"}),h("span",{class:"sub",text:[i.brand,i.size].filter(Boolean).join(" · ")})),
-      h("td",{},ret?h("span",{class:"chip t-muted",text:"Returned"}):PLATFORMS[plat(i.soldPlatform)].label),
+      h("td",{},h("span",{class:"name",text:i.name||"Unnamed"}),h("span",{class:"sub",text:[i.brand,i.size].filter(Boolean).join(", ")})),
+      h("td",{},ret?h("span",{class:"tag t-muted",text:"Returned"}):PLATFORMS[plat(i.soldPlatform)].label),
       h("td",{class:"r num",text:money(price)}),
       h("td",{class:"r num",text:ret?"":money(fee(i.soldPlatform,price)+n(i.shipOut))}),
       h("td",{class:"r num",text:money(totalCost(i))}),
@@ -893,7 +723,7 @@ function start(saved){
     const ret=$("c-outcome").value==="returned",amt=n($("c-amount").value),when=$("c-date").value||today();
     const data=ret?{status:"returned",refund:amt,soldOn:when}
       :{status:"sold",soldPrice:amt,soldPlatform:$("c-platform").value,shipOut:n($("c-shipout").value),soldOn:when};
-    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It's in Performance now."));
+    write(db.doc("items/"+editing.close).update(data),()=>toast(ret?"Marked returned.":"Sold. It’s in Performance now."));
     hide("dlg-close");
   });
 
