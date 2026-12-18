@@ -65,6 +65,7 @@ b, strong { font-weight: 500; }
 .dw-list li { display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); flex: 1; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-accent-rule); }
 .dw-list b { font-size: min(var(--text-2xl), 7cqi); overflow-wrap: break-word; }
 .dw-list span { font-size: var(--text-md); line-height: 1.35; color: var(--color-accent-muted); }
+.dw-list .dw-alert { color: var(--color-accent-ink); font-weight: 500; }
 .dw-list li.none { font-size: var(--text-md); }
 @media (max-width: 64rem) {
   .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "drops drops" "hot watch" "picks mail" "inv perf"; }
@@ -116,6 +117,8 @@ h3.sec { font-size: var(--text-xl); margin-top: var(--space-md); }
 .tag::first-letter { text-transform: uppercase; }
 .tag.t-good { background: var(--color-accent); color: var(--color-accent-ink); padding: var(--space-3xs) var(--space-xs); }
 .tag.t-bad { color: var(--color-error); }
+.tag.wrap { white-space: normal; }
+#drops-alerts h3.sec { margin-block: var(--space-lg) var(--space-sm); }
 .tag.t-muted { color: var(--color-muted); }
 .t-good { color: var(--color-accent); }
 .t-bad { color: var(--color-error); }
@@ -260,6 +263,10 @@ td .btn.danger[data-armed], .lst .btn.danger[data-armed] { background: var(--col
 
 /* dialogs */
 dialog { border: 0; border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); padding: 0; width: min(36rem, calc(100% - var(--space-xl))); max-height: calc(100% - var(--space-xl)); }
+dialog.dlg-wide { width: min(46rem, calc(100% - var(--space-xl))); }
+.mail-view { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-lg); }
+.mail-view .empty { padding: var(--space-xl) 0; }
+.mail-frame { width: 100%; height: max(16rem, calc(100dvh - 19rem)); border: 0; background: var(--color-mail-paper); }
 dialog::backdrop { background: var(--color-scrim); }
 dialog form { padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
 dialog h2 { font-size: var(--text-2xl); padding-right: var(--notch); }

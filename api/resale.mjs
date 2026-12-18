@@ -15,7 +15,7 @@ const TABLE = 'plate_state';
 const ROW = 'resale';
 const MAX_BYTES = 3_000_000;
 
-function allow(req, res) {
+export function allow(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const want = process.env.RESALE_KEY;
   if (!want) return true;
@@ -26,7 +26,7 @@ function allow(req, res) {
   return true;
 }
 
-async function current() {
+export async function current() {
   const r = await db(`${TABLE}?id=eq.${ROW}&select=version,updated_at,data`);
   if (!r.ok) throw new Error('db_' + r.status);
   const rows = await r.json();

@@ -40,8 +40,13 @@
   <div class="bar">
     <div>
       <h2>Drop watch</h2>
-      <p>Daily drop tracking and the text alert are not set up yet.</p>
+      <p>Drop and restock emails show here as the brands send them. Text alerts aren’t set up.</p>
     </div>
+  </div>
+  <div id="drops-alerts" hidden>
+    <h3 class="sec">From the inbox</h3>
+    <div class="stack" id="list-alerts"></div>
+    <h3 class="sec">The usual schedule</h3>
   </div>
   <div class="stack" id="list-drops"></div>
 </section>
@@ -244,6 +249,18 @@
       <button class="btn primary" type="submit">Close it out</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="dlg-mail" class="dlg-wide" aria-labelledby="dlg-mail-title">
+  <div class="mail-view">
+    <h2 id="dlg-mail-title"></h2>
+    <p class="note" id="mail-from"></p>
+    <p class="empty small" id="mail-state" role="status"></p>
+    <iframe id="mail-frame" class="mail-frame" title="The email as the brand sent it" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe>
+    <div class="rowend">
+      <button class="btn" type="button" data-close>Close</button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="dlg-key" aria-labelledby="dlg-key-title">
@@ -498,7 +515,9 @@ function renderBrands(){
   $("brand-names").replaceChildren(...state.brands.map(b=>h("option",{value:b.name||""})));
   const short=t=>{t=String(t||"").trim();const i=t.indexOf(". ");return (i>0?t.slice(0,i):t).replace(/\.$/,"")};
   const drops=hot.filter(b=>b.cadence);
-  $("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>h("li",{},h("b",{text:b.name||"Unnamed"}),h("span",{text:short(b.cadence)})))
+  const alerts=dropMail();
+  $("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>{const a=alerts.find(m=>m.brandId===b.id);
+    return h("li",{},h("b",{text:b.name||"Unnamed"}),h("span",{text:short(b.cadence)}),a?h("span",{class:"dw-alert",text:"Email "+shortDate(Date.parse(a.date))+": "+dropLine(a)}):null)})
     :[h("li",{class:"none",text:known?"Add a drop cadence to a hot list brand and it shows here.":"Loading saved brands"})]));
   $("list-drops").replaceChildren(...(drops.length?drops.map(b=>{
     const site=(typeof b.url==="string"&&b.url.indexOf("https://")===0)?h("a",{href:b.url,rel:"noopener",text:"Site"}):null;
@@ -593,6 +612,42 @@ function renderItems(){
         if(needDb())write(db.doc("items/"+i.id).update({status:i.listedOn?"listed":"in hand"}))}})))}));
   else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on a piece in My closet when it sells or goes back.":"Loading"})));
 }
+const dropLine=m=>m.drop.kind+(m.drop.when?", "+m.drop.when:"");
+function dropMail(){const cut=Date.now()-21*864e5;return mailSorted().filter(m=>m.drop&&m.drop.kind&&Date.parse(m.date)>cut)}
+function dateBox(v){const t=Date.parse(v),d=isFinite(t)?new Date(t):null;return h("span",{class:"bb-mult"},d?[h("b",{text:d.getDate()}),h("small",{text:d.toLocaleDateString("en-US",{month:"short"})})]:null)}
+function openMail(m){
+  if(!m.body){location.hash="inbox";return}
+  $("dlg-mail-title").textContent=m.subject||"No subject";
+  $("mail-from").textContent=[m.from,shortDate(Date.parse(m.date))].filter(Boolean).join(", ");
+  const fr=$("mail-frame"),st=$("mail-state");
+  fr.hidden=true;fr.removeAttribute("srcdoc");st.hidden=false;st.textContent="Opening the email";
+  show("dlg-mail");
+  let key="";try{key=localStorage.getItem("resale.key")||""}catch(e){}
+  fetch("/api/resale-mail?id="+encodeURIComponent(m.id),{cache:"no-store",headers:{"x-resale-key":encodeURIComponent(key)}})
+    .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+      // The email is shown in a locked frame: no scripts, nothing but its own pictures and styles, links open in a new tab.
+      fr.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data:; style-src \'unsafe-inline\'; font-src https: data:"><base target="_blank">'+j.html;
+      fr.hidden=false;st.hidden=true;
+    }).catch(()=>{st.textContent="This email couldn’t be opened. Try again in a moment."});
+}
+let bot=null,botAt=0;
+function pullMail(){
+  if(!db||document.hidden||Date.now()-botAt<150000)return;
+  botAt=Date.now();
+  fetch("/api/resale-mail?pull=1",{method:"POST",cache:"no-store"}).then(r=>r.json()).then(j=>{
+    bot=j||null;
+    if(j&&j.added>0){if(db.refresh)db.refresh();toast(j.added===1?"1 new email in the inbox.":j.added+" new emails in the inbox.")}
+    renderMail();
+  }).catch(()=>{});
+}
+function botLine(){
+  if(!bot)return "";
+  if(bot.error==="bot_not_set_up")return " The bot that checks it isn’t switched on yet.";
+  const t=Date.parse(bot.ok?bot.at:bot.lastGood),at=isFinite(t)?new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"";
+  const day=isFinite(t)&&new Date(t).toDateString()===new Date().toDateString()?"today":shortDate(t);
+  if(bot.error)return " The inbox couldn’t be checked just now."+(at?" Last checked "+day+" at "+at+".":"");
+  return at?" Checked "+day+" at "+at+".":"";
+}
 const pickName=x=>x.prod?x.prod.name:(x.p.name||"Unnamed");
 function renderPicks(){
   const known=state.seen.picks||state.noDb;
@@ -634,18 +689,19 @@ function markSeen(){
   renderMail();
 }
 function mailRow(m){
-  const id="mail:"+m.id,isOpen=open.has(id),t=Date.parse(m.date),d=isFinite(t)?new Date(t):null;
+  const id="mail:"+m.id,isOpen=open.has(id),fresh=String(m.date||"")>mailSeen,kind=m.drop&&m.drop.kind;
   const head=h("button",{class:"bb-head",type:"button","aria-expanded":String(isOpen)},
-    h("span",{class:"bb-mult"},d?[h("b",{text:d.getDate()}),h("small",{text:d.toLocaleDateString("en-US",{month:"short"})})]:null),
+    dateBox(m.date),
     h("span",{class:"bb-title"},h("span",{class:"bb-name",text:m.from||"Unknown sender"}),h("span",{class:"bb-sub",text:m.subject||"No subject"})),
-    String(m.date||"")>mailSeen?h("span",{class:"tag t-good",text:"New"}):null,plus());
+    fresh||kind?h("span",{class:"tag t-good",text:kind?(fresh?"New "+kind.toLowerCase():kind):"New"}):null,plus());
   const paras=String(m.text||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   const links=(Array.isArray(m.links)?m.links:[]).filter(l=>l&&typeof l.u==="string"&&l.u.indexOf("https://")===0);
   const art=h("article",{class:"bb"+(isOpen?" open":"")},head,
     h("div",{class:"fold"},h("div",{class:"fold-in"},h("div",{class:"bb-body mail-body"},
+      kind?h("p",{class:"mail-flag",text:dropLine(m)}):null,
       paras.length?paras.map(x=>h("p",{text:x})):h("p",{class:"empty small",text:"No text was saved for this one."}),
       m.note?h("p",{class:"mail-flag",text:m.note}):null,
-      links.length?h("div",{class:"acts"},links.map(l=>h("a",{href:l.u,rel:"noopener",text:l.t||"Open"}))):null))));
+      m.body||links.length?h("div",{class:"acts"},m.body?h("button",{class:"btn small primary",type:"button",text:"Open email",onclick:()=>openMail(m)}):null,links.map(l=>h("a",{href:l.u,rel:"noopener",text:l.t||"Open"}))):null))));
   head.addEventListener("click",()=>{const o=art.classList.toggle("open");head.setAttribute("aria-expanded",String(o));if(o)open.add(id);else open.delete(id)});
   return art;
 }
@@ -655,7 +711,15 @@ function renderMail(){
   lines($("h-mail-sub"),!known?["Loading"]:list.length?[list.length===1?"email":"emails",
     fresh.length?h("span",{class:"tag t-good pop",text:fresh.length+" new"}):"Latest: "+(list[0].from||"Unknown")+", "+shortDate(Date.parse(list[0].date))]:["No emails yet"]);
   const pulled=list.map(m=>String(m.pulled||"")).sort().pop();
-  $("mail-note").textContent="Emails the brands sent to the drop inbox."+(pulled?" Last pulled "+shortDate(pulled)+".":"");
+  $("mail-note").textContent="Emails the brands sent to the drop inbox."+(botLine()||(pulled?" Last pulled "+shortDate(pulled)+".":""));
+  const alerts=dropMail();
+  $("drops-alerts").hidden=!alerts.length;
+  $("list-alerts").replaceChildren(...alerts.map(m=>{
+    const b=h("button",{class:"bb-head",type:"button"},dateBox(m.date),
+      h("span",{class:"bb-title"},h("span",{class:"bb-name",text:m.from||"Unknown sender"}),h("span",{class:"bb-sub",text:m.subject||"No subject"})),
+      h("span",{class:"tag t-good wrap",text:dropLine(m)}));
+    b.addEventListener("click",()=>openMail(m));
+    return h("article",{class:"bb"},b)}));
   const box=$("list-mail");
   if(list.length)box.replaceChildren(...list.map(mailRow));
   else box.replaceChildren(h("p",{class:"empty",text:known?"No brand emails yet. They show here after the next pull from the drop inbox.":"Loading saved emails"}));
@@ -858,6 +922,7 @@ function start(saved){
     db=x;
     if(!db){state.noDb=true;clearTimeout(timer);render();return}
     listen("brands");listen("items");listen("products");listen("picks");listen("emails");
+    setTimeout(pullMail,1500);setInterval(pullMail,300000);document.addEventListener("visibilitychange",pullMail);
   },()=>{state.noDb=true;clearTimeout(timer);render()});
 }
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});

@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/resale-mail",
+      "schedule": "0 15 * * *"
+    }
+  ]
+}

@@ -166,6 +166,7 @@
           delete() { return queue({ t: "delete", c, id }); },
         };
       },
+      refresh,
       forget() { try { localStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) { } },
     };
 

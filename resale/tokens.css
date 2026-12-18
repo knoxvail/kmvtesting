@@ -13,7 +13,7 @@
   --color-rule: oklch(32% 0.028 48); --color-rule-2: oklch(47% 0.03 45);
   --color-accent: oklch(79% 0.135 356); --color-accent-2: oklch(85% 0.1 356); --color-accent-ink: oklch(20% 0.022 48);
   --color-accent-rule: oklch(20% 0.022 48 / 0.3); --color-accent-muted: oklch(33% 0.05 15);
-  --color-focus: oklch(88% 0.1 356); --color-error: oklch(75% 0.15 35); --color-scrim: oklch(10% 0.012 48 / 0.72);
+  --color-focus: oklch(88% 0.1 356); --color-error: oklch(75% 0.15 35); --color-mail-paper: oklch(100% 0 0); --color-scrim: oklch(10% 0.012 48 / 0.72);
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --display-stretch: 125%; --display-weight: 600; --tracking-display: -0.02em;
   --radius-card: 0; --radius-control: 0; --rule-hair: 1px;
