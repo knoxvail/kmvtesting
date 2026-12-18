@@ -20,19 +20,29 @@
 </header>
 
 <section class="view" id="view-home">
-  <a class="ticker" id="ticker" href="#inbox" aria-label="Latest emails. Open the inbox." hidden><span class="ticker-run" id="ticker-run" aria-hidden="true"></span></a>
-  <div class="sheet">
-    <a class="dw cell cell-drops" href="#drops">
-      <h2>Drop watch</h2>
-      <ul class="dw-list" id="dw-list"></ul>
-    </a>
-    <a class="bubble cell cell-hot" href="#hot"><h2>Hot list</h2><div class="big" id="h-hot"></div><p id="h-hot-sub"></p></a>
+  <a class="ticker" id="ticker" href="#inbox" aria-label="Latest emails. Open all emails." hidden><span class="ticker-run" id="ticker-run" aria-hidden="true"></span></a>
+  <div class="sheet" id="sheet">
     <a class="bubble cell cell-watch" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></a>
-    <a class="bubble cell cell-picks" href="#picks"><h2>Picks</h2><div class="big" id="h-picks"></div><p id="h-picks-sub"></p></a>
-    <a class="bubble cell cell-inv" href="#inventory"><h2>My closet</h2><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></a>
-    <a class="bubble cell cell-perf" href="#performance"><h2>Money made</h2><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></a>
-    <a class="bubble cell cell-mail" href="#inbox"><h2>Inbox</h2><div class="big" id="h-mail"></div><p id="h-mail-sub"></p></a>
+    <a class="bubble cell cell-money" href="#money">
+      <h2>Money</h2>
+      <div class="pair">
+        <div><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></div>
+        <div><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></div>
+      </div>
+    </a>
   </div>
+  <p class="also"><span>Across every brand</span><a href="#picks">All picks</a><a href="#inbox">All emails</a><a href="#drops">Drop schedule</a><a href="#hot">Manage brands</a></p>
+</section>
+
+<section class="view" id="view-brand" hidden>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
+  <div class="bar">
+    <div>
+      <h2 id="brand-name"></h2>
+      <p id="brand-sub"></p>
+    </div>
+  </div>
+  <div class="fan" id="brand-body"></div>
 </section>
 
 <section class="view" id="view-drops" hidden>
@@ -516,7 +526,7 @@ function renderBrands(){
   const short=t=>{t=String(t||"").trim();const i=t.indexOf(". ");return (i>0?t.slice(0,i):t).replace(/\.$/,"")};
   const drops=hot.filter(b=>b.cadence);
   const alerts=dropMail();
-  $("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>{const a=alerts.find(m=>m.brandId===b.id);
+  opt("dw-list").replaceChildren(...(drops.length?drops.slice(0,4).map(b=>{const a=alerts.find(m=>m.brandId===b.id);
     return h("li",{},h("b",{text:b.name||"Unnamed"}),h("span",{text:short(b.cadence)}),a?h("span",{class:"dw-alert",text:"Email "+shortDate(Date.parse(a.date))+": "+dropLine(a)}):null)})
     :[h("li",{class:"none",text:known?"Add a drop cadence to a hot list brand and it shows here.":"Loading saved brands"})]));
   $("list-drops").replaceChildren(...(drops.length?drops.map(b=>{
@@ -525,8 +535,8 @@ function renderBrands(){
       h("span",{class:"bb-name",text:b.name||"Unnamed"}),h("span",{class:"bb-when",text:b.cadence}),site))})
     :[h("p",{class:"empty",text:known?"No drop cadence saved on any hot list brand yet.":"Loading saved brands"})]));
   const tracked=sum(hot.map(b=>brandStats(b).count)),top=hot[0];
-  $("h-hot").textContent=known?hot.length:"";
-  lines($("h-hot-sub"),!known?["Loading"]:hot.length?[hot.length===1?"brand":"brands",tracked+" sold listings tracked",top&&best(top)?h("span",{},"Top: "+top.name+" ",h("span",{class:"tag t-good",text:best(top).toFixed(1)+"x"})):""]:["No brands yet"]);
+  opt("h-hot").textContent=known?hot.length:"";
+  lines(opt("h-hot-sub"),!known?["Loading"]:hot.length?[hot.length===1?"brand":"brands",tracked+" sold listings tracked",top&&best(top)?h("span",{},"Top: "+top.name+" ",h("span",{class:"tag t-good",text:best(top).toFixed(1)+"x"})):""]:["No brands yet"]);
   const leads=watch.filter(b=>b.status==="lead").length;
   $("h-watch").textContent=known?watch.length:"";
   lines($("h-watch-sub"),!known?["Loading"]:watch.length?["to review",leads+(leads===1?" strong lead":" strong leads")]:["Nothing to review yet"]);
@@ -649,18 +659,12 @@ function botLine(){
   return at?" Checked "+day+" at "+at+".":"";
 }
 const pickName=x=>x.prod?x.prod.name:(x.p.name||"Unnamed");
-function renderPicks(){
-  const known=state.seen.picks||state.noDb;
-  const list=state.picks.slice().sort((a,b)=>n(a.rank)-n(b.rank)).map(p=>{
+function pickList(){
+  return state.picks.slice().sort((a,b)=>n(a.rank)-n(b.rank)).map(p=>{
     const prod=state.products.find(x=>x.id===p.productId);
     return {p,prod,st:prod?stats(prod):null,b:state.brands.find(x=>x.id===p.brandId)}});
-  const top=list[0];
-  $("h-picks").textContent=known?list.length:"";
-  lines($("h-picks-sub"),!known?["Loading"]:list.length?["to buy",
-    h("span",{},"Top: "+pickName(top)+" ",top.st&&top.st.mult?h("span",{class:"tag t-good",text:top.st.mult.toFixed(1)+"x"}):null)]:["No picks yet"]);
-  const box=$("list-picks");
-  if(!list.length){box.replaceChildren(h("p",{class:"empty",text:known?"No picks right now. New ones show here when the sold listings support them.":"Loading saved picks"}));return}
-  box.replaceChildren(...list.map((x,i)=>{
+}
+function pickCard(x,i){
     const st=x.st,name=pickName(x),brand=x.b?x.b.name:(x.p.brand||"");
     const pass=h("button",{class:"btn small danger",type:"button",text:"Pass"});
     pass.addEventListener("click",()=>{if(needDb())arm(pass,()=>write(db.doc("picks/"+x.p.id).delete()))});
@@ -680,7 +684,64 @@ function renderPicks(){
         h("span",{class:"meta"},h("span",{class:"tag "+(solid?"t-good":"t-muted"),text:solid?"Solid comps":"Thin comps"})),
         h("button",{class:"btn small",type:"button",text:"Got it",onclick:()=>{
           if(needDb())openItem({brand,name,size:x.p.size,cost:st&&st.retail?st.retail:"",comp:st&&st.n?Math.round(st.avg):"",status:"ordered",platform:"depop",bought:today()})}}),
-        pass))}));
+        pass))}
+function renderPicks(){
+  const known=state.seen.picks||state.noDb,list=pickList(),box=$("list-picks");
+  if(!list.length){box.replaceChildren(h("p",{class:"empty",text:known?"No picks right now. New ones show here when the sold listings support them.":"Loading saved picks"}));return}
+  box.replaceChildren(...list.map(pickCard));
+}
+const opt=id=>$(id)||document.createElement("i");
+const firstLine=s=>{s=String(s||"").trim();const i=s.indexOf(". ");return (i>0?s.slice(0,i):s).replace(/\.$/,"")};
+function hotBrands(){
+  const best=b=>brandStats(b).best||n(b.multiple);
+  return state.brands.filter(b=>b.list==="hot").sort((a,b)=>best(b)-best(a)||String(a.name).localeCompare(String(b.name)));
+}
+// Home: one cell per brand on the watchlist. The top brand gets the pink slab.
+function renderHome(){
+  const sheet=$("sheet"),after=sheet.querySelector(".cell-watch"),known=state.seen.brands||state.noDb;
+  sheet.querySelectorAll(".cell-brand").forEach(e=>e.remove());
+  const alerts=dropMail(),sorted=mailSorted(),picks=pickList();
+  const cells=hotBrands().map((b,i)=>{
+    const bs=brandStats(b),mult=bs.best||n(b.multiple),mine=picks.filter(x=>x.p.brandId===b.id),mails=sorted.filter(m=>m.brandId===b.id);
+    const fresh=mails.filter(m=>String(m.date||"")>mailSeen).length,a=alerts.find(m=>m.brandId===b.id),top=mine[0];
+    const counts=[mine.length?mine.length+" to buy":"",mails.length?mails.length+(mails.length===1?" email":" emails"):""].filter(Boolean).join(", ");
+    const lead=i===0;
+    return h("a",{class:"bubble cell cell-brand"+(lead?" cell-drops":""),href:"#brand/"+encodeURIComponent(b.id)},
+      h("h2",{text:b.name||"Unnamed"}),
+      lead?h("ul",{class:"dw-list"},
+        h("li",{},h("b",{text:a?a.drop.kind:"Drops"}),h("span",{class:a?"dw-alert":null,text:a?(a.drop.when||a.subject||""):firstLine(b.cadence)||"No schedule saved"})),
+        top?h("li",{},h("b",{text:"Top pick"}),h("span",{text:pickName(top)+(top.st&&top.st.mult?", "+top.st.mult.toFixed(1)+"x":"")})):null,
+        mails[0]?h("li",{},h("b",{text:"Last email"}),h("span",{text:(mails[0].subject||"No subject")+", "+shortDate(Date.parse(mails[0].date))})):null):null,
+      h("div",{class:"big",text:mult?mult.toFixed(1)+"x":""}),
+      h("p",{},h("span",{text:mult?"best resale against retail":"no sold listings yet"}),
+        lead?null:(a?h("span",{class:"tag t-good wrap",text:dropLine(a)}):h("span",{text:firstLine(b.cadence)})),
+        counts?h("span",{text:counts}):null,
+        fresh?h("span",{class:"tag t-good",text:fresh+" new"}):null));
+  });
+  if(!cells.length)cells.push(h("div",{class:"cell cell-brand"},h("h2",{text:"Brands"}),h("p",{},h("span",{text:known?"No brands on the watchlist yet. Add one under Manage brands.":"Loading saved brands"}))));
+  cells.forEach(x=>sheet.insertBefore(x,after));
+}
+// One brand, everything about it: what is coming, what arrived, what to buy, what sells.
+let brandId=null;
+function renderBrand(){
+  const box=$("brand-body");if(!box||brandId===null)return;
+  const b=state.brands.find(x=>x.id===brandId);
+  $("brand-name").textContent=b?(b.name||"Unnamed"):"Brand";
+  $("brand-sub").textContent=b?(b.cadence||""):"";
+  if(!b){box.replaceChildren(h("p",{class:"empty",text:state.seen.brands||state.noDb?"That brand isn’t on the desk.":"Loading saved brands"}));return}
+  const bs=brandStats(b),mult=bs.best||n(b.multiple);
+  const mails=mailSorted().filter(m=>m.brandId===b.id),mine=pickList().filter(x=>x.p.brandId===b.id),alert=dropMail().find(m=>m.brandId===b.id);
+  const tile=(k,v)=>h("div",{class:"tile"},h("span",{text:k}),h("b",{text:String(v)}));
+  const part=(title,...kids)=>h("section",{class:"part"},h("h3",{class:"sec",text:title}),kids);
+  const notes=brandBubble(b,true).querySelector(".bb-body");
+  box.replaceChildren(...[
+    alert?h("button",{class:"brand-alert",type:"button",onclick:()=>openMail(alert)},h("b",{text:dropLine(alert)}),
+      h("span",{text:"From “"+(alert.subject||"No subject")+"”, "+shortDate(Date.parse(alert.date))+". Open the email."})):null,
+    h("div",{class:"tiles four"},tile("Best resale",mult?mult.toFixed(1)+"x":"None yet"),tile("Sold listings",bs.count),tile("To buy",mine.length),tile("Emails",mails.length)),
+    part("Latest emails",mails.length?h("div",{class:"stack"},mails.slice(0,6).map(mailRow)):h("p",{class:"empty",text:"No emails from "+(b.name||"this brand")+" yet."})),
+    part("To buy",mine.length?h("div",{class:"picks"},mine.map(pickCard)):h("p",{class:"empty",text:"No picks for "+(b.name||"this brand")+" right now."})),
+    part("What sells",h("div",{class:"brand-notes"},notes)),
+  ].filter(Boolean));
 }
 let mailSeen="",shown=null;
 try{mailSeen=localStorage.getItem("resale.mailSeen")||""}catch(e){}
@@ -709,8 +770,8 @@ function mailRow(m){
 }
 function renderMail(){
   const known=state.seen.emails||state.noDb,list=mailSorted(),fresh=list.filter(m=>String(m.date||"")>mailSeen);
-  $("h-mail").textContent=known?list.length:"";
-  lines($("h-mail-sub"),!known?["Loading"]:list.length?[list.length===1?"email":"emails",
+  opt("h-mail").textContent=known?list.length:"";
+  lines(opt("h-mail-sub"),!known?["Loading"]:list.length?[list.length===1?"email":"emails",
     fresh.length?h("span",{class:"tag t-good pop",text:fresh.length+" new"}):"Latest: "+(list[0].from||"Unknown")+", "+shortDate(Date.parse(list[0].date))]:["No emails yet"]);
   const pulled=list.map(m=>String(m.pulled||"")).sort().pop();
   $("mail-note").textContent="Emails the brands sent to the drop inbox."+(botLine()||(pulled?" Last pulled "+shortDate(pulled)+".":""));
@@ -746,7 +807,7 @@ function celebrate(){
   }
   document.body.append(box);setTimeout(()=>box.remove(),2000);
 }
-function render(){tipOff();renderBrands();renderItems();renderPicks();renderMail();setSync()}
+function render(){tipOff();renderBrands();renderItems();renderPicks();renderMail();renderHome();renderBrand();setSync()}
 
 const setVal=(id,v)=>{$(id).value=v==null?"":v};
 function openBrand(b,list){
@@ -805,15 +866,27 @@ function draft(){
 }
 function snap(){try{if(hot&&hot.snapshot)hot.snapshot(draft)}catch(e){}}
 
-const VIEWS=["home","drops","hot","watch","picks","inbox","inventory","performance"];
+const VIEWS=["home","brand","drops","hot","watch","picks","inbox","inventory","performance","money"];
 let origin=null;
+let growTimer=null;
 function route(){
-  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
-  VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v});
-  const el=$("view-"+v);
-  if(origin&&v!=="home"){const r=el.getBoundingClientRect();el.style.transformOrigin=(origin.x-r.left)+"px "+(origin.y-r.top)+"px"}
-  else el.style.transformOrigin="50% 0";
-  origin=null;el.classList.remove("grow","rise");void el.offsetWidth;el.classList.add(v==="home"?"rise":"grow");
+  let v=location.hash.slice(1),arg="";
+  if(v.indexOf("brand/")===0){try{arg=decodeURIComponent(v.slice(6))}catch(e){arg=""}v="brand"}
+  if(!VIEWS.includes(v))v="home";
+  if(v==="brand"){brandId=arg;renderBrand()}
+  // Money is the closet and the sales log on one screen.
+  const both=v==="money",on=x=>both?(x==="inventory"||x==="performance"):x===v;
+  VIEWS.forEach(x=>{const e=$("view-"+x);if(e)e.hidden=!on(x)});
+  document.body.dataset.view=v;
+  const els=both?[$("view-inventory"),$("view-performance")]:[$("view-"+v)];
+  els.forEach((el,i)=>{
+    if(origin&&v!=="home"&&!i){const r=el.getBoundingClientRect();el.style.transformOrigin=(origin.x-r.left)+"px "+(origin.y-r.top)+"px"}
+    else el.style.transformOrigin="50% 0";
+    el.classList.remove("grow","rise");void el.offsetWidth;el.classList.add(v==="home"?"rise":"grow");
+  });
+  // The entrance plays once. Without this, anything redrawn later would play it again.
+  clearTimeout(growTimer);growTimer=setTimeout(()=>els.forEach(el=>el.classList.remove("grow","rise")),1600);
+  origin=null;
   if(shown==="inbox"&&v!=="inbox")markSeen();
   shown=v;
   window.scrollTo(0,0);
@@ -842,7 +915,7 @@ function askKey(wrong){
 function start(saved){
   saved=saved||{};
   (saved.open||[]).forEach(id=>open.add(id));
-  document.querySelectorAll(".bubble,.dw").forEach(a=>a.addEventListener("click",()=>{const r=a.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2}}));
+  document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".cell");if(a){const r=a.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2}}});
   route();addEventListener("hashchange",route);
   render();
   $("add-hot").addEventListener("click",()=>{if(needDb())openBrand(null,"hot")});

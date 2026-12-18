@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (cut-corner slabs on espresso, one pink) · redesign: full
- * nav: a top bar holding the wordmark home link and the save status; seven cut-corner cells open the screens and each screen has a Back link (kept) · signature: the pink Drop watch slab beside six espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
+ * nav: a top bar holding the wordmark home link and the save status; home is one cut-corner cell per brand plus Money and Up and coming, each opening its own screen with a Back link · signature: the top brand as a pink slab beside the espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
  * axes: dark/wide-grotesk/pink-on-espresso · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the hand-lettered tags read as a craft project, so the ribbons, eyelets, tilt and script are gone and only the cut corner stays */
 /* Hallmark · owner's words: "in between this and the last version", "more sleek and modern but not like finance bro", "sleek and edgy", "i liked the pink accents i wanted the brown background", "it looks like chocolate strawberry ice cream" */
@@ -36,7 +36,7 @@ b, strong { font-weight: 500; }
 @keyframes grow { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
 
 /* the hub: one pink slab and four espresso ones, each with a corner cut off */
-.sheet { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 3fr)); grid-template-areas: "drops hot watch picks" "drops inv perf mail"; gap: var(--space-sm); }
+.sheet { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 3fr)); gap: var(--space-sm); }
 .cell, .piece, .pick, dialog { clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%); }
 .cell { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; min-height: clamp(15rem, 39vh, 26rem); padding: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .cell h2 { font-size: var(--text-lg); max-width: none; padding-right: var(--notch); }
@@ -54,14 +54,40 @@ b, strong { font-weight: 500; }
 .cell:nth-child(2) { --i: 1; } .cell:nth-child(3) { --i: 2; } .cell:nth-child(4) { --i: 3; } .cell:nth-child(5) { --i: 4; } .cell:nth-child(6) { --i: 5; } .cell:nth-child(7) { --i: 6; }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--space-lg)); } }
 @media (hover: hover) {
+  .brand-alert:hover { background: var(--color-accent-2); }
+  .also a:hover { color: var(--color-accent); }
   .cell:hover { transform: translateY(calc(var(--space-xs) * -1)); background: var(--color-paper-3); z-index: var(--z-raised); }
   .cell-drops:hover { background: var(--color-accent-2); }
   .cell:hover::after, .cell:focus-visible::after { transform: scale(1); }
   .cell:hover:active { transform: scale(0.98); }
 }
-.cell-drops { grid-area: drops; background: var(--color-accent); color: var(--color-accent-ink); gap: var(--space-lg); }
+.cell-drops { grid-column: 1; grid-row: 1 / span 2; background: var(--color-accent); color: var(--color-accent-ink); gap: var(--space-lg); }
 .cell-drops:focus-visible { outline-color: var(--color-accent-ink); }
-.cell-hot { grid-area: hot; } .cell-watch { grid-area: watch; } .cell-inv { grid-area: inv; } .cell-perf { grid-area: perf; } .cell-picks { grid-area: picks; } .cell-mail { grid-area: mail; }
+.cell-drops p, .cell-drops p > span:first-child { color: var(--color-accent-ink); }
+.cell-drops .tag.t-good { background: var(--color-accent-ink); color: var(--color-accent); }
+.cell-brand:not(.cell-drops) p { min-height: 7.6em; }
+.cell-money { grid-column: span 2; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg); margin-top: auto; }
+.pair > div { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.cell .pair .big { margin-top: 0; font-size: min(var(--text-figure), 11cqi); }
+/* the quiet row under the hub: the views that cut across brands */
+.also { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); align-items: baseline; font-size: var(--text-sm); color: var(--color-muted); }
+.also a { color: var(--color-ink); font-weight: 500; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+/* a brand's page: its parts come up in turn, each a little turned, like cards dealt out */
+.fan { display: flex; flex-direction: column; gap: var(--space-xl); }
+.view.grow .fan > * { animation: fan var(--dur-rise) var(--ease-out) backwards; animation-delay: calc(var(--dur-view) * 0.5 + var(--i, 0) * var(--step-rise) * 2); transform-origin: 0 100%; }
+.fan > :nth-child(2) { --i: 1; } .fan > :nth-child(3) { --i: 2; } .fan > :nth-child(4) { --i: 3; } .fan > :nth-child(5) { --i: 4; }
+@keyframes fan { from { opacity: 0; transform: translateY(var(--space-xl)) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .view.grow .fan > * { animation: none; } }
+.part { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.part h3.sec { margin-top: 0; }
+.part .empty { padding: var(--space-sm) 0; }
+.brand-alert { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); width: 100%; padding: var(--space-lg); border: 0; background: var(--color-accent); color: var(--color-accent-ink); text-align: left; cursor: pointer; clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%); transition: background-color var(--dur-micro) var(--ease-out); }
+.brand-alert b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: var(--text-2xl); line-height: 1.15; padding-right: var(--notch); overflow-wrap: break-word; min-width: 0; }
+.brand-alert span { font-size: var(--text-sm); }
+.brand-alert:focus-visible { outline-color: var(--color-accent-ink); outline-offset: calc(var(--space-xs) * -1); }
+.brand-notes { background: var(--color-paper-2); }
+body[data-view="money"] #view-performance .back { display: none; }
 .dw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
 .dw-list li { display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); flex: 1; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-accent-rule); }
 .dw-list b { font-size: min(var(--text-2xl), 7cqi); overflow-wrap: break-word; }
@@ -69,7 +95,8 @@ b, strong { font-weight: 500; }
 .dw-list .dw-alert { color: var(--color-accent-ink); font-weight: 500; }
 .dw-list li.none { font-size: var(--text-md); }
 @media (max-width: 64rem) {
-  .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "drops drops" "hot watch" "picks mail" "inv perf"; }
+  .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cell-drops, .cell-money { grid-column: 1 / -1; grid-row: auto; }
   .cell { min-height: 15rem; }
 }
 @media (max-width: 40rem) {
@@ -260,6 +287,7 @@ td .btn.danger[data-armed], .lst .btn.danger[data-armed] { background: var(--col
 
 /* figures */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs); }
+@media (min-width: 40.01rem) { .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-xs); min-width: 0; padding: var(--space-md) var(--space-lg); background: var(--color-paper-2); }
 .tile span { font-size: var(--text-sm); color: var(--color-muted); }
 .tile b { font-size: var(--text-4xl); line-height: 1; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
