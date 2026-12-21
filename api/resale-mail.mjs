@@ -30,7 +30,7 @@ const PER_PULL = 8;             // new emails read in full per pull; the rest wa
 const KEEP = 80;                // emails kept on the desk
 const MAX_HTML = 600_000;
 const MAX_TEXT = 900;
-const READER = 2;             // raised when the reading below changes, so saved emails are read again
+const READER = 3;             // raised when the reading below changes, so saved emails are read again
 
 const base = () => (setting('AGENTMAIL_BASE') || 'https://api.agentmail.to/v0').replace(/\/+$/, '');
 const mailKey = () => setting('AGENTMAIL_API_KEY', 'AGENTMAIL_KEY');
@@ -150,14 +150,27 @@ const WHEN = [
   new RegExp('\\b' + DATE, 'i'),
   new RegExp('\\b' + DAY + '\\b', 'i'),
 ];
+// A line about ordering or shipping carries a deadline, not a drop time.
+const DEADLINE = /\b(order(s|ed)?|ship(ping|s|ped)?|deliver(y|ed|s)?|arriv(e|es|al)|receive|last (day|call|chance)|cut ?off)\b/i;
 // Says whether an email announces a drop, and when, from its own words.
-function dropIn(subject, pre, chunks) {
-  const hay = [subject, pre, ...chunks].filter(Boolean).join(' | ');
-  const kind = (KINDS.find(([re]) => re.test(hay)) || [])[1];
+// The time has to sit with the announcement: its own line first, then the lines either side, then the subject.
+export function dropIn(subject, pre, chunks) {
+  const parts = [subject, pre, ...chunks].map(x => String(x || ''));
+  let kind = '', at = -1;
+  for (const [re, k] of KINDS) { const n = parts.findIndex(p => re.test(p)); if (n >= 0) { kind = k; at = n; break; } }
   if (!kind) return null;
+  const order = [at, at + 1, at - 1, at + 2, at - 2, 0, 1].filter((n, x, a) => n >= 0 && n < parts.length && a.indexOf(n) === x);
   let when = '';
-  for (const re of WHEN) { const m = re.exec(hay); if (m) { when = tidy(m[0]).slice(0, 60); break; } }
-  return { kind, when };
+  for (const n of order) {
+    if (!parts[n] || DEADLINE.test(parts[n])) continue;
+    for (const re of WHEN) { const hit = re.exec(parts[n]); if (hit) { when = tidy(hit[0]).slice(0, 60); break; } }
+    if (when) break;
+  }
+  // Under a bare heading such as "Back in stock", the next line names the piece.
+  let what = '';
+  const next = parts[at + 1] || '';
+  if (!when && at >= 2 && parts[at].length <= 40 && next && next.length <= 70 && !DEADLINE.test(next)) what = tidy(next);
+  return what ? { kind, when, what } : { kind, when };
 }
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());

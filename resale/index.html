@@ -632,7 +632,7 @@ function renderItems(){
         if(needDb())write(db.doc("items/"+i.id).update({status:i.listedOn?"listed":"in hand"}))}})))}));
   else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on a piece in My closet when it sells or goes back.":"Loading"})));
 }
-const dropLine=m=>m.drop.kind+(m.drop.when?", "+m.drop.when:"");
+const dropLine=m=>m.drop.kind+(m.drop.when?", "+m.drop.when:m.drop.what?": "+m.drop.what:"");
 function dropMail(){const cut=Date.now()-21*864e5;return mailSorted().filter(m=>m.drop&&m.drop.kind&&Date.parse(m.date)>cut)}
 function dateBox(v){const t=Date.parse(v),d=isFinite(t)?new Date(t):null;return h("span",{class:"bb-mult"},d?[h("b",{text:d.getDate()}),h("small",{text:d.toLocaleDateString("en-US",{month:"short"})})]:null)}
 function openMail(m){
@@ -733,7 +733,7 @@ function renderHome(){
         h("div",{class:"lead-id"},h("h2",{text:name}),counts(x)),
         fig?h("div",{class:"lead-fig"},h("div",{class:"big",text:fig}),h("span",{text:"best resale against retail"})):null),
       h("dl",{class:"lead-facts"},
-        fact(x.alert?"Coming up":"Drops",next(x)),
+        fact(x.alert?(x.alert.drop.when?"Coming up":"In the last drop email"):"Drops",next(x)),
         fact("Top pick",top?pickName(top)+(top.st&&top.st.mult?", "+top.st.mult.toFixed(1)+"x":""):"None right now"),
         fact("Last email",last?(last.subject||"No subject")+", "+shortDate(Date.parse(last.date)):"None yet")));
   });
