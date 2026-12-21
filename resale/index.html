@@ -21,15 +21,16 @@
 
 <section class="view" id="view-home">
   <a class="ticker" id="ticker" href="#inbox" aria-label="Latest emails. Open all emails." hidden><span class="ticker-run" id="ticker-run" aria-hidden="true"></span></a>
-  <div class="sheet" id="sheet">
-    <a class="bubble cell cell-watch" href="#watch"><h2>Up and coming</h2><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></a>
-    <a class="bubble cell cell-money" href="#money">
+  <div class="sheet" id="sheet"></div>
+  <div class="low">
+    <a class="bubble cell cell-low cell-money" href="#money">
       <h2>Money</h2>
       <div class="pair">
-        <div><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></div>
-        <div><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></div>
+        <div class="stat"><div class="big" id="h-perf"></div><p id="h-perf-sub"></p></div>
+        <div class="stat"><div class="big" id="h-inv"></div><p id="h-inv-sub"></p></div>
       </div>
     </a>
+    <a class="bubble cell cell-low cell-watch" href="#watch"><h2>Up and coming</h2><div class="stat"><div class="big" id="h-watch"></div><p id="h-watch-sub"></p></div></a>
   </div>
   <p class="also"><span>Across every brand</span><a href="#picks">All picks</a><a href="#inbox">All emails</a><a href="#drops">Drop schedule</a><a href="#hot">Manage brands</a></p>
 </section>
@@ -96,6 +97,15 @@
     </ol>
   </details>
   <div class="stack" id="list-watch"></div>
+</section>
+
+<section class="view" id="view-money" hidden>
+  <a class="back btn small" href="#home"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M7 2 2 8l5 6M2 8h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</a>
+  <div class="bar">
+    <div>
+      <h2>Money</h2>
+    </div>
+  </div>
 </section>
 
 <section class="view" id="view-inventory" hidden>
@@ -696,30 +706,39 @@ function hotBrands(){
   const best=b=>brandStats(b).best||n(b.multiple);
   return state.brands.filter(b=>b.list==="hot").sort((a,b)=>best(b)-best(a)||String(a.name).localeCompare(String(b.name)));
 }
-// Home: one cell per brand on the watchlist. The top brand gets the pink slab.
+// Home steps down in three: the lead brand, the other brands, then (in the markup) money and the brands still being checked.
 function renderHome(){
-  const sheet=$("sheet"),after=sheet.querySelector(".cell-watch"),known=state.seen.brands||state.noDb;
-  sheet.querySelectorAll(".cell-brand").forEach(e=>e.remove());
+  const sheet=$("sheet"),known=state.seen.brands||state.noDb;
   const alerts=dropMail(),sorted=mailSorted(),picks=pickList();
-  const cells=hotBrands().map((b,i)=>{
-    const bs=brandStats(b),mult=bs.best||n(b.multiple),mine=picks.filter(x=>x.p.brandId===b.id),mails=sorted.filter(m=>m.brandId===b.id);
-    const fresh=mails.filter(m=>String(m.date||"")>mailSeen).length,a=alerts.find(m=>m.brandId===b.id),top=mine[0];
-    const counts=[mine.length?mine.length+" to buy":"",mails.length?mails.length+(mails.length===1?" email":" emails"):""].filter(Boolean).join(", ");
-    const lead=i===0;
-    return h("a",{class:"bubble cell cell-brand"+(lead?" cell-drops":""),href:"#brand/"+encodeURIComponent(b.id)},
-      h("h2",{text:b.name||"Unnamed"}),
-      lead?h("ul",{class:"dw-list"},
-        h("li",{},h("b",{text:a?a.drop.kind:"Drops"}),h("span",{class:a?"dw-alert":null,text:a?(a.drop.when||a.subject||""):firstLine(b.cadence)||"No schedule saved"})),
-        top?h("li",{},h("b",{text:"Top pick"}),h("span",{text:pickName(top)+(top.st&&top.st.mult?", "+top.st.mult.toFixed(1)+"x":"")})):null,
-        mails[0]?h("li",{},h("b",{text:"Last email"}),h("span",{text:(mails[0].subject||"No subject")+", "+shortDate(Date.parse(mails[0].date))})):null):null,
-      h("div",{class:"big",text:mult?mult.toFixed(1)+"x":""}),
-      h("p",{},h("span",{text:mult?"best resale against retail":"no sold listings yet"}),
-        lead?null:(a?h("span",{class:"tag t-good wrap",text:dropLine(a)}):h("span",{text:firstLine(b.cadence)})),
-        counts?h("span",{text:counts}):null,
-        fresh?h("span",{class:"tag t-good",text:fresh+" new"}):null));
+  const list=hotBrands().map(b=>{
+    const bs=brandStats(b),mine=picks.filter(x=>x.p.brandId===b.id),mails=sorted.filter(m=>m.brandId===b.id);
+    return {b,mult:bs.best||n(b.multiple),mine,mails,fresh:mails.filter(m=>String(m.date||"")>mailSeen).length,alert:alerts.find(m=>m.brandId===b.id)}});
+  // A brand with a drop on the way leads. With none, the best reseller does.
+  const li=list.findIndex(x=>x.alert);
+  if(li>0)list.unshift(list.splice(li,1)[0]);
+  const next=x=>x.alert?dropLine(x.alert):firstLine(x.b.cadence)||"No drop schedule saved";
+  const counts=x=>{
+    const s=[x.mine.length?x.mine.length+" to buy":"",x.mails.length?x.mails.length+(x.mails.length===1?" email":" emails"):""].filter(Boolean).join(", ");
+    return h("p",{class:"cell-counts"},h("span",{text:s||"Nothing waiting"}),x.fresh?h("span",{class:"tag t-good",text:x.fresh+" new"}):null)};
+  const cells=list.map((x,i)=>{
+    const href="#brand/"+encodeURIComponent(x.b.id),name=x.b.name||"Unnamed",fig=x.mult?x.mult.toFixed(1)+"x":"";
+    if(i>0)return h("a",{class:"bubble cell cell-brand",href},
+      h("h2",{text:name}),
+      h("div",{class:"cell-fig"},fig?h("div",{class:"big",text:fig}):null,h("span",{text:fig?"best resale against retail":"No sold listings yet"})),
+      h("p",{class:"cell-next"+(x.alert?" on":""),text:next(x)}),
+      counts(x));
+    const top=x.mine[0],last=x.mails[0],fact=(k,v)=>h("div",{},h("dt",{text:k}),h("dd",{text:v}));
+    return h("a",{class:"bubble cell cell-brand cell-drops cell-lead",href},
+      h("div",{class:"lead-top"},
+        h("div",{class:"lead-id"},h("h2",{text:name}),counts(x)),
+        fig?h("div",{class:"lead-fig"},h("div",{class:"big",text:fig}),h("span",{text:"best resale against retail"})):null),
+      h("dl",{class:"lead-facts"},
+        fact(x.alert?"Coming up":"Drops",next(x)),
+        fact("Top pick",top?pickName(top)+(top.st&&top.st.mult?", "+top.st.mult.toFixed(1)+"x":""):"None right now"),
+        fact("Last email",last?(last.subject||"No subject")+", "+shortDate(Date.parse(last.date)):"None yet")));
   });
-  if(!cells.length)cells.push(h("div",{class:"cell cell-brand"},h("h2",{text:"Brands"}),h("p",{},h("span",{text:known?"No brands on the watchlist yet. Add one under Manage brands.":"Loading saved brands"}))));
-  cells.forEach(x=>sheet.insertBefore(x,after));
+  if(!cells.length)cells.push(h("div",{class:"cell cell-brand"},h("h2",{text:"Brands"}),h("p",{class:"cell-next",text:known?"No brands on the watchlist yet. Add one under Manage brands.":"Loading saved brands"})));
+  sheet.replaceChildren(...[cells[0],cells.length>1?h("div",{class:"brands"},cells.slice(1)):null].filter(Boolean));
 }
 // One brand, everything about it: what is coming, what arrived, what to buy, what sells.
 let brandId=null;
@@ -731,16 +750,21 @@ function renderBrand(){
   if(!b){box.replaceChildren(h("p",{class:"empty",text:state.seen.brands||state.noDb?"That brand isn’t on the desk.":"Loading saved brands"}));return}
   const bs=brandStats(b),mult=bs.best||n(b.multiple);
   const mails=mailSorted().filter(m=>m.brandId===b.id),mine=pickList().filter(x=>x.p.brandId===b.id),alert=dropMail().find(m=>m.brandId===b.id);
-  const tile=(k,v)=>h("div",{class:"tile"},h("span",{text:k}),h("b",{text:String(v)}));
-  const part=(title,...kids)=>h("section",{class:"part"},h("h3",{class:"sec",text:title}),kids);
-  const notes=brandBubble(b,true).querySelector(".bb-body");
+  const part=(title,count,...kids)=>h("section",{class:"part"},h("h3",{class:"sec"},title,count?h("span",{class:"sec-n",text:String(count)}):null),kids);
+  // The row built for the brand list already has the notes, the chart and the buttons. Each goes where it belongs on this page.
+  const row=brandBubble(b,true),facts=row.querySelector(".facts"),sell=row.querySelector(".sell"),acts=row.querySelector(".acts");
+  if(facts)[...facts.querySelectorAll("dt")].filter(d=>d.textContent==="Drops").forEach(d=>{if(d.nextElementSibling)d.nextElementSibling.remove();d.remove()});
   box.replaceChildren(...[
     alert?h("button",{class:"brand-alert",type:"button",onclick:()=>openMail(alert)},h("b",{text:dropLine(alert)}),
       h("span",{text:"From “"+(alert.subject||"No subject")+"”, "+shortDate(Date.parse(alert.date))+". Open the email."})):null,
-    h("div",{class:"tiles four"},tile("Best resale",mult?mult.toFixed(1)+"x":"None yet"),tile("Sold listings",bs.count),tile("To buy",mine.length),tile("Emails",mails.length)),
-    part("Latest emails",mails.length?h("div",{class:"stack"},mails.slice(0,6).map(mailRow)):h("p",{class:"empty",text:"No emails from "+(b.name||"this brand")+" yet."})),
-    part("To buy",mine.length?h("div",{class:"picks"},mine.map(pickCard)):h("p",{class:"empty",text:"No picks for "+(b.name||"this brand")+" right now."})),
-    part("What sells",h("div",{class:"brand-notes"},notes)),
+    h("div",{class:"brand-top"},
+      h("div",{class:"brand-fig"},h("b",{text:mult?mult.toFixed(1)+"x":"n/a"}),h("span",{text:mult?"best resale against retail":"no resale figure yet"}),
+        h("span",{text:bs.count?bs.count+(bs.count===1?" sold listing":" sold listings")+" across "+bs.prods.length+(bs.prods.length===1?" product":" products"):"No sold listings logged"})),
+      facts&&facts.children.length?facts:null),
+    part("To buy",mine.length,mine.length?h("div",{class:"picks"},mine.map(pickCard)):h("p",{class:"empty",text:"No picks for "+(b.name||"this brand")+" right now."})),
+    part("Latest emails",mails.length,mails.length?h("div",{class:"stack"},mails.slice(0,6).map(mailRow)):h("p",{class:"empty",text:"No emails from "+(b.name||"this brand")+" yet."})),
+    part("Sold listings",bs.count,h("div",{class:"panel"},sell)),
+    acts,
   ].filter(Boolean));
 }
 let mailSeen="",shown=null;
@@ -875,10 +899,10 @@ function route(){
   if(!VIEWS.includes(v))v="home";
   if(v==="brand"){brandId=arg;renderBrand()}
   // Money is the closet and the sales log on one screen.
-  const both=v==="money",on=x=>both?(x==="inventory"||x==="performance"):x===v;
+  const both=v==="money",on=x=>both?(x==="money"||x==="inventory"||x==="performance"):x===v;
   VIEWS.forEach(x=>{const e=$("view-"+x);if(e)e.hidden=!on(x)});
   document.body.dataset.view=v;
-  const els=both?[$("view-inventory"),$("view-performance")]:[$("view-"+v)];
+  const els=both?[$("view-money"),$("view-inventory"),$("view-performance")]:[$("view-"+v)];
   els.forEach((el,i)=>{
     if(origin&&v!=="home"&&!i){const r=el.getBoundingClientRect();el.style.transformOrigin=(origin.x-r.left)+"px "+(origin.y-r.top)+"px"}
     else el.style.transformOrigin="50% 0";

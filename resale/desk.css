@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (cut-corner slabs on espresso, one pink) · redesign: full
- * nav: a top bar holding the wordmark home link and the save status; home is one cut-corner cell per brand plus Money and Up and coming, each opening its own screen with a Back link · signature: the top brand as a pink slab beside the espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
+ * nav: a top bar holding the wordmark home link and the save status; home is one cut-corner cell per brand plus Money and Up and coming, each opening its own screen with a Back link · signature: the lead brand as a pink slab over the espresso ones, every figure in wide lowercase-era grotesk · states: loading, empty, error, full
  * axes: dark/wide-grotesk/pink-on-espresso · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the hand-lettered tags read as a craft project, so the ribbons, eyelets, tilt and script are gone and only the cut corner stays */
 /* Hallmark · owner's words: "in between this and the last version", "more sleek and modern but not like finance bro", "sleek and edgy", "i liked the pink accents i wanted the brown background", "it looks like chocolate strawberry ice cream" */
@@ -61,15 +61,12 @@ b, strong { font-weight: 500; }
   .cell:hover::after, .cell:focus-visible::after { transform: scale(1); }
   .cell:hover:active { transform: scale(0.98); }
 }
-.cell-drops { grid-column: 1; grid-row: 1 / span 2; background: var(--color-accent); color: var(--color-accent-ink); gap: var(--space-lg); }
+.cell-drops { grid-column: 1 / -1; background: var(--color-accent); color: var(--color-accent-ink); gap: var(--space-lg); }
 .cell-drops:focus-visible { outline-color: var(--color-accent-ink); }
 .cell-drops p, .cell-drops p > span:first-child { color: var(--color-accent-ink); }
 .cell-drops .tag.t-good { background: var(--color-accent-ink); color: var(--color-accent); }
-.cell-brand:not(.cell-drops) p { min-height: 7.6em; }
-.cell-money { grid-column: span 2; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg); margin-top: auto; }
 .pair > div { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
-.cell .pair .big { margin-top: 0; font-size: min(var(--text-figure), 11cqi); }
 /* the quiet row under the hub: the views that cut across brands */
 .also { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); align-items: baseline; font-size: var(--text-sm); color: var(--color-muted); }
 .also a { color: var(--color-ink); font-weight: 500; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
@@ -80,14 +77,35 @@ b, strong { font-weight: 500; }
 @keyframes fan { from { opacity: 0; transform: translateY(var(--space-xl)) rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .view.grow .fan > * { animation: none; } }
 .part { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
-.part h3.sec { margin-top: 0; }
+.part h3.sec { display: flex; align-items: baseline; gap: var(--space-sm); max-width: none; margin-top: 0; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-3xl); }
+.sec-n { font-family: var(--font-body); font-stretch: normal; font-weight: 400; font-size: var(--text-md); color: var(--color-muted); }
+/* a brand's page opens on the verdict: the figure, then what to buy and what to skip */
+.brand-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-lg) var(--space-xl); align-items: start; }
+.brand-fig { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.brand-fig b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: var(--text-5xl); line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.brand-fig span { font-size: var(--text-sm); color: var(--color-muted); }
+.brand-fig b + span { font-size: var(--text-md); font-weight: 500; color: var(--color-ink); }
+.brand-top .facts { max-width: none; }
+.brand-top .facts dd:first-of-type { font-size: var(--text-lg); line-height: 1.4; color: var(--color-ink); }
+.panel { padding: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); min-width: 0; }
+.fan .sell { padding-top: 0; border-top: 0; }
+.fan .sell h3 { display: none; }
+.fan .sell-head { justify-content: flex-end; }
+.fan > .acts { padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.fan > :nth-child(6) { --i: 5; }
+@media (max-width: 64rem) { .brand-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .part h3.sec { font-size: var(--text-2xl); } .panel { padding: var(--space-md); } }
 .part .empty { padding: var(--space-sm) 0; }
 .brand-alert { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); width: 100%; padding: var(--space-lg); border: 0; background: var(--color-accent); color: var(--color-accent-ink); text-align: left; cursor: pointer; clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%); transition: background-color var(--dur-micro) var(--ease-out); }
 .brand-alert b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: var(--text-2xl); line-height: 1.15; padding-right: var(--notch); overflow-wrap: break-word; min-width: 0; }
 .brand-alert span { font-size: var(--text-sm); }
 .brand-alert:focus-visible { outline-color: var(--color-accent-ink); outline-offset: calc(var(--space-xs) * -1); }
-.brand-notes { background: var(--color-paper-2); }
-body[data-view="money"] #view-performance .back { display: none; }
+/* Money: one title, then the closet and the sales as two sections under it */
+body[data-view="money"] #view-inventory .back, body[data-view="money"] #view-performance .back { display: none; }
+body[data-view="money"] #view-inventory .bar, body[data-view="money"] #view-performance .bar { padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+body[data-view="money"] #view-inventory .bar h2, body[data-view="money"] #view-performance .bar h2 { font-size: var(--text-3xl); }
+body[data-view="money"] #view-performance { margin-top: var(--space-lg); }
+@media (max-width: 40rem) { body[data-view="money"] #view-inventory .bar h2, body[data-view="money"] #view-performance .bar h2 { font-size: var(--text-2xl); } }
 .dw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
 .dw-list li { display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); flex: 1; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-accent-rule); }
 .dw-list b { font-size: min(var(--text-2xl), 7cqi); overflow-wrap: break-word; }
@@ -108,6 +126,45 @@ body[data-view="money"] #view-performance .back { display: none; }
 }
 
 /* the strip of latest emails that runs along the top of home */
+/* home in three steps down: the lead brand across the top, the other brands under it, then a smaller row for money and the brands still being checked */
+.sheet { display: flex; flex-direction: column; }
+.brands { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-sm); }
+.brands .cell:nth-child(n) { --i: 2; } .brands .cell:nth-child(n+3) { --i: 3; }
+.cell-brand { min-height: 15rem; }
+.cell-brand h2 { font-size: clamp(var(--text-xl), 9cqi, var(--text-3xl)); line-height: 1.05; overflow-wrap: break-word; }
+.cell-brand p { min-height: 0; }
+.cell-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); }
+.cell-brand .cell-fig .big { margin-top: 0; font-size: var(--text-4xl); color: var(--color-accent); }
+.cell-fig span { font-size: var(--text-sm); color: var(--color-muted); }
+.cell-brand .cell-next { margin-top: auto; font-size: var(--text-md); font-weight: 500; line-height: 1.35; color: var(--color-ink); }
+.cell-brand .cell-next.on { color: var(--color-accent); }
+.cell-brand .cell-counts { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-md); }
+.cell-brand .cell-counts > span:first-child { font-weight: 400; color: var(--color-muted); }
+.cell-lead { min-height: 0; gap: var(--space-xl); padding: var(--space-xl) var(--space-lg) var(--space-lg); }
+.lead-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-md) var(--space-xl); }
+.lead-id { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; flex: 1 1 18rem; }
+.cell-lead h2 { font-size: clamp(var(--text-3xl), 7cqi, var(--text-6xl)); line-height: 1; }
+.cell-lead .cell-counts > span:first-child { color: var(--color-accent-ink); }
+.lead-fig { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2xs); font-size: var(--text-sm); }
+.cell-lead .lead-fig .big { margin-top: 0; font-size: var(--text-5xl); color: var(--color-accent-ink); }
+.lead-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md) var(--space-xl); margin: 0; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-accent-rule); }
+.lead-facts dt { font-size: var(--text-sm); color: var(--color-accent-muted); }
+.lead-facts dd { margin: 0; font-size: var(--text-lg); font-weight: 500; line-height: 1.3; overflow-wrap: break-word; }
+.low { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-sm); }
+.cell-low { min-height: 0; gap: var(--space-md); }
+.cell-low .big { margin-top: 0; font-size: var(--text-3xl); }
+.cell-low p { min-height: 0; }
+.cell-low .pair { margin-top: 0; }
+.cell-low .stat { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
+.low .cell:nth-child(1) { --i: 4; } .low .cell:nth-child(2) { --i: 5; }
+@media (max-width: 40rem) {
+  .low { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .brands { gap: var(--space-xs); }
+  .lead-facts { grid-template-columns: minmax(0, 1fr); }
+  .cell-brand { min-height: 0; gap: var(--space-md); }
+  .cell-lead { gap: var(--space-lg); padding: var(--space-lg) var(--space-md) var(--space-md); }
+  .lead-fig { align-items: flex-start; }
+}
 .ticker { display: block; overflow: hidden; padding-block: var(--space-xs); border-block: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; }
 .ticker:focus-visible { outline-offset: calc(var(--space-3xs) * -1); }
 .ticker-run { display: inline-flex; gap: var(--space-xl); padding-right: var(--space-xl); animation: tick 48s linear infinite; }
