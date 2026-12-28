@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>Blake's List</title>
+  <title>Bucket</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -14,13 +14,8 @@
       --line: #E5E5EA;
       --blue: #2563EB;
       --blue-bg: #EEF4FF;
-      --green: #16A34A;
-      --green-bg: #EFFBF3;
-      --amber: #C2410C;
-      --amber-bg: #FFF1E6;
       --red: #DC2626;
       --radius: 14px;
-      --bar: 88px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,10 +28,21 @@
       font-size: 17px;
       line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: calc(var(--bar) + 32px + env(safe-area-inset-bottom));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
     }
 
     .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     /* ---------- top ---------- */
     header.top {
@@ -58,65 +64,165 @@
 
     h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 
-    .files-btn {
+    input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* ---------- add ---------- */
+    .add {
+      margin-top: 14px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      padding: 12px;
+    }
+
+    .add fieldset {
+      border: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field {
+      display: block;
+      width: 100%;
+      font: inherit;
+      font-size: 17px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid #D1D1D6;
+      border-radius: 12px;
+      scroll-margin-top: 84px;
+    }
+
+    .field::placeholder { color: #76767E; opacity: 1; }
+    .field:focus-visible { border-color: var(--blue); }
+    .field:disabled { background: #FAFAFA; color: var(--muted); }
+
+    textarea.field {
+      min-height: 76px;
+      max-height: 176px;
+      padding: 11px 14px;
+      line-height: 1.45;
+      resize: none;
+      overflow-y: auto;
+    }
+
+    .linkfield { position: relative; }
+
+    .linkfield svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      margin-top: -10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .linkfield .field { min-height: 48px; padding: 0 14px 0 44px; }
+    .linkfield .field:invalid { box-shadow: none; }
+
+    .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips[hidden] { display: none; }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-height: 44px;
+      padding-left: 12px;
+      background: #F2F2F7;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .chip > svg { flex-shrink: 0; color: var(--muted); }
+
+    .chip-thumb {
+      width: 30px;
+      height: 30px;
+      margin-left: -5px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .chip-x {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      border-radius: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip-x:focus-visible { outline-offset: -3px; }
+    .chip-x:disabled { cursor: default; color: #AEAEB2; }
+
+    .add-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .pick {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      min-height: 40px;
+      min-height: 44px;
       padding: 0 14px 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      background: var(--blue-bg);
+      color: var(--blue);
       font: inherit;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 150ms ease, color 150ms ease;
     }
 
-    .files-btn:hover { background: #FAFAFA; }
-    .files-btn[hidden] { display: none; }
-    .files-btn.fresh { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .files-btn.fresh:hover { background: #1D4ED8; }
-    .files-btn.fresh .pill.count { background: rgba(255, 255, 255, 0.28); color: #fff; }
+    .pick:disabled { opacity: 0.5; cursor: default; }
 
-    /* something new landed on the shelf */
-    .banner {
-      margin-top: 18px;
+    .add-btn {
+      min-width: 96px;
+      min-height: 48px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 12px;
       background: var(--blue);
       color: #fff;
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
-    }
-
-    .banner[hidden] { display: none; }
-    .banner .txt { flex: 1; font-weight: 700; line-height: 1.3; }
-    .banner .txt small { display: block; font-weight: 400; opacity: 0.9; font-size: 14px; margin-top: 2px; }
-
-    .banner button {
-      background: #fff;
-      color: var(--blue);
-      border: none;
-      border-radius: 10px;
       font: inherit;
+      font-size: 17px;
       font-weight: 700;
-      font-size: 15px;
-      min-height: 44px;
-      padding: 0 16px;
+      white-space: nowrap;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    /* ---------- sections ---------- */
-    section { margin-top: 22px; }
+    .add-btn:disabled { opacity: 0.45; cursor: default; }
+    .add-btn.busy:disabled { opacity: 1; cursor: progress; }
 
-    section h2 {
+    .status { margin-top: 10px; font-size: 16px; color: var(--muted); }
+    .status:empty { display: none; }
+    .status.err { color: var(--red); }
+
+    /* ---------- the bucket ---------- */
+    .bucket { margin-top: 22px; }
+
+    .bucket h2 {
       font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
@@ -126,219 +232,194 @@
       align-items: center;
       gap: 8px;
       margin: 0 4px 8px;
+      scroll-margin-top: 84px;
     }
 
-    .pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; line-height: 1.6; }
-    .pill.count { background: var(--line); color: var(--text); }
-    .pill.new { background: var(--blue); color: #fff; }
+    .bucket h2:focus { outline: none; }
+    .bucket h2:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 
-    ul.group {
-      list-style: none;
+    .pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; line-height: 1.6; text-transform: none; letter-spacing: 0; }
+    .pill.new { background: var(--blue); color: #fff; }
+    .pill[hidden] { display: none; }
+
+    .list-msg {
+      margin-bottom: 10px;
       background: var(--card);
       border-radius: var(--radius);
-      overflow: hidden;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    ul.group li + li { border-top: 1px solid var(--line); }
-
-    .row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 13px 14px 13px 16px;
-      min-height: 66px;
-      background: none;
-      border: none;
-      font: inherit;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .row:hover { background: #FAFAFA; }
-    .row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-
-    .mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-weight: 800;
-      font-size: 15px;
-    }
-
-    .mark.open { border: 2px solid #C7C7CC; background: #fff; }
-    .mark.needs { background: var(--amber-bg); color: var(--amber); border: 2px solid #F3C9A6; }
-    .mark.done { background: var(--green); color: #fff; }
-
-    .body { min-width: 0; }
-
-    .title {
-      font-weight: 600;
-      overflow-wrap: anywhere;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .sub {
+      padding: 18px 16px;
+      text-align: center;
       color: var(--muted);
-      font-size: 14.5px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sub b { font-weight: 600; color: var(--green); }
-    .sub.amber b { color: var(--amber); }
-    .sub.blue b { color: var(--blue); }
-
-    .right { display: flex; align-items: center; gap: 10px; color: #C7C7CC; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
-
-    .empty { color: var(--muted); padding: 18px 16px; text-align: center; font-size: 15px; }
-
-    /* ---------- quick add bar ---------- */
-    .quick {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    }
-
-    .quick .wrap { padding: 0; }
-
-    .collapsed {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      min-height: 60px;
-      background: #F2F2F7;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 16px 8px 8px;
-      font: inherit;
-      font-size: 17px;
-      color: var(--muted);
-      cursor: text;
-      text-align: left;
-    }
-
-    .collapsed:hover { background: #ECECF1; }
-
-    .plus {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--blue);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .quick form { display: none; flex-direction: column; gap: 10px; }
-    .quick.open .collapsed { display: none; }
-    .quick.open form { display: flex; }
-
-    .quick input[type="text"], .quick textarea, .sheet textarea {
-      width: 100%;
-      font: inherit;
-      font-size: 17px;
-      color: var(--text);
-      border: 1px solid #D1D1D6;
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-height: 50px;
-      background: #fff;
-    }
-
-    .quick textarea, .sheet textarea { min-height: 84px; resize: vertical; }
-    .quick input.linkrow { display: none; font-size: 15px; min-height: 46px; }
-    .quick input.linkrow.show { display: block; }
-
-    input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-      outline: 3px solid var(--blue);
-      outline-offset: 2px;
-    }
-
-    .qrow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-
-    .ghost {
-      background: none;
-      border: none;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--blue);
-      cursor: pointer;
-      padding: 0 10px;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border-radius: 10px;
-    }
-
-    .ghost:hover { background: var(--blue-bg); }
-    .ghost.quiet { color: var(--muted); }
-
-    .send {
-      margin-left: auto;
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font: inherit;
-      font-weight: 700;
       font-size: 16px;
-      padding: 0 18px;
-      min-height: 46px;
-      cursor: pointer;
     }
 
-    .send:hover { background: #1D4ED8; }
-    .send:disabled { opacity: 0.5; cursor: default; }
+    .list-msg[hidden] { display: none; }
+    .list-msg.err { color: var(--red); }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-      background: #F2F2F7;
+    .retry {
+      margin-top: 10px;
+      min-height: 44px;
+      padding: 0 16px;
       border: none;
-      border-radius: 999px;
-      padding: 6px 8px 6px 12px;
+      border-radius: 12px;
+      background: var(--blue-bg);
+      color: var(--blue);
       font: inherit;
-      font-size: 14px;
-      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chip .x { display: flex; color: var(--muted); }
+    .items { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
-    .status { font-size: 14px; color: var(--muted); min-height: 1.3em; }
-    .status.err { color: var(--red); }
-    .status.ok { color: var(--green); }
+    .item {
+      min-width: 0;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      padding: 14px 16px 4px;
+    }
+
+    .item-meta { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+
+    /* who put it in: Knox in the page's blue, Blake in its gray */
+    .tag {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      border-radius: 999px;
+      padding: 1px 9px;
+    }
+
+    .tag.k { background: var(--blue-bg); color: var(--blue); }
+    .tag.b { background: #EFEFF4; color: #4A4A52; }
+
+    .age { min-width: 0; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta .pill.new { margin-left: auto; flex-shrink: 0; font-size: 13px; padding: 1px 9px; line-height: 1.5; }
+
+    .note { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .item .fgrid, .item .frows { margin-top: 10px; }
+
+    .item-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 44px; margin-top: 2px; }
+    .item-err { margin-right: auto; color: var(--red); font-size: 15px; }
+    .item-err:empty { display: none; }
+
+    .rm {
+      min-height: 44px;
+      margin-right: -10px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 10px;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .rm.armed { background: #FEF2F2; color: #B91C1C; }
+
+    .item.gone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 6px 4px 16px;
+    }
+
+    .gone-text { color: var(--muted); font-size: 16px; }
+
+    .undo {
+      min-height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: none;
+      color: var(--blue);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .undo:disabled { color: var(--muted); cursor: default; }
+
+    @media (hover: hover) {
+      .chip-x:hover { color: var(--text); background: #E8E8ED; }
+      .pick:hover { background: #E2EBFE; }
+      .add-btn:hover { background: #1D4ED8; }
+      .add-btn:disabled:hover { background: var(--blue); }
+      .retry:hover { background: #E2EBFE; }
+      .rm:hover { background: #F2F2F7; color: var(--text); }
+      .rm.armed:hover { background: #FDE5E5; color: #B91C1C; }
+      .undo:hover { background: var(--blue-bg); }
+    }
+
+    /* ---------- files on an item ---------- */
+    .fgrid {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .fcard {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #F2F2F7;
+      border: 1px solid var(--line);
+    }
+
+    .fcard .open {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text);
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .fcard .open:focus-visible { outline-offset: -3px; }
+    .fcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .frows { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .frows li { display: flex; align-items: center; gap: 6px; }
+
+    .frows a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      min-height: 50px;
+      min-width: 0;
+    }
+
+    .frows a:hover { background: #FAFAFA; }
+    .frows a svg { flex-shrink: 0; }
+    .frows a span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .frows a small { color: var(--blue); font-weight: 600; font-size: 14px; }
 
     /* ---------- whole-page drop ---------- */
     .drop-overlay {
@@ -358,7 +439,6 @@
 
     /* blur is costly to repaint under a drag; swap to solid while one is on */
     body.dragging header.top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
-    body.dragging .quick { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
 
     .drop-overlay .dz {
       background: #fff;
@@ -376,7 +456,7 @@
       text-align: center;
     }
 
-    /* ---------- sheet ---------- */
+    /* ---------- sheet (the census chart) ---------- */
     .scrim {
       position: fixed;
       inset: 0;
@@ -434,154 +514,9 @@
       color: var(--muted);
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 999px;
-      padding: 3px 10px;
-      margin-top: 10px;
-    }
-
-    .badge.done { background: var(--green-bg); color: var(--green); }
-    .badge.needs { background: var(--amber-bg); color: var(--amber); }
-    .badge.open { background: var(--blue-bg); color: var(--blue); }
-
-    .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
-
     .block { margin-top: 20px; }
-
-    .block h4 {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .desc { white-space: pre-wrap; overflow-wrap: anywhere; }
-
-    .answer { background: var(--green-bg); border-radius: 12px; padding: 12px 14px; }
+    .answer { border-radius: 12px; padding: 12px 14px; }
     .answer.none { background: #F2F2F7; color: var(--muted); }
-
-    .fgrid {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .fcard {
-      position: relative;
-      aspect-ratio: 1;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #F2F2F7;
-      border: 1px solid var(--line);
-    }
-
-    .fcard .open {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: none;
-      padding: 0;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: var(--text);
-      font: inherit;
-      text-decoration: none;
-    }
-
-    .fcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .fcard .fn {
-      font-size: 12px;
-      padding: 0 6px;
-      text-align: center;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow-wrap: anywhere;
-    }
-
-    .fcard .xbtn {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.94);
-      color: var(--muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-    }
-
-    .frows { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .frows li { display: flex; align-items: center; gap: 6px; }
-
-    .frows a {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--text);
-      text-decoration: none;
-      min-height: 50px;
-      min-width: 0;
-    }
-
-    .frows a:hover { background: #FAFAFA; }
-    .frows a span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .frows a small { color: var(--blue); font-weight: 600; font-size: 14px; }
-    .frows li.fresh a { border-color: var(--blue); background: var(--blue-bg); }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; align-items: center; }
-
-    .btn {
-      font: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      min-height: 48px;
-      padding: 0 16px;
-      border-radius: 12px;
-      border: 1px solid #D1D1D6;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn:hover { background: #F7F7F9; }
-    .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
-    .btn.primary:hover { background: #15803D; }
-    .btn.danger { color: var(--red); margin-left: auto; }
-    .btn:disabled { opacity: 0.5; cursor: default; }
-
-    .sheet .status { margin-top: 10px; }
 
     /* ---------- census ---------- */
     /* chart roles: one series hue, recessive grid and axes, text in ink tokens */
@@ -811,17 +746,13 @@
       padding: 0 1rem;
     }
 
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <h1>Blake's List</h1>
-      <button type="button" class="files-btn" id="files-btn" hidden aria-label="Files from Knox">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-        <span id="files-label">Files from Knox</span> <span class="pill count" id="files-count">0</span>
-      </button>
+      <h1>Bucket</h1>
     </div>
   </header>
 
@@ -836,69 +767,44 @@
       <span class="cc-sub" id="cc-sub"></span>
     </button>
 
-    <div class="banner" id="shelf-banner" hidden role="status">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-      <span class="txt" id="banner-text"></span>
-      <button type="button" id="banner-btn">See them</button>
-    </div>
-
-    <section id="sec-needs">
-      <h2>Needs you <span class="pill count" id="needs-count">0</span><span class="pill new" id="needs-new" hidden></span></h2>
-      <ul class="group" id="list-needs"></ul>
-    </section>
-
-    <section id="sec-waiting">
-      <h2>Waiting on Knox <span class="pill count" id="waiting-count">0</span></h2>
-      <ul class="group" id="list-waiting"></ul>
-    </section>
-
-    <section id="sec-done">
-      <h2>Completed <span class="pill count" id="done-count">0</span><span class="pill new" id="done-new" hidden></span></h2>
-      <ul class="group" id="list-done"></ul>
-    </section>
-  </main>
-
-  <!-- quick add, pinned to the bottom like a message bar -->
-  <div class="quick" id="quick">
-    <div class="wrap">
-      <button type="button" class="collapsed" id="quick-open">
-        <span class="plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-        Ask Knox for something
-      </button>
-      <form id="add-form" novalidate>
-        <input type="text" id="title" autocomplete="off" placeholder="What do you need from Knox?" maxlength="200" aria-label="What do you need from Knox?">
-        <textarea id="notes" hidden placeholder="Details: who, where, numbers, anything Knox should know." maxlength="4000" aria-label="Details"></textarea>
-        <input type="text" id="link-input" class="linkrow" autocomplete="off" placeholder="Paste a link and press Enter" aria-label="Add a link">
-        <div class="chips" id="file-list"></div>
-        <div class="qrow">
-          <button type="button" class="ghost" id="toggle-notes">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            Add details
-          </button>
-          <button type="button" class="ghost" id="pick-files">
+    <!-- the add area: a note, files and links, all optional, at least one -->
+    <form class="add" id="add-form" novalidate autocomplete="off" aria-label="Add to the bucket">
+      <fieldset id="add-fields">
+        <textarea class="field" id="note" rows="2" maxlength="2000" placeholder="Add a note (optional)" aria-label="Note"></textarea>
+        <div class="linkfield">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input class="field" type="url" id="link-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Paste a link" aria-label="Paste a link">
+        </div>
+        <ul class="chips" id="queue" aria-label="Ready to add" hidden></ul>
+        <div class="add-row">
+          <button type="button" class="pick" id="pick-files">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             Add files
           </button>
-          <button type="button" class="ghost" id="toggle-link">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            Add link
-          </button>
           <input type="file" id="file-input" multiple hidden>
-          <button type="button" class="ghost quiet" id="quick-cancel">Cancel</button>
-          <button type="submit" class="send" id="add-btn">Send</button>
+          <button type="submit" class="add-btn" id="add-btn" disabled>Add</button>
         </div>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </div>
+      </fieldset>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="bucket" aria-labelledby="bucket-h">
+      <h2 id="bucket-h" tabindex="-1">In the bucket <span class="pill new" id="new-count" hidden></span></h2>
+      <div class="list-msg" id="list-msg"><p>Loading…</p></div>
+      <ul class="items" id="items" aria-labelledby="bucket-h"></ul>
+    </section>
+
+    <p class="sr-only" id="announce" aria-live="polite"></p>
+  </main>
 
   <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
     <div class="dz">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
-      <span id="drop-text">Drop to send to Knox</span>
+      <span>Drop to add to the bucket</span>
     </div>
   </div>
 
+  <!-- the census chart opens in this sheet -->
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
 
@@ -915,23 +821,35 @@
   </script>
 
   <script>
-    // The list lives in Knox's Notion. This page talks to the dashboard's API,
-    // which holds the Notion token; nothing secret is in this file.
+    // The bucket lives in Knox's Notion. This page talks to the dashboard's
+    // API, which holds the Notion token; nothing secret is in this file.
     var LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     var PROD_API = 'https://knox-dashboard-pnsj.vercel.app/api/blake';
-    var API = (LOCAL && new URLSearchParams(location.search).get('api') !== 'prod') ? 'http://localhost:3000/api/blake' : PROD_API;
+    var API = PROD_API;
+    if (LOCAL) {
+      // ?api=http://localhost:<port>/api/blake points this page at a local
+      // copy of the dashboard; ?api=prod uses the live one
+      var apiParam = new URLSearchParams(location.search).get('api') || '';
+      if (/^http:\/\/(localhost|127\.0\.0\.1):/.test(apiParam)) API = apiParam.replace(/\/+$/, '');
+      else if (apiParam !== 'prod') API = 'http://localhost:3000/api/blake';
+    }
     var MAX_BYTES = 500 * 1024 * 1024;
+    var MAX_NOTE = 2000;
+    var MAX_ATTACH = 20;
 
-    var items = [];         // asks from both sides, each with files (asker's) and responseFiles (answer)
-    var files = [];         // the loose shelf from Knox
-    var queued = [];        // files and links waiting to go with the next ask
-    var sheetItem = null;   // the ask open in the sheet, or 'files' for the shelf
-    var sheetQueue = [];    // files and links waiting to go with an answer in the sheet
-    var seen = {};          // id -> edited stamp Blake has already looked at
-    var seenShelf = {};     // shelf file id -> true once he has opened the shelf
-    var justActed = {};     // ids Blake changed himself; refreshes mark them seen for a while
-    try { seen = JSON.parse(localStorage.getItem('blake-seen') || '{}'); } catch (e) {}
-    try { seenShelf = JSON.parse(localStorage.getItem('blake-seen-shelf') || '{}'); } catch (e) {}
+    var items = [];          // what is in the bucket, newest first
+    var loaded = false;      // the list has come back at least once
+    var listError = '';      // why the last load failed, until one works
+    var standin = false;     // the local test copy: uploads go to it instead of Blob
+    var queue = [];          // waiting to go with the next add: { file, thumb } or { link }
+    var adding = false;
+    var gone = {};           // id -> { item, state, timer, req }: just removed, Undo on offer
+    var removedAt = {};      // id -> when it was removed; kept off the list while Notion catches up
+    var addedAt = {};        // id -> { item, at }: just added or put back, shown before a refresh lists it
+    var armed = { id: null, timer: null }; // the Remove waiting for its second tap
+    var itemErr = {};        // id -> a short message under that item
+    var nodes = {};          // 'i:<id>' (an item) or 'g:<id>' (its Removed line) -> its row
+    var sheetItem = null;    // 'census' while the census sheet is open
 
     var $ = function (id) { return document.getElementById(id); };
 
@@ -941,10 +859,23 @@
       });
     }
 
+    function safeUrl(u) { u = String(u || ''); return /^https?:\/\//i.test(u) ? u : ''; }
+    function byId(id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
+    function time(iso) { var t = Date.parse(iso); return isNaN(t) ? 0 : t; }
+    function sortItems() { items.sort(function (a, b) { return time(b.created) - time(a.created); }); }
+    function keyboardFocused(el) { try { return !!el && el.matches(':focus-visible'); } catch (e) { return false; } }
+
     function setStatus(msg, kind) {
       var el = $('status');
       el.textContent = msg || '';
       el.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    // for screen readers, when nothing on screen says what just happened
+    function announce(msg) {
+      var el = $('announce');
+      el.textContent = '';
+      setTimeout(function () { el.textContent = msg; }, 60);
     }
 
     function rel(iso) {
@@ -952,318 +883,258 @@
       if (isNaN(t)) return '';
       var m = Math.round((Date.now() - t) / 60000);
       if (m < 1) return 'just now';
-      if (m < 60) return m + 'm ago';
+      if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
       var h = Math.round(m / 60);
-      if (h < 24) return h + 'h ago';
+      if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
       var d = Math.round(h / 24);
-      if (d < 7) return d + 'd ago';
-      return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      if (d < 7) return d + (d === 1 ? ' day ago' : ' days ago');
+      var day = new Date(iso);
+      return day.toLocaleDateString(undefined, day.getFullYear() === new Date().getFullYear()
+        ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function byId(id) { return items.filter(function (i) { return i.id === id; })[0]; }
-    function kindOf(it) { return it.done ? 'done' : (it.side === 'K' ? 'needs' : 'waiting'); }
-    function stamp(it) { return it.edited || it.created || ''; }
-    function isNew(it) {
-      if (kindOf(it) === 'waiting') return false;
-      return !seen[it.id] || seen[it.id] < stamp(it);
+    function fullTime(iso) {
+      var d = new Date(iso);
+      return isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
-    function markSeen(it) {
-      seen[it.id] = stamp(it) || new Date().toISOString();
-      try { localStorage.setItem('blake-seen', JSON.stringify(seen)); } catch (e) {}
-    }
-    function newShelf() { return files.filter(function (f) { return !seenShelf[f.id]; }); }
-    function markShelfSeen() {
-      files.forEach(function (f) { seenShelf[f.id] = true; });
-      try { localStorage.setItem('blake-seen-shelf', JSON.stringify(seenShelf)); } catch (e) {}
-    }
-
-    // queue entries are Files or {link}
-    function isLink(p) { return !(p instanceof File); }
-    function pendingName(p) { return isLink(p) ? p.link.replace(/^https?:\/\//, '') : p.name; }
-    function nitems(n) { return n + (n === 1 ? ' attachment' : ' attachments'); }
-
-    // ---------- rendering ----------
-    var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
-    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-    var CLIP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
-    var X_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-    var FILE_ICON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>';
-    var FILE_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>';
-    var LINK_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-    var TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    var DETAILS_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
 
     function nfiles(n) { return n + (n === 1 ? ' file' : ' files'); }
     function nlinks(n) { return n + (n === 1 ? ' link' : ' links'); }
 
-    // "2 files · 1 link", or '' when there is nothing attached
-    function attachLabel(list) {
-      if (!list || !list.length) return '';
-      var links = list.filter(function (f) { return f.kind === 'link'; }).length;
-      var docs = list.length - links;
-      var parts = [];
-      if (docs) parts.push(nfiles(docs));
-      if (links) parts.push(nlinks(links));
-      return parts.join(' · ');
+    // "example.com/report", for a link's chip
+    function linkLabel(href) {
+      try {
+        var u = new URL(href);
+        return (u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname : '') + (u.search || '')).slice(0, 120);
+      } catch (e) { return href; }
     }
 
-    // the one gray line under a title: the state, in words
-    function subline(it) {
-      var k = kindOf(it);
-      var att = (it.files && it.files.length) ? ' · ' + attachLabel(it.files) : '';
-      if (k === 'needs') return { cls: 'amber', html: '<b>Knox asked</b> · ' + esc(rel(it.created)) + att };
-      if (k === 'waiting') return { cls: 'blue', html: '<b>Waiting</b> · sent ' + esc(rel(it.created)) + att };
-      var who = it.side === 'K' ? 'You' : 'Knox';
-      var txt = (it.response || '').trim();
-      var rf = it.responseFiles ? it.responseFiles.length : 0;
-      // a bare check on his own ask could be either of them, so no name on it
-      if (!txt && !rf) return { cls: '', html: it.side === 'K' ? '<b>You:</b> checked it off' : '<b>Done</b> · checked off' };
-      var what = txt ? esc(txt) : 'sent ' + attachLabel(it.responseFiles);
-      return { cls: '', html: '<b>' + who + ':</b> ' + what + (txt && rf ? ' · ' + attachLabel(it.responseFiles) : '') };
+    // A web address from what was typed or pasted, or '' when there is none.
+    // "example.com/x" gets https:// in front; words around a link are dropped.
+    function cleanLink(raw) {
+      var s = String(raw || '').trim();
+      var m = s.match(/https?:\/\/[^\s<>"']+/i);
+      if (m) s = m[0];
+      else if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(s)) s = 'https://' + s;
+      else return '';
+      s = s.replace(/[.,;:!?]+$/, '');
+      try { return /^https?:$/.test(new URL(s).protocol) ? s : ''; } catch (e) { return ''; }
     }
 
-    function rowHtml(it) {
-      var k = kindOf(it);
-      var mark = k === 'done' ? '<span class="mark done" aria-hidden="true">' + CHECK + '</span>'
-        : k === 'needs' ? '<span class="mark needs" aria-hidden="true">K</span>'
-        : '<span class="mark open" aria-hidden="true"></span>';
-      var sub = subline(it);
-      var fresh = isNew(it);
-      return '<li><button type="button" class="row" data-open="' + esc(it.id) + '" aria-label="' + esc(it.title) + (fresh ? ', new' : '') + '">' +
-        mark +
-        '<span class="body"><span class="title">' + esc(it.title) + '</span><span class="sub ' + sub.cls + '">' + sub.html + '</span></span>' +
-        '<span class="right">' + (fresh ? '<span class="dot" aria-hidden="true"></span>' : '') + (it.saving ? '' : CHEV) + '</span>' +
-      '</button></li>';
+    var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    var X_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    var FILE_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>';
+    var LINK_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+    // ---------- New ----------
+    // Only Knox's items can be New: put in after the seen-at saved before
+    // this visit, and not opened since. "bucket-seen-at" is when the page
+    // last showed the list; "bucket-opened" holds New items whose file was
+    // opened (the last 200).
+    var SEEN_KEY = 'bucket-seen-at', OPENED_KEY = 'bucket-opened';
+    var visitSeenAt = Date.now(); // a first visit ever: nothing already in the bucket is New
+    try { var savedSeen = Date.parse(localStorage.getItem(SEEN_KEY) || ''); if (!isNaN(savedSeen)) visitSeenAt = savedSeen; } catch (e) {}
+    var opened = [];
+    try { opened = JSON.parse(localStorage.getItem(OPENED_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(opened)) opened = [];
+    // the old list's markers are not used any more
+    try { localStorage.removeItem('blake-seen'); localStorage.removeItem('blake-seen-shelf'); } catch (e) {}
+
+    function isNew(it) {
+      return it.by === 'K' && time(it.created) > visitSeenAt && opened.indexOf(it.id) < 0;
     }
 
-    function updateTitle() {
-      var n = items.filter(function (i) { return kindOf(i) !== 'waiting' && isNew(i); }).length + newShelf().length;
-      document.title = (n ? '(' + n + ') ' : '') + "Blake's List";
+    function markOpened(id) {
+      var it = byId(id);
+      if (!it || !isNew(it)) return;
+      opened.push(id);
+      if (opened.length > 200) opened = opened.slice(-200);
+      try { localStorage.setItem(OPENED_KEY, JSON.stringify(opened)); } catch (e) {}
+      render();
     }
 
-    function render() {
-      var needs = items.filter(function (i) { return kindOf(i) === 'needs'; }).sort(function (a, b) { return (b.created || '').localeCompare(a.created || ''); });
-      var waiting = items.filter(function (i) { return kindOf(i) === 'waiting'; }).sort(function (a, b) { return (b.created || '').localeCompare(a.created || ''); });
-      var done = items.filter(function (i) { return kindOf(i) === 'done'; }).sort(function (a, b) { return stamp(b).localeCompare(stamp(a)); });
-
-      $('list-needs').innerHTML = needs.length ? needs.map(rowHtml).join('') : '<li class="empty">Nothing from Knox right now.</li>';
-      $('list-waiting').innerHTML = waiting.length ? waiting.map(rowHtml).join('') : '<li class="empty">Nothing waiting. Use the blue + below to ask for something, or drop a file anywhere on the page.</li>';
-      $('list-done').innerHTML = done.length ? done.map(rowHtml).join('') : '<li class="empty">Nothing finished yet.</li>';
-
-      $('needs-count').textContent = needs.length;
-      $('waiting-count').textContent = waiting.length;
-      $('done-count').textContent = done.length;
-      var nn = needs.filter(isNew).length, dn = done.filter(isNew).length;
-      $('needs-new').hidden = !nn; $('needs-new').textContent = nn + ' new';
-      $('done-new').hidden = !dn; $('done-new').textContent = dn + ' new';
-      updateTitle();
-    }
-
-    // the shelf pill and the banner: loud when Knox dropped something he has not seen
-    function renderFiles() {
-      var fresh = newShelf();
-      var btn = $('files-btn');
-      btn.hidden = files.length === 0;
-      btn.classList.toggle('fresh', fresh.length > 0);
-      $('files-label').textContent = fresh.length ? 'New from Knox' : 'Files from Knox';
-      $('files-count').textContent = fresh.length ? fresh.length + ' new' : files.length;
-      var banner = $('shelf-banner');
-      banner.hidden = fresh.length === 0;
-      if (fresh.length) {
-        $('banner-text').innerHTML = 'Knox dropped ' + esc(attachLabel(fresh)) + ' for you' +
-          '<small>' + esc(fresh.slice(0, 3).map(function (f) { return f.name; }).join(', ')) + (fresh.length > 3 ? ', …' : '') + '</small>';
-      }
-      if (sheetItem === 'files') renderSheet();
-      updateTitle();
-    }
-
-    function renderQueue() {
-      $('file-list').innerHTML = queued.map(function (p, i) {
-        return '<button type="button" class="chip" data-unqueue="' + i + '" aria-label="Remove ' + esc(pendingName(p)) + '">' + (isLink(p) ? LINK_SM : CLIP) + '<span>' + esc(pendingName(p)) + '</span><span class="x">' + X_ICON + '</span></button>';
-      }).join('');
-    }
-
-    // ---------- the sheet ----------
-    function fileCardHtml(f, removable) {
-      var inner = f.kind === 'image'
-        ? '<button type="button" class="open" data-lb-src="' + esc(f.url) + '" data-lb-cap="' + esc(f.name) + '" aria-label="View ' + esc(f.name) + '"><img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" loading="lazy"></button>'
-        : '<a class="open" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(f.name) + '">' + FILE_ICON + '<span class="fn">' + esc(f.name) + '</span></a>';
-      return '<li class="fcard" title="' + esc(f.name) + '">' + inner +
-        (removable ? '<button type="button" class="xbtn" data-rm-file="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">' + X_ICON + '</button></li>' : '</li>');
+    // ---------- the list ----------
+    function fileCardHtml(f) {
+      return '<li class="fcard" title="' + esc(f.name) + '"><button type="button" class="open" data-lb-src="' + esc(f.url) + '" data-lb-cap="' + esc(f.name) + '" aria-label="View ' + esc(f.name) + '">' +
+        '<img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" loading="lazy" draggable="false"></button></li>';
     }
 
     // photos as a thumbnail grid, files and links as tappable rows
-    function filesHtml(list, removable, freshIds) {
-      if (!list || !list.length) return '';
+    function filesHtml(list) {
       var imgs = list.filter(function (f) { return f.kind === 'image'; });
       var docs = list.filter(function (f) { return f.kind !== 'image'; });
       var h = '';
-      if (imgs.length) h += '<ul class="fgrid">' + imgs.map(function (f) { return fileCardHtml(f, removable); }).join('') + '</ul>';
+      if (imgs.length) h += '<ul class="fgrid">' + imgs.map(fileCardHtml).join('') + '</ul>';
       if (docs.length) h += '<ul class="frows">' + docs.map(function (f) {
         var isL = f.kind === 'link';
-        return '<li' + (freshIds && freshIds[f.id] ? ' class="fresh"' : '') + '><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + (isL ? LINK_SM : FILE_SM) + '<span>' + esc(f.name) + '</span><small>' + (isL ? 'Visit' : 'Open') + '</small></a>' +
-          (removable ? '<button type="button" class="chip" data-rm-file="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">' + X_ICON + '</button>' : '') + '</li>';
+        return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + (isL ? LINK_SM : FILE_SM) + '<span>' + esc(f.name) + '</span><small>' + (isL ? 'Visit' : 'Open') + '</small></a></li>';
       }).join('') + '</ul>';
       return h;
     }
 
-    function sheetHtml(it) {
-      var k = kindOf(it);
-      var who = it.side === 'K' ? 'Knox' : 'You';
-      var badge = k === 'done' ? '<span class="badge done">' + CHECK + ' Completed</span>'
-        : k === 'needs' ? '<span class="badge needs">Knox is asking you</span>'
-        : '<span class="badge open">Waiting on Knox</span>';
-      var h = '<div class="grab" aria-hidden="true"></div>' +
-        '<div class="head"><h3 id="sheet-title">' + esc(it.title) + '</h3><button type="button" class="close" data-close aria-label="Close">' + X_ICON + '</button></div>' +
-        badge +
-        '<div class="meta">' + who + ' asked · ' + esc(rel(it.created)) + '</div>';
-
-      if (it.notes) h += '<div class="block"><h4>Details</h4><div class="desc">' + esc(it.notes) + '</div></div>';
-      if (it.files && it.files.length) h += '<div class="block"><h4>' + (it.side === 'K' ? 'From Knox' : 'Your files') + '</h4>' + filesHtml(it.files, false) + '</div>';
-
-      if (k === 'done') {
-        var answerer = it.side === 'K' ? 'Your answer' : "Knox's answer";
-        var txt = (it.response || '').trim();
-        var rf = it.responseFiles || [];
-        h += '<div class="block"><h4>' + answerer + '</h4>';
-        if (txt || rf.length) h += '<div class="answer">' + (txt ? '<div class="desc">' + esc(txt) + '</div>' : '') + filesHtml(rf, false) + '</div>';
-        else h += '<div class="answer none">Checked off, no note.</div>';
-        h += '</div>';
-        h += '<div class="actions">' +
-          '<button type="button" class="btn" data-act="reopen">Put it back</button>' +
-          (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open in Notion</a>' : '') +
-          '<button type="button" class="btn danger" data-act="remove">' + TRASH + ' Remove</button>' +
+    function itemHtml(it) {
+      var k = it.by === 'K';
+      var h = '<div class="item-meta">' +
+          '<span class="tag ' + (k ? 'k' : 'b') + '"><span class="sr-only">From </span>' + (k ? 'Knox' : 'Blake') + '</span>' +
+          '<time class="age" datetime="' + esc(it.created) + '" title="' + esc(fullTime(it.created)) + '"></time>' +
+          '<span class="pill new" hidden>New</span>' +
         '</div>';
-      } else if (k === 'needs') {
-        h += '<div class="block"><h4>Your answer</h4>' +
-          '<textarea id="sheet-answer" placeholder="Type a note, or just add a file and send."></textarea>' +
-          '<div class="chips" id="sheet-chips" style="margin-top:8px"></div>' +
-          '<div class="actions">' +
-            '<button type="button" class="btn" data-act="pick">' + CLIP + ' Add files</button>' +
-            '<input type="file" id="sheet-file" multiple hidden>' +
-            '<button type="button" class="btn primary" data-act="answer">Send answer</button>' +
-            '<button type="button" class="btn" data-act="done">Just check off</button>' +
-          '</div>' +
-          '<p class="status" id="sheet-status" role="status" aria-live="polite"></p>' +
-        '</div>' +
-        '<div class="actions">' +
-          (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open in Notion</a>' : '') +
-          '<button type="button" class="btn danger" data-act="remove">' + TRASH + ' Remove</button>' +
-        '</div>';
-      } else {
-        h += '<div class="block"><div class="answer none">Knox hasn\'t answered yet. A blue dot will show up here when he does.</div></div>' +
-          '<div class="actions">' +
-            '<button type="button" class="btn" data-act="done">' + CHECK + ' I handled it</button>' +
-            (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open in Notion</a>' : '') +
-            '<button type="button" class="btn danger" data-act="remove">' + TRASH + ' Remove</button>' +
-          '</div>';
+      if (it.note) h += '<p class="note">' + esc(it.note) + '</p>';
+      if (it.files.length) h += filesHtml(it.files);
+      return h + '<div class="item-foot"><span class="item-err"></span><button type="button" class="rm" data-rm="' + esc(it.id) + '">Remove</button></div>';
+    }
+
+    // what an item is, in a few words, for its Remove button's label
+    function shortName(it) {
+      var s = it.note.split('\n')[0].trim() || (it.files[0] ? it.files[0].name : '');
+      return s.length > 50 ? s.slice(0, 49) + '…' : s;
+    }
+
+    // the parts of a row that change while it is on screen
+    function updateItem(el, it) {
+      var age = el.querySelector('.age'), a = rel(it.created);
+      if (age.textContent !== a) age.textContent = a;
+      el.querySelector('.pill.new').hidden = !isNew(it);
+      var rm = el.querySelector('.rm'), on = armed.id === it.id;
+      var label = on ? 'Tap again to remove' : 'Remove';
+      if (rm.textContent !== label) rm.textContent = label;
+      rm.classList.toggle('armed', on);
+      var name = shortName(it);
+      rm.setAttribute('aria-label', label + (name ? ': ' + name : ''));
+      var err = el.querySelector('.item-err'), msg = itemErr[it.id] || '';
+      if (err.textContent !== msg) err.textContent = msg;
+    }
+
+    function updateGone(el, id) {
+      var g = gone[id];
+      var text = g.state === 'undoing' ? 'Putting it back…' : g.state === 'failed' ? "Couldn't put it back." : 'Removed';
+      var t = el.querySelector('.gone-text');
+      if (t.textContent !== text) t.textContent = text;
+      var b = el.querySelector('.undo');
+      b.disabled = g.state === 'undoing';
+      var label = g.state === 'failed' ? 'Try again' : 'Undo';
+      if (b.textContent !== label) b.textContent = label;
+    }
+
+    // Rows are kept by id and only their changing parts are touched, so a
+    // refresh never moves focus, reloads a photo or resets a Remove.
+    function render() {
+      var list = $('items');
+      var rows = items.map(function (it) { return { key: 'i:' + it.id, at: time(it.created), it: it }; });
+      Object.keys(gone).forEach(function (id) { rows.push({ key: 'g:' + id, at: time(gone[id].item.created), id: id }); });
+      rows.sort(function (a, b) { return b.at - a.at; });
+      var want = {};
+      rows.forEach(function (r, i) {
+        want[r.key] = true;
+        var el = nodes[r.key];
+        if (r.it) {
+          var sig = JSON.stringify([r.it.by, r.it.note, r.it.created, r.it.files]);
+          if (!el || el.sig !== sig) {
+            var row = document.createElement('li');
+            row.className = 'item';
+            row.setAttribute('data-item', r.it.id);
+            row.innerHTML = itemHtml(r.it);
+            row.sig = sig;
+            if (el && el.parentNode) el.parentNode.replaceChild(row, el);
+            nodes[r.key] = el = row;
+          }
+          updateItem(el, r.it);
+        } else {
+          if (!el) {
+            el = document.createElement('li');
+            el.className = 'item gone';
+            el.innerHTML = '<span class="gone-text" id="gone-' + esc(r.id) + '"></span><button type="button" class="undo" data-undo="' + esc(r.id) + '" aria-describedby="gone-' + esc(r.id) + '">Undo</button>';
+            nodes[r.key] = el;
+          }
+          updateGone(el, r.id);
+        }
+        if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
+      });
+      Object.keys(nodes).forEach(function (key) {
+        if (want[key]) return;
+        if (nodes[key].parentNode) nodes[key].parentNode.removeChild(nodes[key]);
+        delete nodes[key];
+      });
+
+      // under the heading: loading, a failed load, or an empty bucket
+      var msg = listError || (!loaded ? 'Loading…' : !rows.length ? 'Nothing in the bucket yet. Add a note or a file above.' : '');
+      var box = $('list-msg'), boxSig = msg + '|' + !!listError;
+      if (box.sig !== boxSig) {
+        box.sig = boxSig;
+        box.hidden = !msg;
+        box.className = 'list-msg' + (listError ? ' err' : '');
+        box.innerHTML = msg ? '<p>' + esc(msg) + '</p>' + (listError ? '<button type="button" class="retry" data-retry>Try again</button>' : '') : '';
       }
-      return h;
-    }
 
-    function shelfHtml() {
-      var fresh = {};
-      newShelf().forEach(function (f) { fresh[f.id] = true; });
-      return '<div class="grab" aria-hidden="true"></div>' +
-        '<div class="head"><h3 id="sheet-title">Files from Knox</h3><button type="button" class="close" data-close aria-label="Close">' + X_ICON + '</button></div>' +
-        '<div class="meta">Things Knox dropped for you outside any ask. Photos open full screen, files open in a new tab.</div>' +
-        '<div class="block">' + (files.length ? filesHtml(files, true, fresh) : '<div class="answer none">Nothing here right now.</div>') + '</div>';
-    }
-
-    function renderSheet() {
-      if (!sheetItem) return;
-      var draft = $('sheet-answer') ? $('sheet-answer').value : '';
-      $('sheet').innerHTML = sheetItem === 'files' ? shelfHtml() : sheetItem === 'census' ? censusHtml() : sheetHtml(sheetItem);
-      if (sheetItem === 'census') drawCensusChart();
-      if ($('sheet-answer')) { $('sheet-answer').value = draft; renderSheetChips(); }
-    }
-
-    function renderSheetChips() {
-      var box = $('sheet-chips');
-      if (!box) return;
-      box.innerHTML = sheetQueue.map(function (p, i) {
-        return '<button type="button" class="chip" data-sheet-unqueue="' + i + '" aria-label="Remove ' + esc(pendingName(p)) + '">' + (isLink(p) ? LINK_SM : CLIP) + '<span>' + esc(pendingName(p)) + '</span><span class="x">' + X_ICON + '</span></button>';
-      }).join('');
-    }
-
-    // the sheet shows an ask (an object), the shelf ('files'), or the census ('census')
-    function openSheet(target) {
-      sheetItem = target;
-      sheetQueue = [];
-      if (typeof target === 'object') { markSeen(target); render(); }
-      $('scrim').classList.add('show');
-      $('sheet').classList.add('show');
-      renderSheet(); // after it is on screen, so the chart can measure its width
-      $('sheet').scrollTop = 0;
-      var c = $('sheet').querySelector('[data-close]');
-      if (c) c.focus();
-      // seeing the shelf once is enough; the highlight goes when it closes
-      if (target === 'files') { markShelfSeen(); }
-    }
-
-    function closeSheet() {
-      var wasShelf = sheetItem === 'files';
-      sheetItem = null;
-      sheetQueue = [];
-      $('scrim').classList.remove('show');
-      $('sheet').classList.remove('show');
-      $('sheet').innerHTML = '';
-      if (wasShelf) renderFiles();
-    }
-
-    function setSheetStatus(msg, kind) {
-      var el = $('sheet-status');
-      if (!el) return;
-      el.textContent = msg || '';
-      el.className = 'status' + (kind ? ' ' + kind : '');
+      var n = items.filter(isNew).length;
+      $('new-count').hidden = !n;
+      $('new-count').textContent = n + ' new';
+      document.title = (n ? '(' + n + ') ' : '') + 'Bucket';
     }
 
     // ---------- API ----------
     function api(body) {
       return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) throw new Error(j.error || String(r.status));
+            return j;
+          });
+        });
     }
 
-    var loading = false;
+    function normalize(raw) {
+      if (!raw || !raw.id) return null;
+      var files = (Array.isArray(raw.files) ? raw.files : []).filter(function (f) { return f && safeUrl(f.url); }).map(function (f) {
+        return { id: String(f.id || f.url), name: String(f.name || 'file'), url: String(f.url), kind: f.kind === 'image' || f.kind === 'link' ? f.kind : 'file' };
+      });
+      return { id: String(raw.id), by: raw.by === 'K' ? 'K' : 'B', note: String(raw.note || ''), files: files, created: String(raw.created || '') };
+    }
+
+    var loading = false, loadAgain = false;
     function load() {
-      if (loading) return;
+      if (loading) { loadAgain = true; return; }
       loading = true;
-      loadFiles();
+      var askedAt = new Date().toISOString();
       fetch(API, { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (j) {
-          var saving = items.filter(function (i) { return i.saving; });
-          items = (j.items || []).concat(saving);
-          // his own edits move the row's edited time; that is not news to him.
-          // Notion reports the new time a little late, so keep marking for two minutes.
-          items.forEach(function (i) {
-            var t = justActed[i.id];
-            if (!t) return;
-            if (Date.now() - t < 120000) markSeen(i); else delete justActed[i.id];
+          standin = !!j.standin;
+          var now = Date.now(), list = [], listed = {};
+          (j.items || []).forEach(function (raw) {
+            var it = normalize(raw);
+            if (it && !listed[it.id]) { list.push(it); listed[it.id] = true; }
           });
+          // just added or put back, and not listed yet: Notion's index trails a write
+          Object.keys(addedAt).forEach(function (id) {
+            if (listed[id] || now - addedAt[id].at > 120000) delete addedAt[id];
+            else list.push(addedAt[id].item);
+          });
+          // just removed and still listed: the same lag the other way
+          Object.keys(removedAt).forEach(function (id) {
+            if (!listed[id] || now - removedAt[id] > 60000) delete removedAt[id];
+          });
+          items = list.filter(function (it) { return !gone[it.id] && !removedAt[it.id]; });
+          sortItems();
+          loaded = true;
+          listError = '';
+          // what is on screen now is not New on the next visit
+          if (document.visibilityState === 'visible') { try { localStorage.setItem(SEEN_KEY, askedAt); } catch (e) {} }
           render();
-          // keep an open sheet pointed at the fresh copy of its item
-          if (sheetItem && typeof sheetItem === 'object') {
-            var fresh = byId(sheetItem.id);
-            if (fresh && (fresh.done !== sheetItem.done || fresh.response !== sheetItem.response || (fresh.responseFiles || []).length !== (sheetItem.responseFiles || []).length || (fresh.files || []).length !== (sheetItem.files || []).length)) {
-              sheetItem = fresh; renderSheet();
-            } else if (fresh) { sheetItem = fresh; }
-          }
         })
-        .catch(function () { setStatus("Couldn't reach the list. Check the connection and try again.", 'err'); })
-        .then(function () { loading = false; });
-    }
-
-    function loadFiles() {
-      fetch(API + '/files', { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : { files: files }; })
-        .then(function (j) { files = j.files || []; renderFiles(); })
-        .catch(function () {});
+        .catch(function () {
+          listError = loaded ? "Couldn't refresh the bucket. Check the connection and try again." : "Couldn't reach the bucket. Check the connection and try again.";
+          render();
+        })
+        .then(function () {
+          loading = false;
+          if (loadAgain) { loadAgain = false; load(); }
+        });
     }
 
     // Heartbeat: every 15 seconds while the page is visible, ask for the
-    // cheap fingerprint of the list; reload only when it moved. This is what
-    // makes Knox's sends show up here without a refresh.
+    // cheap fingerprint of the bucket; reload only when it moved. This is
+    // what makes Knox's additions show up here without a refresh.
     var lastVersion = null;
     function checkVersion() {
       if (document.visibilityState !== 'visible') return;
@@ -1303,161 +1174,322 @@
       });
     }
 
-    // straight to the Blob store, then the dashboard records the link in Notion
-    // extra: {section:'response', by:'B'} puts the file under the answer heading
-    function upload(pageId, file, extra) {
+    function plainError(msg) { var e = new Error(msg); e.plain = true; return e; }
+
+    // One file to storage: straight to Knox's Vercel Blob store on the live
+    // site, or to the dashboard's stand-in on the local test copy. Resolves
+    // with what the add call needs: { url, name, contentType }.
+    function uploadFile(file) {
       return shrinkImage(file).then(function (f) {
-        if (f.size > MAX_BYTES) throw new Error(f.name + ' is over 500 MB.');
-        if (!window.blobUpload) throw new Error("The uploader didn't load. Refresh the page and try again.");
+        var type = f.type || 'application/octet-stream';
+        var failed = function () { throw plainError("Couldn't upload " + f.name + '. Check the connection and try again.'); };
+        if (f.size > MAX_BYTES) throw plainError(f.name + ' is over 500 MB, which is too big to add.');
+        if (standin) {
+          return fetch(API + '/standin?name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': type }, body: f })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(r.status)); })
+            .then(function (j) { return { url: j.url, name: j.name || f.name, contentType: j.contentType || type }; }, failed);
+        }
+        if (!window.blobUpload) throw plainError("The uploader didn't load. Refresh the page and try again.");
         return window.blobUpload('blake/' + f.name, f, {
           access: 'public',
           handleUploadUrl: API + '/blob',
           multipart: f.size > 8 * 1024 * 1024,
-          contentType: f.type || 'application/octet-stream',
-        }).then(function (blob) {
-          var body = Object.assign({ url: blob.url, name: f.name, contentType: f.type || '' }, pageId ? { pageId: pageId } : {}, extra || {});
-          return fetch(API + '/attach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-            .then(function (r) { if (!r.ok) throw new Error("Couldn't attach " + f.name + '.'); });
-        }, function () {
-          throw new Error("Couldn't upload " + f.name + '. Check the connection and try again.');
-        });
+          contentType: type,
+        }).then(function (blob) { return { url: blob.url, name: f.name, contentType: f.type || '' }; }, failed);
       });
     }
 
-    // a web link, saved on the page as a bookmark
-    function attachLink(pageId, link, extra) {
-      var name = link;
-      try { var u = new URL(link); name = u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname : '') + (u.search || ''); } catch (e) {}
-      var body = Object.assign({ link: link, name: name.slice(0, 80) }, pageId ? { pageId: pageId } : {}, extra || {});
-      return fetch(API + '/attach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { if (!r.ok) throw new Error("Couldn't attach the link " + name + '.'); });
+    // ---------- the add area ----------
+    function canAdd() { return !!$('note').value.trim() || queue.length > 0 || !!$('link-input').value.trim(); }
+    function updateAddBtn() { if (!adding) $('add-btn').disabled = !canAdd(); }
+
+    // two rows to start, a little taller as the note grows
+    function growNote() {
+      var t = $('note');
+      t.style.height = '';
+      if (t.scrollHeight > t.clientHeight) t.style.height = Math.min(t.scrollHeight + 2, 176) + 'px';
     }
 
-    function sendOne(pageId, p, extra) { return isLink(p) ? attachLink(pageId, p.link, extra) : upload(pageId, p, extra); }
+    function renderQueue() {
+      var box = $('queue');
+      box.innerHTML = queue.map(function (q, i) {
+        var name = q.file ? q.file.name : linkLabel(q.link);
+        var icon = q.thumb ? '<img class="chip-thumb" src="' + esc(q.thumb) + '" alt="">' : (q.link ? LINK_SM : FILE_SM);
+        return '<li class="chip">' + icon + '<span class="chip-name">' + esc(name) + '</span>' +
+          '<button type="button" class="chip-x" data-unqueue="' + i + '" aria-label="Remove ' + esc(name) + '">' + X_ICON + '</button></li>';
+      }).join('');
+      box.hidden = !queue.length;
+      updateAddBtn();
+    }
 
-    function uploadAll(pageId, list, extra, onProgress) {
-      var chain = Promise.resolve();
-      var failed = [];
-      list.forEach(function (p, n) {
-        chain = chain.then(function () {
-          onProgress(n + 1, list.length);
-          return sendOne(pageId, p, extra).catch(function (err) { failed.push(err.message); });
-        });
+    // files from the picker or a drop; says what was left out, if anything
+    function queueFiles(fileList) {
+      var tooBig = [], over = 0, added = 0;
+      Array.prototype.forEach.call(fileList || [], function (f) {
+        if (f.size > MAX_BYTES) { tooBig.push(f.name); return; }
+        if (queue.length >= MAX_ATTACH) { over++; return; }
+        var thumb = null;
+        if (/^image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)$/i.test(f.type)) { try { thumb = URL.createObjectURL(f); } catch (e) {} }
+        queue.push({ file: f, thumb: thumb });
+        added++;
       });
-      return chain.then(function () { return failed; });
+      renderQueue();
+      var msg = [];
+      if (tooBig.length) msg.push(tooBig.join(', ') + (tooBig.length === 1 ? ' is' : ' are') + ' over 500 MB, which is too big to add.');
+      if (over) msg.push('You can add up to 20 files and links at a time, so ' + (over === 1 ? '1 was' : over + ' were') + ' left out.');
+      return { added: added, msg: msg.join(' ') };
     }
 
-    function linksFromDrop(dt) {
-      var raw = dt.getData('text/uri-list') || dt.getData('text/plain') || '';
-      return raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#' && /^https?:\/\//i.test(s); });
-    }
-    function hasPayload(dt) { return !!dt && (Array.prototype.indexOf.call(dt.types, 'Files') >= 0 || Array.prototype.indexOf.call(dt.types, 'text/uri-list') >= 0); }
-
-    // ---------- quick add ----------
-    function setDetailsToggle(open) {
-      $('toggle-notes').innerHTML = open ? 'Hide details' : DETAILS_ICON + ' Add details';
-    }
-
-    function openQuick() {
-      $('quick').classList.add('open');
-      setTimeout(function () { $('title').focus(); }, 30);
-    }
-
-    function closeQuick() {
-      $('quick').classList.remove('open');
-      $('notes').hidden = true;
-      $('link-input').classList.remove('show');
-      setDetailsToggle(false);
-    }
-
-    function queueLink(raw) {
-      var l = (raw || '').trim();
-      if (!/^https?:\/\//i.test(l)) { setStatus('That doesn\'t look like a link. It should start with http.', 'err'); return false; }
-      queued.push({ link: l }); renderQueue(); setStatus('');
+    function queueLink(text) {
+      var l = cleanLink(text);
+      if (!l) { setStatus("That doesn't look like a web link. Check it and try again.", 'err'); return false; }
+      if (!queue.some(function (q) { return q.link === l; })) {
+        if (queue.length >= MAX_ATTACH) { setStatus('You can add up to 20 files and links at a time.', 'err'); return false; }
+        queue.push({ link: l });
+      }
+      setStatus('');
+      renderQueue();
       return true;
     }
 
-    $('quick-open').addEventListener('click', openQuick);
-    $('quick-cancel').addEventListener('click', function () { $('title').value = ''; $('notes').value = ''; $('link-input').value = ''; queued = []; renderQueue(); setStatus(''); closeQuick(); });
-    $('toggle-notes').addEventListener('click', function () {
-      var show = $('notes').hidden;
-      $('notes').hidden = !show;
-      setDetailsToggle(show);
-      if (show) $('notes').focus();
-    });
-    $('toggle-link').addEventListener('click', function () {
-      var li = $('link-input');
-      li.classList.toggle('show');
-      if (li.classList.contains('show')) li.focus();
-    });
-    $('link-input').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (queueLink(this.value)) this.value = ''; }
-      if (e.key === 'Escape') { this.classList.remove('show'); }
-    });
-    $('link-input').addEventListener('paste', function (e) {
-      var t = (e.clipboardData.getData('text') || '').trim();
-      if (/^https?:\/\/\S+$/i.test(t)) { e.preventDefault(); if (queueLink(t)) this.value = ''; }
-    });
-    $('pick-files').addEventListener('click', function () { $('file-input').click(); });
-    $('file-input').addEventListener('change', function () {
-      Array.prototype.forEach.call($('file-input').files, function (f) { if (f.size <= MAX_BYTES) queued.push(f); else setStatus(f.name + ' is over 500 MB.', 'err'); });
-      $('file-input').value = '';
-      renderQueue();
-    });
-    $('file-list').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-unqueue]');
-      if (!b) return;
-      queued.splice(Number(b.getAttribute('data-unqueue')), 1);
-      renderQueue();
-    });
-    $('title').addEventListener('keydown', function (e) { if (e.key === 'Escape') $('quick-cancel').click(); });
+    function setBusy(text) {
+      adding = !!text;
+      $('add-fields').disabled = adding;
+      var b = $('add-btn');
+      b.classList.toggle('busy', adding);
+      b.textContent = text || 'Add';
+      updateAddBtn();
+    }
+
+    function addFailMessage(err) {
+      var m = String((err && err.message) || '');
+      if (/note is over/i.test(m)) return 'The note is too long. Keep it under 2,000 characters.';
+      if (/at most \d+ files/i.test(m)) return 'You can add up to 20 files and links at a time.';
+      if (/links must be/i.test(m)) return "One of the links isn't a web address. Take it off and try again.";
+      return "Couldn't add it to the bucket. Check the connection and try again.";
+    }
+
+    // Files go up one at a time, then a single add call carries the note,
+    // the uploaded files and the links. A failure keeps everything queued;
+    // files that already went up are not sent twice.
+    function submitAdd(byKeyboard) {
+      if (adding) return;
+      setStatus('');
+      var typed = $('link-input').value.trim();
+      if (typed) {
+        if (!queueLink(typed)) { $('link-input').focus(); return; }
+        $('link-input').value = '';
+      }
+      var note = $('note').value.trim();
+      if (!note && !queue.length) { setStatus('Write a note, add a file or paste a link first.', 'err'); updateAddBtn(); return; }
+      if (note.length > MAX_NOTE) { setStatus('The note is too long. Keep it under 2,000 characters.', 'err'); return; }
+      if (queue.length > MAX_ATTACH) { setStatus('You can add up to 20 files and links at a time.', 'err'); return; }
+
+      var sending = queue.slice();
+      var files = sending.filter(function (q) { return q.file; });
+      var links = sending.filter(function (q) { return q.link; }).map(function (q) { return q.link; });
+      var step = function (n) { setBusy(files.length ? 'Adding ' + n + ' of ' + files.length : 'Adding…'); };
+      step(1);
+      announce(files.length ? 'Adding ' + nfiles(files.length) + '.' : 'Adding.');
+
+      var chain = Promise.resolve();
+      files.forEach(function (q, i) {
+        chain = chain.then(function () {
+          step(i + 1);
+          if (q.uploaded) return;
+          return uploadFile(q.file).then(function (up) { q.uploaded = up; });
+        });
+      });
+      chain
+        .then(function () {
+          return api({ action: 'add', by: 'B', note: note, files: files.map(function (q) { return q.uploaded; }), links: links });
+        })
+        .then(function (j) {
+          // what went is cleared; anything dropped in meanwhile stays queued
+          sending.forEach(function (q) { if (q.thumb) URL.revokeObjectURL(q.thumb); });
+          queue = queue.filter(function (q) { return sending.indexOf(q) < 0; });
+          $('note').value = '';
+          setBusy('');
+          growNote();
+          renderQueue();
+          var it = normalize(j && j.item);
+          if (it) {
+            addedAt[it.id] = { item: it, at: Date.now() };
+            if (!byId(it.id)) items.push(it);
+            sortItems();
+            render();
+          } else load();
+          announce('Added to the bucket.');
+          if (byKeyboard) $('note').focus();
+        })
+        .catch(function (err) {
+          setBusy('');
+          setStatus(err && err.plain ? err.message : addFailMessage(err), 'err');
+          if (byKeyboard) $('add-btn').focus();
+        });
+    }
 
     $('add-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var title = $('title').value.trim();
-      var notes = $('notes').value.trim();
-      if (!title) { setStatus('Type what you need first.', 'err'); $('title').focus(); return; }
+      submitAdd(keyboardFocused(e.submitter));
+    });
+    $('note').addEventListener('input', function () {
+      growNote();
+      updateAddBtn();
+      if ($('status').classList.contains('err')) setStatus('');
+    });
+    $('note').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitAdd(true); }
+    });
+    $('link-input').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (this.value.trim() && queueLink(this.value)) this.value = '';
+      updateAddBtn();
+    });
+    // a pasted link goes straight into the list under the field
+    $('link-input').addEventListener('paste', function (e) {
+      var t = ((e.clipboardData && e.clipboardData.getData('text')) || '').trim();
+      if (this.value.trim() || !t || /\s/.test(t) || !cleanLink(t)) return;
+      e.preventDefault();
+      if (queueLink(t)) this.value = '';
+      updateAddBtn();
+    });
+    $('link-input').addEventListener('input', function () {
+      updateAddBtn();
+      if ($('status').classList.contains('err')) setStatus('');
+    });
+    $('pick-files').addEventListener('click', function () { $('file-input').click(); });
+    $('file-input').addEventListener('change', function () {
+      var r = queueFiles(this.files);
+      this.value = '';
+      setStatus(r.msg, r.msg ? 'err' : '');
+    });
+    $('queue').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-unqueue]');
+      if (!b || adding) return;
+      var i = Number(b.getAttribute('data-unqueue'));
+      var q = queue.splice(i, 1)[0];
+      if (q && q.thumb) URL.revokeObjectURL(q.thumb);
+      renderQueue();
+      // keep focus nearby for the keyboard
+      var rest = $('queue').querySelectorAll('[data-unqueue]');
+      (rest[i] || rest[i - 1] || $('pick-files')).focus();
+    });
+    // a picture the browser can't show as a thumbnail gets the file icon
+    $('queue').addEventListener('error', function (e) {
+      if (e.target.tagName !== 'IMG') return;
+      var holder = document.createElement('span');
+      holder.innerHTML = FILE_SM;
+      e.target.parentNode.replaceChild(holder.firstChild, e.target);
+    }, true);
 
-      var toSend = queued.slice();
-      queued = []; renderQueue();
-      $('title').value = ''; $('notes').value = ''; $('link-input').value = '';
-      $('add-btn').disabled = true;
-      setStatus('Sending…');
+    // ---------- removing ----------
+    function disarm() {
+      clearTimeout(armed.timer);
+      armed = { id: null, timer: null };
+    }
 
-      var temp = { id: 'temp-' + Date.now(), title: title, notes: notes, done: false, side: 'B', files: [], responseFiles: [], created: new Date().toISOString(), saving: 'Sending…' };
-      items.push(temp); render();
+    // the first tap asks, the second removes
+    function tapRemove(id) {
+      if (armed.id === id) { disarm(); removeItem(id); return; }
+      disarm();
+      armed = { id: id, timer: setTimeout(function () { disarm(); render(); }, 4000) };
+      delete itemErr[id];
+      render();
+    }
 
-      api({ action: 'add', title: title, notes: notes, side: 'B' })
-        .then(function (j) {
-          var real = Object.assign({ files: [], responseFiles: [] }, j.item);
-          var idx = items.indexOf(temp);
-          if (idx >= 0) items[idx] = Object.assign(real, { saving: toSend.length ? 'Attaching…' : '' });
-          render();
-          return uploadAll(real.id, toSend, null, function (n, total) {
-            var cur = byId(real.id);
-            if (cur) { cur.saving = 'Attaching ' + n + ' of ' + total + '…'; render(); }
-            setStatus('Sending ' + n + ' of ' + total + '…');
-          }).then(function (failed) {
-            var cur = byId(real.id);
-            if (cur) { cur.saving = ''; render(); }
-            if (failed.length) setStatus('Sent, but ' + failed.join(' '), 'err');
-            else { setStatus(toSend.length ? 'Sent with ' + nitems(toSend.length) + '.' : 'Sent.', 'ok'); closeQuick(); }
-            if (toSend.length) load();
-            setTimeout(function () { setStatus(''); }, 4000);
-          });
-        })
-        .catch(function () {
-          items = items.filter(function (i) { return i !== temp; }); render();
-          $('title').value = title; $('notes').value = notes; if (notes) { $('notes').hidden = false; setDetailsToggle(true); }
-          queued = toSend; renderQueue();
-          setStatus("That didn't send. Check the connection and tap Send again.", 'err');
-        })
-        .then(function () { $('add-btn').disabled = false; });
+    // Removed items go to Notion's trash. For six seconds a "Removed" line
+    // with Undo stands where the item was; Undo brings it back out.
+    function removeItem(id) {
+      var it = byId(id);
+      if (!it) return;
+      var row = nodes['i:' + id];
+      var hadFocus = !!row && row.contains(document.activeElement);
+      items = items.filter(function (x) { return x.id !== id; });
+      delete addedAt[id];
+      removedAt[id] = Date.now();
+      var g = { item: it, state: 'removing', timer: null };
+      gone[id] = g;
+      g.req = api({ action: 'remove', id: id });
+      g.req.then(function () {
+        if (g.state === 'removing') g.state = 'removed';
+      }, function () {
+        // it didn't go: show it again, with a note under it
+        clearTimeout(g.timer);
+        if (gone[id] === g) delete gone[id];
+        delete removedAt[id];
+        if (!byId(id)) { items.push(it); sortItems(); }
+        if (g.state !== 'undoing') {
+          itemErr[id] = "Couldn't remove this. Try again.";
+          setTimeout(function () { delete itemErr[id]; render(); }, 6000);
+        }
+        render();
+      });
+      g.timer = setTimeout(function () { expireGone(id, g); }, 6000);
+      render();
+      announce('Removed.');
+      if (hadFocus) { var u = nodes['g:' + id] && nodes['g:' + id].querySelector('[data-undo]'); if (u) u.focus(); }
+    }
+
+    function expireGone(id, g) {
+      if (gone[id] !== g || g.state === 'undoing') return;
+      var el = nodes['g:' + id];
+      var hadFocus = !!el && el.contains(document.activeElement);
+      delete gone[id];
+      render();
+      if (hadFocus) $('bucket-h').focus();
+    }
+
+    function undoRemove(id) {
+      var g = gone[id];
+      if (!g || g.state === 'undoing') return;
+      clearTimeout(g.timer);
+      g.state = 'undoing';
+      render();
+      g.req.then(function () { return api({ action: 'restore', id: id }); }).then(function () {
+        if (gone[id] !== g) return;
+        var el = nodes['g:' + id];
+        var hadFocus = !!el && el.contains(document.activeElement);
+        delete gone[id];
+        delete removedAt[id];
+        addedAt[id] = { item: g.item, at: Date.now() };
+        if (!byId(id)) { items.push(g.item); sortItems(); }
+        render();
+        announce('Put back.');
+        if (hadFocus) { var b = nodes['i:' + id] && nodes['i:' + id].querySelector('[data-rm]'); if (b) b.focus(); }
+      }, function () {
+        if (gone[id] !== g) return; // the remove itself failed, so the item is already back
+        g.state = 'failed';
+        g.timer = setTimeout(function () { expireGone(id, g); }, 6000);
+        render();
+      });
+    }
+
+    $('items').addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-rm]');
+      if (rm) { tapRemove(rm.getAttribute('data-rm')); return; }
+      var un = e.target.closest('[data-undo]');
+      if (un) { undoRemove(un.getAttribute('data-undo')); return; }
+      // opening a file or link of a New item takes its New away
+      var opener = e.target.closest('[data-lb-src], a[href]');
+      var row = opener && opener.closest('[data-item]');
+      if (row) markOpened(row.getAttribute('data-item'));
+    });
+    $('items').addEventListener('auxclick', function (e) {
+      var a = e.button === 1 && e.target.closest('a[href]');
+      var row = a && a.closest('[data-item]');
+      if (row) markOpened(row.getAttribute('data-item'));
+    });
+    $('list-msg').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-retry]')) return;
+      listError = '';
+      render();
+      load();
     });
 
     // ---------- drop anywhere on the page ----------
-    // Files or links dropped anywhere land where they make sense: into the
-    // answer when one of Knox's asks is open, otherwise into a new ask.
+    // Files or links dropped anywhere go into the add area, ready for a note.
     // dragover fires many times a second while a file hovers, so the handlers
     // do nothing per tick beyond the one preventDefault the browser needs;
     // the DOM is touched once when the overlay comes up and once when it goes
@@ -1466,8 +1498,6 @@
     function showOverlay() {
       if (dragActive) return;
       dragActive = true;
-      var answering = sheetItem && typeof sheetItem === 'object' && kindOf(sheetItem) === 'needs';
-      $('drop-text').textContent = answering ? 'Drop to add to your answer' : 'Drop to send to Knox';
       document.body.classList.add('dragging');
       $('drop-overlay').classList.add('show');
     }
@@ -1478,23 +1508,26 @@
       document.body.classList.remove('dragging');
       $('drop-overlay').classList.remove('show');
     }
-    function routeDrop(fileList, links) {
-      var answering = sheetItem && typeof sheetItem === 'object' && kindOf(sheetItem) === 'needs';
-      var tooBig = [];
-      var accepted = [];
-      Array.prototype.forEach.call(fileList, function (f) { if (f.size <= MAX_BYTES) accepted.push(f); else tooBig.push(f.name); });
-      links.forEach(function (l) { accepted.push({ link: l }); });
-      if (answering) {
-        accepted.forEach(function (p) { sheetQueue.push(p); });
-        renderSheetChips();
-        if (tooBig.length) setSheetStatus(tooBig.join(', ') + ' is over 500 MB.', 'err');
-        return;
-      }
+    function linksFromDrop(dt) {
+      var raw = dt.getData('text/uri-list') || dt.getData('text/plain') || '';
+      return raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#' && /^https?:\/\//i.test(s); });
+    }
+    function hasPayload(dt) { return !!dt && (Array.prototype.indexOf.call(dt.types, 'Files') >= 0 || Array.prototype.indexOf.call(dt.types, 'text/uri-list') >= 0); }
+    function takeDrop(fileList, links) {
       if (sheetItem) closeSheet();
-      accepted.forEach(function (p) { queued.push(p); });
+      var r = queueFiles(fileList);
+      var nl = 0;
+      links.forEach(function (raw) {
+        var l = cleanLink(raw);
+        if (!l || queue.length >= MAX_ATTACH || queue.some(function (q) { return q.link === l; })) return;
+        queue.push({ link: l });
+        nl++;
+      });
       renderQueue();
-      openQuick();
-      setStatus(tooBig.length ? tooBig.join(', ') + ' is over 500 MB.' : (accepted.length ? 'Added. Type what it is, then Send.' : ''), tooBig.length ? 'err' : '');
+      var ready = [r.added ? nfiles(r.added) : '', nl ? nlinks(nl) : ''].filter(Boolean).join(' and ');
+      if (r.msg) setStatus(r.msg, 'err');
+      else if (ready) setStatus(ready + ' ready to add. Write a note if you like, then press Add.');
+      $('note').focus();
     }
     document.addEventListener('dragenter', function (e) {
       if (!dragActive && !hasPayload(e.dataTransfer)) return;
@@ -1515,117 +1548,54 @@
       var fileList = e.dataTransfer.files;
       var links = fileList.length ? [] : linksFromDrop(e.dataTransfer);
       if (!fileList.length && !links.length) return;
-      routeDrop(fileList, links);
+      takeDrop(fileList, links);
     });
     window.addEventListener('blur', hideOverlay);
 
-    // ---------- list clicks ----------
-    document.querySelector('main').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-open]');
-      if (!b) return;
-      var it = byId(b.getAttribute('data-open'));
-      if (it && !it.saving) openSheet(it);
-    });
-    $('files-btn').addEventListener('click', function () { openSheet('files'); });
-    $('banner-btn').addEventListener('click', function () { openSheet('files'); });
+    // ---------- the census sheet ----------
+    function renderSheet() {
+      if (sheetItem !== 'census') return;
+      $('sheet').innerHTML = censusHtml();
+      drawCensusChart();
+    }
 
-    // ---------- sheet clicks ----------
+    function openSheet(target) {
+      sheetItem = target;
+      $('scrim').classList.add('show');
+      $('sheet').classList.add('show');
+      renderSheet(); // after it is on screen, so the chart can measure its width
+      $('sheet').scrollTop = 0;
+      var c = $('sheet').querySelector('[data-close]');
+      if (c) c.focus();
+    }
+
+    function closeSheet() {
+      sheetItem = null;
+      $('scrim').classList.remove('show');
+      $('sheet').classList.remove('show');
+      $('sheet').innerHTML = '';
+    }
+
     $('scrim').addEventListener('click', closeSheet);
+    $('sheet').addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) { closeSheet(); return; }
+      var cz = e.target.closest('[data-cz]');
+      if (cz && sheetItem === 'census') goCensusMonth(cz.getAttribute('data-cz') === 'prev' ? -1 : 1);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if ($('lightbox').classList.contains('show')) { closeLightbox(); return; }
-      if (sheetItem) closeSheet();
+      if (sheetItem) { closeSheet(); return; }
+      if (armed.id) { disarm(); render(); }
     });
 
-    $('sheet').addEventListener('click', function (e) {
-      if (e.target.closest('[data-close]')) { closeSheet(); return; }
-      var unq = e.target.closest('[data-sheet-unqueue]');
-      if (unq) { sheetQueue.splice(Number(unq.getAttribute('data-sheet-unqueue')), 1); renderSheetChips(); return; }
-      var cz = e.target.closest('[data-cz]');
-      if (cz && sheetItem === 'census') { goCensusMonth(cz.getAttribute('data-cz') === 'prev' ? -1 : 1); return; }
-      var btn = e.target.closest('[data-act]');
-      if (!btn || !sheetItem || typeof sheetItem !== 'object') return;
-      var it = sheetItem;
-      var act = btn.getAttribute('data-act');
-
-      if (act === 'pick') { $('sheet-file').click(); return; }
-
-      if (act === 'done' || act === 'reopen') {
-        var was = it.done;
-        it.done = act === 'done';
-        justActed[it.id] = Date.now();
-        markSeen(it); render(); closeSheet();
-        api({ action: 'toggle', id: it.id, done: it.done }).then(function () { setTimeout(load, 1500); setTimeout(load, 7000); }).catch(function () {
-          it.done = was; render();
-          setStatus("Couldn't save that change. Try again.", 'err');
-        });
-        return;
-      }
-
-      if (act === 'remove') {
-        if (!confirm('Take "' + it.title + '" off the list for good?')) return;
-        var keep = items.slice();
-        items = items.filter(function (i) { return i.id !== it.id; }); render(); closeSheet();
-        api({ action: 'remove', id: it.id }).catch(function () {
-          items = keep; render();
-          setStatus("Couldn't remove that. Try again.", 'err');
-        });
-        return;
-      }
-
-      if (act === 'answer') {
-        var text = ($('sheet-answer') ? $('sheet-answer').value : '').trim();
-        var toSend = sheetQueue.slice();
-        if (!text && !toSend.length) { setSheetStatus('Type a note or add a file before sending.', 'err'); return; }
-        var buttons = $('sheet').querySelectorAll('button[data-act]');
-        buttons.forEach(function (x) { x.disabled = true; });
-        setSheetStatus('Sending…');
-        api({ action: 'respond', id: it.id, text: text })
-          .then(function () {
-            return uploadAll(it.id, toSend, { section: 'response', by: 'B' }, function (n, total) { setSheetStatus('Sending ' + n + ' of ' + total + '…'); });
-          })
-          .then(function (failed) {
-            it.done = true; it.response = text;
-            justActed[it.id] = Date.now();
-            markSeen(it); render(); closeSheet();
-            if (failed.length) setStatus('Answered, but ' + failed.join(' '), 'err');
-            load();
-            setTimeout(load, 7000);
-          })
-          .catch(function () {
-            buttons.forEach(function (x) { x.disabled = false; });
-            setSheetStatus("That didn't send. Try again.", 'err');
-          });
-      }
-    });
-
-    $('sheet').addEventListener('change', function (e) {
-      var input = e.target.closest('#sheet-file');
-      if (!input) return;
-      Array.prototype.forEach.call(input.files, function (f) { if (f.size <= MAX_BYTES) sheetQueue.push(f); else setSheetStatus(f.name + ' is over 500 MB.', 'err'); });
-      input.value = '';
-      renderSheetChips();
-    });
-
-    // ---------- photos anywhere, and removing shelf files ----------
+    // ---------- photos open full screen ----------
     document.addEventListener('click', function (e) {
       var lb = e.target.closest('[data-lb-src]');
-      if (lb) {
-        $('lightbox-img').src = lb.getAttribute('data-lb-src');
-        $('lightbox-cap').textContent = lb.getAttribute('data-lb-cap') || '';
-        $('lightbox').classList.add('show');
-        return;
-      }
-      var x = e.target.closest('[data-rm-file]');
-      if (!x) return;
-      var fid = x.getAttribute('data-rm-file');
-      var g = files.filter(function (q) { return q.id === fid; })[0];
-      if (!g || !confirm('Remove "' + g.name + '"?')) return;
-      var keepFiles = files.slice();
-      files = files.filter(function (q) { return q !== g; }); renderFiles();
-      fetch(API + '/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', id: g.id }) })
-        .then(function (r) { if (!r.ok) throw new Error(); })
-        .catch(function () { files = keepFiles; renderFiles(); setStatus("Couldn't remove that file. Try again.", 'err'); });
+      if (!lb) return;
+      $('lightbox-img').src = lb.getAttribute('data-lb-src');
+      $('lightbox-cap').textContent = lb.getAttribute('data-lb-cap') || '';
+      $('lightbox').classList.add('show');
     });
 
     function closeLightbox() { $('lightbox').classList.remove('show'); $('lightbox-img').src = ''; }
@@ -2057,6 +2027,8 @@
     // ---------- keep fresh ----------
     load();
     checkVersion();
+    updateAddBtn(); // the browser may have put back what was typed before a reload
+    growNote();
     // census: show what is logged right away, then ask for a fresh look at the
     // inbox, and keep asking every ten minutes while the page is on screen
     loadCensusLatest().then(function () {
@@ -2065,6 +2037,8 @@
     setInterval(checkVersion, 15000);
     setInterval(load, 300000);
     setInterval(function () { if (document.visibilityState === 'visible') refreshCensus(); }, 600000);
+    // "5 minutes ago" moves on by itself
+    setInterval(function () { if (loaded && document.visibilityState === 'visible') render(); }, 60000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { load(); checkVersion(); refreshCensus(); } });
   </script>
 </body>
