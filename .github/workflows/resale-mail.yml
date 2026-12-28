@@ -1,0 +1,17 @@
+# Checks the Reese's Pieces drop inbox every 15 minutes, so drop emails and
+# reminders reach the group chat on time. Vercel's free plan only runs its own
+# schedule once a day. GitHub may start a run a few minutes late.
+name: Check the drop inbox
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the desk to check the inbox
+        # A failed check is printed, not failed: GitHub would email about every one.
+        run: curl -sS -X POST --max-time 90 -o /dev/null -w "status %{http_code}\n" "https://kmvtesting.vercel.app/api/resale-mail?pull=1" || echo "check could not reach the desk"

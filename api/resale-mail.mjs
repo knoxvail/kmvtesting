@@ -6,6 +6,9 @@
 //        page calls this when it opens and Vercel calls it once a day
 //        (vercel.json), so the inbox fills in without anyone asking.
 //
+// Each check also posts any drop that is due to the group chat (api/_resale-chat.mjs),
+// when TELEGRAM_BOT_TOKEN is set. A GitHub Action calls the check every 15 minutes.
+//
 // The inbox is an AgentMail inbox. Two settings in Vercel turn the bot on:
 //   AGENTMAIL_API_KEY   a key made in the AgentMail console
 //   AGENTMAIL_INBOX     the inbox address
@@ -19,6 +22,7 @@
 import { createHash } from 'node:crypto';
 import { db, dbReady, setting } from './plate/_shared.mjs';
 import { allow, current } from './resale.mjs';
+import { notify } from './_resale-chat.mjs';
 
 const TABLE = 'plate_state';
 const ROW = 'resale';
@@ -30,7 +34,7 @@ const PER_PULL = 8;             // new emails read in full per pull; the rest wa
 const KEEP = 80;                // emails kept on the desk
 const MAX_HTML = 600_000;
 const MAX_TEXT = 900;
-const READER = 3;             // raised when the reading below changes, so saved emails are read again
+const READER = 4;             // raised when the reading below changes, so saved emails are read again
 
 const base = () => (setting('AGENTMAIL_BASE') || 'https://api.agentmail.to/v0').replace(/\/+$/, '');
 const mailKey = () => setting('AGENTMAIL_API_KEY', 'AGENTMAIL_KEY');
@@ -170,7 +174,10 @@ export function dropIn(subject, pre, chunks) {
   let what = '';
   const next = parts[at + 1] || '';
   if (!when && at >= 2 && parts[at].length <= 40 && next && next.length <= 70 && !DEADLINE.test(next)) what = tidy(next);
-  return what ? { kind, when, what } : { kind, when };
+  const out = what ? { kind, when, what } : { kind, when };
+  // Subject, preview or the first three blocks of the email: anything later is a line in a list, not the news.
+  if (at > 4) out.lead = false;
+  return out;
 }
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
@@ -292,7 +299,9 @@ export default async function handler(req, res) {
       if (req.method !== 'GET' && req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); res.status(405).json({ error: 'method_not_allowed' }); return; }
       if (!mailKey() || !inbox()) { res.status(503).json({ error: 'bot_not_set_up' }); return; }
       const was = await botState();
-      if (was && was.at && Date.now() - Date.parse(was.at) < WAIT_MS) { res.status(200).json(Object.assign({}, was, { added: 0, recent: true })); return; }
+      const chat = async () => { const row = await current().catch(() => null); return notify(row && row.data ? row.data : {}); };
+      // Inside the wait the inbox is not read again, but a reminder can still be due.
+      if (was && was.at && Date.now() - Date.parse(was.at) < WAIT_MS) { res.status(200).json(Object.assign({}, was, { added: 0, recent: true, chat: await chat() })); return; }
       let out;
       try { out = await pull(); }
       catch (e) {
@@ -302,6 +311,7 @@ export default async function handler(req, res) {
       }
       out.at = new Date().toISOString(); out.lastGood = out.at;
       await put(BOT_ROW, out, !!was);
+      out.chat = await chat();
       res.status(200).json(out); return;
     }
 

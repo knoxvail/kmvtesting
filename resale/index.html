@@ -633,7 +633,7 @@ function renderItems(){
   else lb.replaceChildren(h("tr",{},h("td",{colspan:"9",class:"t-muted",text:known?"Nothing closed yet. Use Close out on a piece in My closet when it sells or goes back.":"Loading"})));
 }
 const dropLine=m=>m.drop.kind+(m.drop.when?", "+m.drop.when:m.drop.what?": "+m.drop.what:"");
-function dropMail(){const cut=Date.now()-21*864e5;return mailSorted().filter(m=>m.drop&&m.drop.kind&&Date.parse(m.date)>cut)}
+function dropMail(){const cut=Date.now()-21*864e5;return mailSorted().filter(m=>m.drop&&m.drop.kind&&m.drop.lead!==false&&Date.parse(m.date)>cut)}
 function dateBox(v){const t=Date.parse(v),d=isFinite(t)?new Date(t):null;return h("span",{class:"bb-mult"},d?[h("b",{text:d.getDate()}),h("small",{text:d.toLocaleDateString("en-US",{month:"short"})})]:null)}
 function openMail(m){
   if(!m.body){location.hash="inbox";return}
@@ -665,8 +665,9 @@ function botLine(){
   if(bot.error==="bot_not_set_up")return " The bot that checks it isn’t switched on yet.";
   const t=Date.parse(bot.ok?bot.at:bot.lastGood),at=isFinite(t)?new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"";
   const day=isFinite(t)&&new Date(t).toDateString()===new Date().toDateString()?"today":shortDate(t);
-  if(bot.error)return " The inbox couldn’t be checked just now."+(at?" Last checked "+day+" at "+at+".":"");
-  return at?" Checked "+day+" at "+at+".":"";
+  const c=bot.chat||{},chat=c.state==="on"?" Drops go to the group chat"+(c.title?" “"+c.title+"”":"")+".":c.state==="waiting"?" The group chat isn’t found yet: add the bot to the group, then send a message there.":"";
+  if(bot.error)return " The inbox couldn’t be checked just now."+(at?" Last checked "+day+" at "+at+".":"")+chat;
+  return (at?" Checked "+day+" at "+at+".":"")+chat;
 }
 const pickName=x=>x.prod?x.prod.name:(x.p.name||"Unnamed");
 function pickList(){
