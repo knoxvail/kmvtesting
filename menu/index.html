@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Menu allergen flashcards</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6b826,#2a1a10);--ink:light-dark(#24130b,#fbeccd);--card:light-dark(#fff,#3b2618);--red:light-dark(#bf2c17,#ff8468);--on:light-dark(#fff,#2a1a10);--line:light-dark(#24130b33,#fbeccd33);--soft:light-dark(#fff3d0,#4a3120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+main,header{max-width:1000px;margin:auto;padding-inline:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800}h2{font-size:26px;line-height:1.15}h3{font-size:17px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:transparent;cursor:pointer;font-weight:500}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+.tag{display:inline-block;padding:3px 11px;border-radius:99px;border:2px solid var(--red);font-weight:500;line-height:1.35}
+.tag.x{background:var(--red);color:var(--on)}.tag.o{color:var(--red)}.tag.q{border-style:dashed;border-color:var(--ink)}
+section{padding-block:20px 48px}.panel{background:var(--card);border-radius:20px;padding:clamp(18px,4vw,32px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-top:22px}header svg{display:block;width:100%;height:84px}
+nav{margin-top:14px}nav button{flex:1 1 auto}
+</style>
+<header><h1>Menu allergen flashcards</h1>
+<svg viewBox="0 0 1000 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 8Q500 34 1000 10" fill="none" stroke="var(--ink)" stroke-width="3"/><g transform="translate(500 21)"><path d="M0 0V18M-12 0H12" stroke="var(--ink)" stroke-width="4"/><rect x="-46" y="17" width="92" height="44" rx="12" fill="var(--red)"/><path d="M-46 47H46V49A12 12 0 0 1 34 61H-34A12 12 0 0 1-46 49Z" fill="#0003"/><path d="M-37 25h21v16h-21zM-10 25h20v16h-20zM16 25h21v16h-21z" fill="var(--soft)"/></g></svg>
+<nav class="row" id="nav"></nav></header>
+<main>
+<style>
+#card{display:grid;align-content:center;justify-items:center;gap:14px;width:100%;min-height:340px;margin-block:14px;padding:26px 20px;border:0;border-radius:24px;background:var(--card);box-shadow:0 8px 0 var(--line);text-align:center;font-weight:400}
+#card.f{animation:f .22s ease-out}@keyframes f{from{transform:rotateX(70deg)}}
+#card b.big{font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:800}#card .q2{font-size:clamp(23px,4.6vw,32px);line-height:1.2;font-weight:700;max-width:22em}
+#card .ans{font-size:19px;max-width:34em}.g{display:grid;gap:6px;justify-items:center}.g .row{justify-content:center;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:54px;font-weight:700}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--red)}
+</style>
+<section id="s-cards"><div class="row" id="decks"></div>
+<div class="bar"><i id="pb"></i></div><p id="pt" style="margin-top:6px"></p>
+<button id="card" aria-live="polite"></button>
+<div class="two" id="rate"><button id="no">Still learning</button><button id="yes" class="go">Got it</button></div>
+<div class="row" style="margin-top:10px"><button id="back">Previous</button><button id="shuf">Shuffle</button><button id="reset">Start deck over</button></div></section>
+<style>
+#opts{display:grid;gap:10px;margin-top:20px}#opts button{text-align:left;padding:12px 16px}
+#opts button:disabled{cursor:default;opacity:.55;color:inherit}#opts .right:disabled{opacity:1;background:var(--ink);color:var(--card)}#opts .wrong:disabled{opacity:1;border-color:var(--red);color:var(--red);text-decoration:line-through}
+#fb{margin-top:18px;display:grid;gap:12px;justify-items:start}
+</style>
+<section id="s-quiz"><p id="score" style="margin-bottom:10px"></p><div class="panel"><h2 id="qq"></h2><div id="opts"></div><div id="fb" aria-live="polite"></div></div></section>
+<style>
+#res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px;align-items:start}#res .panel{padding:20px}
+#res ul{list-style:none;margin:10px 0 0;padding:0}#res li{padding:7px 0;border-top:1px solid var(--line)}#res small{display:block;font-size:15px}
+</style>
+<section id="s-guest"><h2>What can't the guest have?</h2><div class="row" id="picks" style="margin-top:12px"></div><div id="res"></div></section>
+<style>
+#find{width:100%;max-width:340px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font-size:16px}
+.scroll{overflow-x:auto;background:var(--card);border-radius:16px;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}thead th{vertical-align:bottom;font-size:14px}
+.name{text-align:left;position:sticky;left:0;background:var(--card);min-width:128px;padding-left:14px;font-weight:700}
+.d{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid var(--red);vertical-align:middle}.d.x{background:var(--red)}.d.q{border:0;font-weight:800;line-height:18px}
+.grp td{background:var(--soft);font-weight:800;text-align:left;padding-left:14px}.grp span{position:sticky;left:14px}
+</style>
+<section id="s-chart"><input id="find" type="search" placeholder="Search a dish" aria-label="Search a dish">
+<p class="row" style="margin-top:12px;gap:6px 18px"><span><i class="d x"></i> Always in it</span><span><i class="d"></i> Can be taken out</span><span><b>?</b> Your two sheets disagree</span></p>
+<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+<style>#ask{display:grid;gap:0;margin-top:14px}#ask div{padding:14px 0;border-top:1px solid var(--line)}</style>
+<section id="s-ask"><div class="panel"><h2>Get these answered by the kitchen</h2><p style="margin-top:8px;max-width:62ch">The playbook and the allergen chart don't line up on these dishes. They're marked "ask first" everywhere here and kept out of the quiz.</p><div id="ask"></div></div></section>
+<p style="padding-bottom:40px;max-width:70ch">For studying, not for clearing a real allergy. A blank on the chart says nothing about cross-contact, so confirm with the kitchen every time.</p>
+</main>
+<script>{
+const $=i=>document.getElementById(i),A=['Gluten','Dairy','Egg','Soy','Sesame','Fish','Tree nuts','Shellfish','Mustard','Sulfites','Onion','Garlic','Bell pepper','Peanuts'];
+// one letter per allergen in A's order: X always in it, o can be taken out, . not marked
+const D=[
+['Iberian Oyster','Tapas','o......X.o.o..','Served raw with gazpacho and pearls. No substitutions.'],
+['Ham Croquetas','Tapas','XXX.......Xo..','Batter and filling are pre-made, frozen, fried to order.'],
+['Fresh Hummus','Tapas','oX..X.........',''],
+['Crab Croquetas','Tapas','XXXooo.X..Xo..','Batter and filling are pre-made, frozen, fried to order.'],
+['Jamón Ibérico','Tapas','..............','Cured and served as is. Nothing to modify.'],
+['Pan con Tomate','Tapas','oo.........o..','Skip the butter for dairy. Gluten-free bread when available.'],
+['Pan Tostado','Tapas','o.............',''],
+['Patatas Bravas','Tapas','..o......ooo..','Egg is in the aioli. Leave off either sauce or serve them on the side.'],
+['Wagyu Empanadas','Tapas','XooX.....XXX..',''],
+['Spanish Albóndigas','Tapas','XX.......XXX..',''],
+['El Ceviche','Tapas','...XXX.X.XXX..',''],
+['Pulpo Telefèric','Tapas','.o.o.o.X.ooo..','Dairy is in the potato cream. Some guests count octopus as shellfish, so ask.'],
+['Tuna Tacos','Tapas','o.oXXo.....X..','Gluten is in the shell. Leave it off and serve deconstructed.'],
+['Salmon Tartar','Tapas','oooXXX....XX..',''],
+['Gambas al Ajillo','Tapas','o......X...X..','Swap in gluten-free bread. The shellfish stays.'],
+['Burrata Bowl','Tapas','oX....o..Xoo..','Kale chips can come off (possible cross-contact). The dairy stays.'],
+['Ribeye Chuletón','Mains and sides','.o.........o..',''],
+['Prime Wellington','Mains and sides','XXXX....XXXX..',''],
+['Chicken Kebab','Mains and sides','oo..o....X.XX.',''],
+['Grilled Salmon','Mains and sides','.o.ooX.....o..',''],
+['TLF Market Salad','Mains and sides','oo....o.oo....',''],
+['Ahi Tuna Salad','Mains and sides','oo...X..o..o..',''],
+['Cali-Flower','Mains and sides','XoXoo.o....o..',''],
+['Bruselas','Mains and sides','.o.......ooo..',''],
+['Mac & Cheese','Mains and sides','Xo............',''],
+['Lobster Paella','Paellas','..oo...X.XXXX.','Aioli garnish can come off.'],
+['Paella Negra','Paellas','..oo...X.XXXX.','Squid ink base. Very little can change.'],
+['Paella Mixta','Paellas','..oo...o.XXXX.','Chicken, pork and shrimp. The shrimp might come out, confirm with the kitchen.'],
+['Ibérico Paella','Paellas','..oo.....XXXX.','Pork, no shellfish. Good pick for a shellfish allergy.'],
+['Veggie Paella','Paellas','..oo.....XXXX.','Easiest paella to modify. Truffle aioli has egg and can come off. Confirm vegan without it.'],
+['Fiesta Paella','Paellas','..oo...X.XXXX.','Lobster and ribeye. Large only.'],
+['Ribeye Paella','Paellas','..oo.....XXXX.','No shellfish. Large only.'],
+['Churros','Desserts','Xo.o..o.......','Filled with Nutella. Chocolate and toffee sauces can come on the side.'],
+['Torrija','Desserts','XXX...X.......','Batter and custard soak are the dish. No changes.'],
+['Orange Mochi','Desserts','oXX...o.......','Rice-based shell, but check cross-contact for gluten.'],
+['Trio Selection','Desserts','XXXo..o.......','Three items on one plate. Walk the guest through each one.'],
+['Birthday Dessert','Desserts','XXXo..X.......',''],
+['Ice Cream','Desserts','.X............','Dairy is the only major allergen.']
+].map(([n,g,s,t])=>({n,g,s:[...s],t}));
+// allergen positions where the two sheets disagree
+const Q={
+'Churros':[[1,3,6],'The playbook says the Nutella filling can\'t be removed. The chart marks dairy, soy and tree nuts as removable. Nutella is hazelnut, so treat it as a no for nuts until someone confirms an unfilled version.'],
+'Torrija':[[],'The chart says tree nuts are always in it. The playbook only lists gluten, dairy and egg. This page goes with the chart: no for nuts.'],
+'Paella Negra':[[5],'The playbook says it contains fish. The chart leaves fish blank.'],
+'Lobster Paella':[[1],'The playbook mentions dairy in the aioli. The chart leaves dairy blank.'],
+'Tuna Tacos':[[3],'The playbook says the soy elements can come off. The chart says soy is always in it.'],
+'Iberian Oyster':[[0,9,11],'The playbook says nothing can be substituted. The chart marks gluten, sulfites and garlic as removable.'],
+'Crab Croquetas':[[3,4,5,11],'The playbook says batter and filling can\'t change. The chart marks soy, sesame, fish and garlic as removable. Are those only in a sauce?'],
+'Ham Croquetas':[[11],'The playbook says batter and filling can\'t change. The chart marks garlic as removable. Is it only in a sauce?'],
+'Orange Mochi':[[6],'The chart marks tree nuts as removable. The playbook doesn\'t mention nuts.'],
+'Trio Selection':[[3,4,5,6,7,13],'The playbook says it contains all major allergens. The chart leaves sesame, fish, shellfish and peanuts blank and marks soy and tree nuts as removable.']};
+const st=(d,a)=>Q[d.n]?.[0].includes(a)?'q':d.s[a];
+// question, answer, wrong options (quiz uses it only when there are some)
+const R=[
+['A guest with a shellfish allergy wants paella. What do you suggest?','Ibérico or Ribeye. Veggie has no shellfish marked either.',['Fiesta or Lobster','Paella Negra or Fiesta','Lobster with no aioli'],'Ibérico or Ribeye'],
+['Which paellas only come in large?','Fiesta and Ribeye',['Lobster and Negra','Mixta and Veggie','Ibérico and Fiesta']],
+['Patatas Bravas for a guest who can\'t have egg?','Leave off the aioli',['Leave off the brava sauce','It can\'t be changed','Swap the potatoes']],
+['Pan con Tomate with no dairy?','Leave off the butter',['Leave off the tomato','Swap the bread','It can\'t be changed']],
+['Gambas al Ajillo for a gluten-free guest?','Serve it with gluten-free bread',['It can\'t be done','Leave off the shrimp','Leave off the garlic']],
+['What do you leave off the Burrata Bowl over cross-contact?','The kale chips',['The burrata','The taco shell','The potato cream']],
+['Where is the dairy in Pulpo Telefèric?','The potato cream',['The octopus','The aioli','The butter on the bread']],
+['A guest with a shellfish allergy orders Pulpo Telefèric. What do you do?','Ask first. Some guests count octopus as shellfish, and the chart does too.',null],
+['Tuna Tacos for a gluten-free guest?','Leave off the shell, serve it deconstructed',['Swap in kale chips','It can\'t be changed','Leave off the tuna']],
+['Why can\'t croquetas be changed?','They\'re pre-made, frozen and fried to order',['They\'re cured and served as is','They\'re soaked in custard','They\'re served raw']],
+['What meat and seafood is in Paella Mixta?','Chicken, pork and shrimp',['Lobster and ribeye','Pork only','Squid and fish']],
+['What\'s in the Fiesta Paella?','Lobster and ribeye',['Chicken, pork and shrimp','Squid ink and shrimp','Pork and chicken']],
+['Which paella is easiest to modify?','Veggie',['Negra','Lobster','Fiesta']],
+['Veggie Paella for a guest avoiding egg?','Leave off the truffle aioli. Confirm vegan status without it.',['Leave off the sofrito','It can\'t be changed','Swap the rice base'],'Leave off the truffle aioli'],
+['Why are paella changes so limited?','The rice base and sofrito are built in from minute one',['They\'re pre-made and frozen','The sauces are pre-batched','They\'re served raw']],
+['What are the six things we can\'t modify?','Croqueta batter and filling, paella rice base and sofrito, Torrija batter and custard soak, pre-batched sangria and cocktail premixes, Jamón Ibérico, Iberian Oyster.',null],
+['Which drinks are pre-batched and can\'t change?','Sangria and cocktail premixes: Barceloneta, Spicy, Ibiza, La Flaca, Bryan\'s Legacy and others.',null],
+['How do you handle an allergy with the Trio Selection?','Walk the guest through each item',['Leave off the sauce','Swap it for churros','Say it\'s fine, it\'s small']],
+['What\'s the Orange Mochi shell made from?','Rice. Still check cross-contact for gluten.',['Wheat','Corn','Potato'],'Rice'],
+['What are the churros filled with?','Nutella',['Toffee','Custard','Orange cream']]];
+let S={tab:'cards',deck:'dish',known:{},pick:[7]};try{Object.assign(S,JSON.parse(localStorage.menuCards||'{}'))}catch{}
+const save=()=>{try{localStorage.menuCards=JSON.stringify(S)}catch{}},mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a},any=a=>a[Math.random()*a.length|0];
+const tags=(l,c)=>`<span class="row">${l.map(x=>`<span class="tag ${c}">${x}</span>`).join('')}</span>`,grp=(h,l,c)=>l.length?`<span class="g"><b>${h}</b>${tags(l,c)}</span>`:'';
+const by=(d,c)=>A.filter((_,a)=>st(d,a)===c),dishes=(a,c)=>D.filter(d=>st(d,a)===c).map(d=>d.n);
+const DECK={dish:['By dish',D.map(d=>({id:'d:'+d.n,f:`<b class="big">${d.n}</b><span>What's in it, and what can come out?</span>`,b:`<b style="font-size:22px">${d.n}</b>`+(d.s.every(c=>c==='.')?'<span class="ans">Nothing marked on the chart.</span>':'')+grp('Always in it',by(d,'X'),'x')+grp('Can be taken out',by(d,'o'),'o')+grp('Ask first',by(d,'q'),'q')+(d.t?`<span class="ans">${d.t}</span>`:'')}))],
+all:['By allergen',A.map((n,a)=>({id:'a:'+n,f:`<b class="big">${n}</b><span>Which dishes always have it? Which can lose it?</span>`,b:`<b style="font-size:22px">${n}</b>`+(grp('Always in it',dishes(a,'X'),'x')||'<span class="ans">No dish is marked as always having it.</span>')+grp('Can be taken out',dishes(a,'o'),'o')+grp('Ask first',dishes(a,'q'),'q')}))],
+rule:['Swaps and rules',R.map(r=>({id:'r:'+r[0],f:`<span class="q2">${r[0]}</span>`,b:`<span class="q2">${r[1]}</span>`}))]};
+if(!DECK[S.deck])S.deck='dish';
+// tabs
+const T={cards:'Cards',quiz:'Quiz',guest:'Guest allergy',chart:'Full chart',ask:'Ask first'};if(!T[S.tab])S.tab='cards';
+const tab=()=>{$('nav').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===S.tab}">${v}</button>`).join('');for(const k in T)$('s-'+k).hidden=k!==S.tab;save()};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;tab();$('nav').querySelector('[aria-pressed=true]').focus()}};
+// cards
+let q=[],hist=[],flip=false;
+const all=()=>DECK[S.deck][1],fill=()=>{q=mix(all().filter(c=>!S.known[c.id]));hist=[];flip=false},
+draw=an=>{$('decks').innerHTML=Object.entries(DECK).map(([k,v])=>`<button data-d="${k}" aria-pressed="${k===S.deck}">${v[0]}</button>`).join('');
+const n=all().length,k=all().filter(c=>S.known[c.id]).length,c=q[0];$('pb').style.width=k/n*100+'%';$('pt').textContent=`${k} of ${n} learned`;
+$('card').innerHTML=c?(flip?c.b:c.f+'<span style="color:var(--red);font-weight:700">Tap to flip</span>'):'<b class="big">Deck done</b><span>Start it over, or go try the quiz.</span>';
+$('rate').style.visibility=c&&flip?'visible':'hidden';$('back').disabled=!hist.length;if(an){$('card').classList.remove('f');void $('card').offsetWidth;$('card').classList.add('f')}save()};
+const turn=()=>{if(q[0]){flip=!flip;draw(1)}},rate=ok=>{if(!q[0]||!flip)return;const c=q.shift();hist.push([c,ok]);if(ok)S.known[c.id]=1;else q.splice(Math.min(q.length,4),0,c);flip=false;draw()};
+$('decks').onclick=e=>{const d=e.target.dataset.d;if(d){S.deck=d;fill();draw()}};$('card').onclick=turn;$('yes').onclick=()=>rate(1);$('no').onclick=()=>rate(0);
+$('back').onclick=()=>{const h=hist.pop();if(!h)return;q=q.filter(c=>c!==h[0]);delete S.known[h[0].id];q.unshift(h[0]);flip=false;draw()};
+$('shuf').onclick=()=>{q=mix(q);flip=false;draw()};$('reset').onclick=()=>{all().forEach(c=>delete S.known[c.id]);fill();draw()};
+document.onkeydown=e=>{if(S.tab!=='cards'||e.target.closest('input,button:not(#card)'))return;if(e.key===' '&&e.target.id!=='card'){e.preventDefault();turn()}if(e.key==='ArrowRight')rate(1);if(e.key==='ArrowLeft')rate(0)};
+// quiz
+const L={X:'Yes, and it can\'t come out',o:'Yes, but it can be taken out','.':'No, it isn\'t marked'};
+const make=()=>{const r=Math.random();
+if(r<.45){const w=any(['X','o','.']),p=[];D.forEach(d=>A.forEach((_,a)=>{if(a<13&&st(d,a)===w)p.push([d,a])}));const[d,a]=any(p);
+return{q:`Does the ${d.n} have ${A[a].toLowerCase()}?`,a:L[w],o:Object.values(L),e:`${d.n}. Always in it: ${by(d,'X').join(', ').toLowerCase()||'nothing marked'}. Can come out: ${by(d,'o').join(', ').toLowerCase()||'nothing marked'}.`}}
+if(r<.75){const a=any(A.map((_,i)=>i).filter(i=>dishes(i,'X').length)),x=any(dishes(a,'X'));
+return{q:`A guest can't have ${A[a].toLowerCase()}. Which of these is off the table?`,a:x,o:mix([x,...mix(dishes(a,'.')).slice(0,3)]),e:`${A[a]} is always in the ${x}. The other three don't have it marked.`}}
+const x=any(R.filter(r=>r[2])),a=x[3]||x[1];return{q:x[0],a,o:mix([a,...x[2]]),e:x[1].replace(/\.$/,'')+'.'}};
+let cur,right=0,seen=0,miss=[],last='';
+const ask=()=>{const m=miss.findIndex(m=>m.at<=seen);if(m>=0)cur=miss.splice(m,1)[0].c;else do cur=make();while(cur.q===last);last=cur.q;
+$('score').textContent=seen?`${right} right out of ${seen}`+(miss.length?`, ${miss.length} missed coming back`:''):'Miss one and it comes back a few questions later.';
+$('qq').textContent=cur.q;$('opts').innerHTML=[...cur.o,'idk'].map(o=>`<button data-o="${o}">${o}</button>`).join('');$('fb').innerHTML=''};
+$('opts').onclick=e=>{const b=e.target;if(b.dataset.o===undefined||b.disabled)return;const ok=b.dataset.o===cur.a;seen++;if(ok)right++;else miss.push({at:seen+3,c:cur});
+[...$('opts').children].forEach(x=>{x.disabled=true;if(x.dataset.o===cur.a)x.className='right'});if(!ok&&b.dataset.o!=='idk')b.className='wrong';
+$('fb').innerHTML=`<p><b>${ok?'Correct.':b.dataset.o==='idk'?'Here it is.':'Incorrect.'}</b> ${cur.e}</p><button class="go" id="next">Next question</button>`;$('next').onclick=ask;$('next').focus()};
+// guest
+const guest=()=>{$('picks').innerHTML=A.map((n,a)=>`<button data-a="${a}" aria-pressed="${S.pick.includes(a)}">${n}</button>`).join('');save();
+const b={X:[],q:[],o:[],'.':[]};D.forEach(d=>{const w=['X','q','o','.'].find(c=>S.pick.some(a=>st(d,a)===c))||'.';b[w].push([d,S.pick.filter(a=>st(d,a)===w).map(a=>A[a].toLowerCase()).join(', ')])});
+const box=(h,k,p)=>`<div class="panel"><h2>${h}</h2><p>${b[k].length} ${b[k].length===1?'dish':'dishes'}</p><ul>${b[k].map(([d,w])=>`<li><b>${d.n}</b>${p&&w?`<small>${p} ${w}${k==='o'&&d.t?'. '+d.t:''}</small>`:''}</li>`).join('')}</ul></div>`;
+$('res').innerHTML=S.pick.length?box('Not marked','.')+box('OK if changed','o','Take out')+(b.q.length?box('Ask first','q','Sheets disagree on'):'')+box('No','X','Always has'):'<div class="panel">Pick at least one above and the menu sorts itself.</div>'};
+$('picks').onclick=e=>{const a=e.target.dataset.a;if(a===undefined)return;S.pick=S.pick.includes(+a)?S.pick.filter(x=>x!==+a):[...S.pick,+a];guest();$('picks').children[a].focus()};
+// chart
+$('th').innerHTML=`<tr><th class="name">Dish</th>${A.map(a=>`<th>${a}</th>`).join('')}</tr>`;
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),lab={X:'Always in it',o:'Can be taken out',q:'Ask first'};
+const chart=()=>{const f=plain($('find').value.trim()),l=D.filter(d=>plain(d.n+' '+d.g).includes(f));let g='';
+$('tb').innerHTML=l.map(d=>(d.g!==g?`<tr class="grp"><td colspan="15"><span>${g=d.g}</span></td></tr>`:'')+`<tr><th class="name" scope="row">${d.n}</th>${A.map((_,a)=>{const c=st(d,a);return`<td>${c==='.'?'':`<i class="d ${c==='X'?'x':c}" style="font-style:normal" role="img" aria-label="${lab[c]}" title="${lab[c]}">${c==='q'?'?':''}</i>`}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan="15">No dish by that name.</td></tr>'};
+$('find').oninput=chart;
+$('ask').innerHTML=Object.entries(Q).map(([n,[,t]])=>`<div><h3>${n}</h3><p style="max-width:66ch">${t}</p></div>`).join('');
+tab();fill();draw();ask();guest();chart();
+}</script></body></html>
