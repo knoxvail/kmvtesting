@@ -282,19 +282,6 @@
 
     .item-meta { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 
-    /* who put it in: Knox in the page's blue, Blake in its gray */
-    .tag {
-      flex-shrink: 0;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.5;
-      border-radius: 999px;
-      padding: 1px 9px;
-    }
-
-    .tag.k { background: var(--blue-bg); color: var(--blue); }
-    .tag.b { background: #EFEFF4; color: #4A4A52; }
-
     .age { min-width: 0; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-meta .pill.new { margin-left: auto; flex-shrink: 0; font-size: 13px; padding: 1px 9px; line-height: 1.5; }
 
@@ -927,7 +914,7 @@
     var LINK_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
     // ---------- New ----------
-    // Only Knox's items can be New: put in after the seen-at saved before
+    // Only what Knox put in from his board can be New: put in after the seen-at saved before
     // this visit, and not opened since. "bucket-seen-at" is when the page
     // last showed the list; "bucket-opened" holds New items whose file was
     // opened (the last 200).
@@ -973,9 +960,7 @@
     }
 
     function itemHtml(it) {
-      var k = it.by === 'K';
       var h = '<div class="item-meta">' +
-          '<span class="tag ' + (k ? 'k' : 'b') + '"><span class="sr-only">From </span>' + (k ? 'Knox' : 'Blake') + '</span>' +
           '<time class="age" datetime="' + esc(it.created) + '" title="' + esc(fullTime(it.created)) + '"></time>' +
           '<span class="pill new" hidden>New</span>' +
         '</div>';
